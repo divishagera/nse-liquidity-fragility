@@ -107,11 +107,20 @@ def _json_rows(paths: list[Path]) -> list[dict]:
     ]
 
 
-def index_table(paths: list[Path]) -> pd.DataFrame:
-    """NIFTY 50 daily from the NSE API months: date, index_name, OHLC, traded_qty, turnover_cr."""
+def index_table(paths_by_index: dict[str, list[Path]]) -> pd.DataFrame:
+    """Daily index history from the NSE API months: index (the Bronze source, e.g. nifty50),
+    date, index_name (as NSE wrote it: NIFTY 50 was 'S&P CNX NIFTY' in 2005), OHLC, traded_qty
+    and turnover_cr."""
+    frames = [_one_index(name, paths) for name, paths in sorted(paths_by_index.items())]
+    frames = [f for f in frames if len(f)]
+    return pd.concat(frames, ignore_index=True) if frames else _one_index("none", [])
+
+
+def _one_index(name: str, paths: list[Path]) -> pd.DataFrame:
     rows = _json_rows(paths)
     df = pd.DataFrame(
         {
+            "index": name,
             "date": [parse_nse_date(r["EOD_TIMESTAMP"]) for r in rows],
             "index_name": [r.get("EOD_INDEX_NAME") for r in rows],
             "open": [r.get("EOD_OPEN_INDEX_VAL") for r in rows],

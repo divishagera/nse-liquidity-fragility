@@ -87,7 +87,8 @@ def main(argv: list[str] | None = None) -> int:
     if (silver / "daily").exists() and info_path.exists():
         r = quality.report(spark, silver, qa_dir)
         print(f"QA: {r['extreme']:,} of {r['returns']:,} returns with |ret| > {quality.EXTREME} "
-              f"({r['share']:.4%}), duplicates {r['duplicates']}: "
+              f"and closes >= Rs 1 ({r['share']:.4%}; {r['sub_rupee']:,} sub-rupee apart), "
+              f"duplicates {r['duplicates']}: "
               f"{'PASS' if r['passed'] else 'FAIL'}; wrote {qa_dir / 'silver_qa.md'}")  # fmt: skip
     spark.stop()
     return 0

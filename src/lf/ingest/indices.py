@@ -1,4 +1,5 @@
-"""NIFTY 50 and India VIX daily history from NSE's JSON API, one calendar month per request.
+"""NIFTY 50, NIFTY Smallcap 250, NIFTY Midcap 150 and India VIX daily history from NSE's JSON
+API, one calendar month per request.
 
 Responses are stored byte for byte as data/bronze/<source>/<yyyy>/<source>_YYYY-MM.json (an API
 response has no file name of its own). The API returns at most 70 rows per call, so a month
@@ -19,7 +20,14 @@ from lf.ingest.dates import month_chunks, parse_nse_date
 from lf.ingest.download import Job, check_json, json_rows
 
 NIFTY, VIX = "nifty50", "india_vix"
-_URLS = {NIFTY: sources.nifty50_url, VIX: sources.india_vix_url}
+SMALLCAP, MIDCAP = "nifty_smallcap250", "nifty_midcap150"
+INDEX_SOURCES = (NIFTY, SMALLCAP, MIDCAP)  # same JSON layout; VIX has its own
+_URLS = {
+    NIFTY: sources.nifty50_url,
+    VIX: sources.india_vix_url,
+    SMALLCAP: sources.nifty_smallcap250_url,
+    MIDCAP: sources.nifty_midcap150_url,
+}
 DATE_FIELD = "EOD_TIMESTAMP"  # e.g. "13-APR-2005", in both APIs
 
 

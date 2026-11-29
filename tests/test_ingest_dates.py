@@ -49,3 +49,4 @@ def test_parse_nse_date_ignores_case_and_locale():
     assert parse_nse_date("13-APR-2005") == date(2005, 4, 13)
     assert parse_nse_date("18-Jan-2005") == date(2005, 1, 18)
     assert parse_nse_date(" 01-DEC-2024 ") == date(2024, 12, 1)
+    assert parse_nse_date("13-Jul-20") == date(2020, 7, 13)  # the one two-digit-year file

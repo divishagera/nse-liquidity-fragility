@@ -6,7 +6,7 @@ from datetime import date
 
 import pandas as pd
 import pytest
-from silver_fixtures import TinyBronze, bar
+from silver_fixtures import TinyBronze, bar, old_zip
 
 from lf.silver import build, quality
 
@@ -90,3 +90,14 @@ def test_qa_report_passes_on_the_fixture(spark, built):
     assert "0 of 8 returns (0.0000%), gate < 0.01%: PASS" in md
     spells = pd.read_parquet(silver / "security_master")
     assert spells.set_index("isin").loc[NEW, "link_rule"] == "same_symbol"
+
+
+def test_a_file_whose_date_differs_from_the_manifest_fails_loudly(spark, tmp_path):
+    tb = TinyBronze(tmp_path)
+    tb.bhavcopy(D[0], day(0))
+    path = tb.bhavcopy(D[1], day(1))
+    path.chmod(0o644)
+    path.write_bytes(old_zip(date(2020, 7, 13), day(1)))  # the file says another day
+    with pytest.raises(ValueError, match="bhavcopy dates differ from the manifest"):
+        build.build_daily(spark, tb.manifest, tb.bronze, D[0], D[-1])
+    tb.manifest.close()

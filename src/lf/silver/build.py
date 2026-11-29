@@ -24,6 +24,7 @@ from pyspark.sql import functions as F
 from lf.config import repo_root
 from lf.ingest import bhavcopy as bhav_source
 from lf.ingest import delivery as delivery_source
+from lf.ingest.indices import INDEX_SOURCES
 from lf.ingest.manifest import Manifest
 from lf.silver import adjust, intraday, reference, split_detect
 from lf.silver.parse_bhavcopy import read_bhavcopy, read_mto
@@ -124,6 +125,19 @@ def _action_context(
     return acts.merge(hit, on="action_id", how="left")
 
 
+def check_dates(raw: DataFrame, calendar: list[date]) -> None:
+    """Every date parsed from the files must be one of the manifest's trading days (one file per
+    day). A mismatch would otherwise be dropped silently by the calendar join and corrupt the
+    security spells, as a two-digit year in one 2020 file once did."""
+    seen = {r["date"] for r in raw.select("date").distinct().collect()}
+    if seen != set(calendar):
+        bad = sorted(seen - set(calendar))[:5]
+        missing = sorted(set(calendar) - seen)[:5]
+        raise ValueError(
+            f"bhavcopy dates differ from the manifest: unexpected {bad}, missing {missing}"
+        )
+
+
 def build_daily(
     spark: SparkSession, manifest: Manifest, bronze: Path, start: date, end: date
 ) -> DailyBuild:
@@ -131,6 +145,7 @@ def build_daily(
     if not bhav_paths:
         raise RuntimeError(f"no downloaded bhavcopy files between {start} and {end}")
     raw_all = read_bhavcopy(spark, bhav_paths).cache()
+    check_dates(raw_all, calendar)
     series_counts = raw_all.groupBy("series").count().toPandas()
     raw = raw_all.where(F.col("series").isin(*KEEP_SERIES)).withColumnRenamed(
         "symbol", "symbol_raw"
@@ -221,8 +236,8 @@ def write_daily(b: DailyBuild, silver: Path) -> None:
 
 def build_reference(bronze: Path, silver: Path, spells: pd.DataFrame | None) -> list[str]:
     """index_daily, vix_daily, amfi_mcap and sector. Returns notes for the QA report."""
-    write_table(reference.index_table(list((bronze / "nifty50").glob("*/*.json"))),
-                silver / "index_daily")  # fmt: skip
+    by_index = {i: list((bronze / i).glob("*/*.json")) for i in INDEX_SOURCES}
+    write_table(reference.index_table(by_index), silver / "index_daily")
     write_table(reference.vix_table(list((bronze / "india_vix").glob("*/*.json"))),
                 silver / "vix_daily")  # fmt: skip
     amfi, notes = reference.amfi_table(list((bronze / "amfi").glob("*/*.xlsx")))

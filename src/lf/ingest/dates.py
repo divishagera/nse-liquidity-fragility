@@ -48,6 +48,10 @@ def bhavcopy_format(d: date) -> str:
 
 
 def parse_nse_date(text: str) -> date:
-    """'13-APR-2005' or '18-Jan-2005' (NSE API and archive style) -> date."""
+    """'13-APR-2005' or '18-Jan-2005' (NSE API and archive style) -> date.
+
+    A two-digit year means 20yy: the 2020-07-13 old-format bhavcopy, alone among 1,211 files,
+    writes '13-Jul-20'."""
     day, mon, year = text.strip().split("-")
-    return date(int(year), sources.MONTHS.index(mon.upper()) + 1, int(day))
+    y = int(year)
+    return date(2000 + y if y < 100 else y, sources.MONTHS.index(mon.upper()) + 1, int(day))

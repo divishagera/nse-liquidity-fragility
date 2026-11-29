@@ -68,11 +68,23 @@ def _api_date(d: date) -> str:
     return f"{d:%d-%m-%Y}"
 
 
-def nifty50_url(first: date, last: date) -> str:
-    return (
-        f"{NSE_API}/historicalOR/indicesHistory?indexType=NIFTY%2050"
-        f"&from={_api_date(first)}&to={_api_date(last)}"
-    )
+def index_history_url(index_type: str):
+    """URL builder for one index's daily history, e.g. index_history_url("NIFTY 50")."""
+    quoted = index_type.replace(" ", "%20")
+
+    def url(first: date, last: date) -> str:
+        return (
+            f"{NSE_API}/historicalOR/indicesHistory?indexType={quoted}"
+            f"&from={_api_date(first)}&to={_api_date(last)}"
+        )
+
+    return url
+
+
+nifty50_url = index_history_url("NIFTY 50")
+# Small- and mid-cap indices date the stress events that NIFTY 50 does not flag (D-023).
+nifty_smallcap250_url = index_history_url("NIFTY SMALLCAP 250")
+nifty_midcap150_url = index_history_url("NIFTY MIDCAP 150")
 
 
 def india_vix_url(first: date, last: date) -> str:

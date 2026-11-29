@@ -46,8 +46,14 @@ def test_index_jobs_are_monthly_and_skip_months_not_over():
     assert [(j.source, j.day) for j in jobs] == [
         ("nifty50", date(2024, 1, 1)),
         ("india_vix", date(2024, 1, 1)),
+        ("nifty_smallcap250", date(2024, 1, 1)),
+        ("nifty_midcap150", date(2024, 1, 1)),
     ]  # February ends after "today", so it is not requested yet
-    nifty, vix = jobs
+    nifty, vix = jobs[:2]
+    assert jobs[2].url == (
+        f"{API}/historicalOR/indicesHistory?indexType=NIFTY%20SMALLCAP%20250"
+        "&from=01-01-2024&to=31-01-2024"
+    )
     assert nifty.url == (
         f"{API}/historicalOR/indicesHistory?indexType=NIFTY%2050&from=01-01-2024&to=31-01-2024"
     )

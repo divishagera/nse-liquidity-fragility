@@ -22,6 +22,8 @@ GATE = 0.99  # PLAN.md Phase 2: >= 99% of expected trading days for bhavcopy
 DAILY_GROUPS = {"bhavcopy": bhavcopy.SOURCES, "delivery": (delivery.SOURCE,)}
 MONTHLY = {
     indices.NIFTY: indices.DATE_FIELD,
+    indices.SMALLCAP: indices.DATE_FIELD,
+    indices.MIDCAP: indices.DATE_FIELD,
     indices.VIX: indices.DATE_FIELD,
     corporate_actions.SOURCE: corporate_actions.DATE_FIELD,
 }
@@ -225,7 +227,7 @@ def build(
         [monthly_summary(files, bronze, s, f, start, end, today) for s, f in MONTHLY.items()]
     )
     md += [
-        "## Monthly API pulls (NIFTY 50, India VIX, corporate actions)",
+        "## Monthly API pulls (indices, India VIX, corporate actions)",
         "",
         "One request per calendar month; `rows` and the dates are read from the stored JSON.",
         "",

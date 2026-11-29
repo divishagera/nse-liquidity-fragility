@@ -108,7 +108,8 @@ def test_index_and_vix_tables(tmp_path):
     ]
     (tmp_path / "n.json").write_text(json.dumps({"data": nifty}))
     (tmp_path / "v.json").write_text(json.dumps({"data": vix}))
-    n = reference.index_table([tmp_path / "n.json"]).iloc[0]
+    n = reference.index_table({"nifty50": [tmp_path / "n.json"], "nifty_midcap150": []}).iloc[0]
+    assert n["index"] == "nifty50"
     assert (n["date"], n["close"], n["traded_qty"], n["turnover_cr"]) == (
         date(2024, 1, 31),
         21725.7,
