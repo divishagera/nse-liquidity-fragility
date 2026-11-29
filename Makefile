@@ -1,7 +1,7 @@
 # Common commands for the Liquidity Fragility project (see CLAUDE.md).
 # Java 17 is found by lf.spark itself (DECISIONS D-007); `make jdk` provides a project-local copy.
 
-.PHONY: setup jdk test lint format ingest silver clean
+.PHONY: setup jdk test lint format ingest silver regimes clean
 
 setup: jdk
 	uv sync
@@ -29,6 +29,10 @@ ingest:
 # Phase 3: Bronze -> data/silver/ and reports/tables/silver_qa.md (`--sample` for development).
 silver:
 	uv run python -m lf.silver build --start $(START) --end $(END)
+
+# Phase 7: stress events, train/test splits, gold/regimes, reports/figures/regimes.png.
+regimes:
+	uv run python -m lf.regimes build
 
 clean:
 	rm -rf .pytest_cache .ruff_cache spark-warehouse metastore_db derby.log

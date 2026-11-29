@@ -34,6 +34,7 @@ uv run python -m lf.ingest verify      # rehash Bronze files against the manifes
 uv run python -m lf.silver build --sample  # Phase 3 Silver on May–Aug 2024 (develop here)
 make silver START=2019-01-01 END=2020-12-31  # Silver build + QA → reports/tables/silver_qa.md
 uv run python -m lf.silver qa          # QA report from data/silver/ only
+uv run python -m lf.regimes build      # Phase 7: event dates, splits check, gold/regimes, regimes.png
 ```
 
 ## Key paths
@@ -50,11 +51,11 @@ uv run python -m lf.silver qa          # QA report from data/silver/ only
 | 0b | Spark standalone cluster | ⬜ | before Phase 5; needs a compose runtime |
 | 1 | Feasibility check | ✅ | intraday GO (148/150); open: D-013 security key |
 | 2 | Ingestion → Bronze | 🟡 | code done; 2024 verified (248/248 days); full 2005–2025 run in progress (D-014–D-017) |
-| 3 | Silver layer | 🟡 | code + tests done; 2024 QA passes (5/490,822 extreme); 2019–2020 run waits for the download (D-013, D-018–D-022) |
+| 3 | Silver layer | 🟡 | 2019–2020 QA passes (17/796,496 ≥ ₹1; sub-₹1 tick moves apart, D-024); full 2005–2025 build waits for the download (D-013, D-018–D-024) |
 | 4 | Single-node baseline | ⬜ | |
 | 5 | Daily features (Spark) | ⬜ | |
 | 6 | Intraday features | ⬜ | depends on Phase 1 GO |
-| 7 | Stress regimes | ⬜ | |
+| 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
 | 8 | Fragility score | ⬜ | |
 | 9 | Cost model + scenarios + Monte Carlo | ⬜ | |
 | 10 | Validation | ⬜ | |

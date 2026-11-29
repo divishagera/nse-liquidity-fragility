@@ -1,0 +1,82 @@
+# Stress events and train/test splits (PLAN Phase 7; proposal §6.5-6.6; DECISIONS D-006, D-023).
+#
+# Dates are derived from the index data by `python -m lf.regimes build`, which fails if a date
+# here differs from what the rules give. Rule for every "drawdown" event: the first qualifying
+# drawdown episode of `index` whose first breach falls inside `search`; start = its first day
+# more than 10% below the running peak, end = its lowest close. A "fall" event ends at the
+# index's lowest close in `search` and starts the session after the running peak before it (the
+# fall must exceed 10%). A "news" event starts on the first session on or after `news_date` and
+# ends at the index's lowest close within `search`.
+
+rules:
+  drawdown_threshold: 0.10  # more than 10% below the running peak
+  episode_max_gap: 10       # trading days back above the threshold that still join one episode
+  episode_min_days: 10      # breach days an episode needs to count as stress (drops 1-day blips)
+  vix_window: 250           # VIX flag: close above the 80th percentile of the previous 250 days
+  vix_quantile: 0.80
+  vix_min_periods: 120
+
+events:
+  gfc_2008:
+    name: 2008 global financial crisis
+    label: GFC 2008
+    method: drawdown
+    index: nifty50
+    search: [2008-01-01, 2008-12-31]
+    start: 2008-01-21
+    end: 2008-10-27
+  aug_2015:
+    name: August 2015 sell-off
+    label: Aug 2015
+    method: drawdown
+    index: nifty50
+    search: [2015-08-01, 2015-09-30]
+    start: 2015-08-24
+    end: 2015-09-07
+  ilfs_2018:
+    name: September 2018 IL&FS / NBFC crisis
+    label: IL&FS 2018
+    method: drawdown
+    index: nifty50
+    search: [2018-09-01, 2018-12-31]
+    start: 2018-10-05
+    end: 2018-10-26
+  covid_2020:
+    name: March 2020 COVID crash
+    label: COVID 2020
+    method: drawdown
+    index: nifty50
+    search: [2020-02-01, 2020-04-30]
+    start: 2020-03-06
+    end: 2020-03-23
+  drawdown_2022:  # optional S4: added because the drawdown rule flags 2022 (D-006)
+    name: 2022 drawdown
+    label: 2022
+    method: drawdown
+    index: nifty50
+    search: [2022-01-01, 2022-12-31]
+    start: 2022-05-06
+    end: 2022-06-17
+  adani_2023:  # no index rule fits: Smallcap 250 was already 11% down before the report (D-023)
+    name: January 2023 Adani-group episode
+    label: Adani 2023
+    method: news
+    news_date: 2023-01-25  # first session after Hindenburg Research's report of 24 Jan 2023
+    index: nifty50
+    search: [2023-01-25, 2023-02-28]  # one month; stops before the March 2023 banking stress
+    start: 2023-01-25
+    end: 2023-02-28
+  smallmid_2024:  # Smallcap 250 fell 12.5% but spent only 3 days beyond -10% (D-023)
+    name: Early-2024 small/mid-cap stress
+    label: Small/mid 2024
+    method: fall
+    index: nifty_smallcap250
+    search: [2024-01-01, 2024-06-30]
+    start: 2024-02-08
+    end: 2024-03-13
+
+splits:
+  S1: {train: [2016-01-01, 2019-12-31], test: covid_2020}
+  S2: {train: [2017-01-01, 2022-12-31], test: adani_2023}
+  S3: {train: [2021-01-01, 2023-12-31], test: smallmid_2024}
+  S4: {train: [2019-01-01, 2021-12-31], test: drawdown_2022}
