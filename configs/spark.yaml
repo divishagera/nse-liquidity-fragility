@@ -1,0 +1,17 @@
+# Spark session profiles used by lf.spark.get_spark(mode=...).
+# Precedence: common < profile conf < conf_overrides passed to get_spark().
+
+common:
+  spark.sql.session.timeZone: Asia/Kolkata # NSE data is IST (DECISIONS D-008)
+
+local:
+  master: local[8]
+  conf:
+    spark.driver.memory: 4g
+
+cluster: # standalone cluster from Phase 0b; memory/cores are placeholders until D-003 is settled
+  master: spark://localhost:7077
+  conf:
+    spark.driver.memory: 2g
+    spark.executor.memory: 2g
+    spark.executor.cores: 2

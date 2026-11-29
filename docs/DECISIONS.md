@@ -1,0 +1,66 @@
+# Decisions log
+
+Every change to PLAN.md Appendix A, and every assumption the plan leaves open, is recorded here.
+Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled in the phase named.
+
+---
+
+## D-001 · Days to liquidate uses a floating-point tolerance
+- **Date:** 2026-11-29 · **Phase:** 9 · **Status:** Decided · **Changes Appendix A**
+- **Decision:** Days to liquidate uses ceil(Q/(p·ADV) − 1e-9): partial days count as a full trading day; the 1e-9 tolerance stops floating-point error from adding a day when Q/(p·ADV) is a whole number. The Phase 9 test checks this value.
+- **Why:** division can land just *above* a whole number, e.g. `(1.1 * 1e8) / (0.1 * 1e8)` = `11.000000000000002`, so plain `ceil` gives 12 days instead of 11. (Results that land just below, such as `0.3/0.1` = `2.9999999999999996`, are already handled correctly by `ceil`.) Rounding error at the 250-day cap is about 1e-13, far below the tolerance.
+- **Applied to:** Appendix A (days to liquidate), Phase 9 acceptance criteria.
+
+## D-002 · Stocks and dates covered by the scenario runs
+- **Date:** 2026-11-29 · **Phase:** 9 · **Status:** Decided (two sub-points open)
+- **Decision:**
+
+  | Grid | Stocks | Dates |
+  |---|---|---|
+  | Deterministic | Every stock that passes the Phase 5 eligibility filter on that day (about 1,500–2,000) | All trading days, 2020-01-01 to 2024-12-31 (about 1,250) |
+  | Monte Carlo | 500 stocks, drawn at random with a fixed seed by AMFI category: 100 large, 150 mid, 250 small, from stocks eligible on ≥ 90% of trading days in 2020–2024 | The 60 month-ends, Jan 2020 to Dec 2024 |
+
+  Both are defined in `configs/scenarios.yaml`. The Monte Carlo list is saved to `configs/mc_universe.csv` (isin, symbol, category) and every run reads it, so all runs use the same stocks.
+- **Why:** taking the top 500 by traded volume would leave out the small caps, which are where fragility actually shows up. Splitting the sample by category keeps them in.
+- **Open (settle in Phase 9):**
+  1. *Which AMFI list sets the category?* Categories change every six months. Suggested: the list in force on 2020-01-01 (the Dec 2019 list), so the category is fixed at the start of the period.
+  2. *A category may have fewer eligible stocks than its quota.* Large caps are the likely case: mergers (e.g. HDFC Ltd into HDFC Bank, 2023) and listings after 2020 fail the ≥ 90% rule, so fewer than 100 of the large caps may qualify. Suggested: take every eligible stock in that category, move the shortfall to the next category down, and report the actual counts.
+- **Known limitation:** the ≥ 90% eligibility rule keeps only stocks that survived the whole of 2020–2024, so the Monte Carlo sample has a survivorship tilt. The deterministic grid, which Phase 10 uses, does not. Say so in the write-up.
+
+## D-003 · Strong scaling is counted in total cores
+- **Date:** 2026-11-29 · **Phase:** 11 (E2), set up in 0b · **Status:** Decided (pinning open)
+- **Decision:** E2 uses 1, 2, 4, 8 total cores = workers × cores per worker (e.g. 1×1, 1×2, 2×2, 4×2). The proposal (§9) and PLAN.md now use the same numbers.
+- **Why 8 is the maximum:** this machine (Intel Core Ultra 5 125H) has 14 physical cores and 18 threads. Keeping 2 cores free leaves 12, and 8 is the largest power of two below that.
+- **Open (settle in Phase 0b):** the CPU is hybrid. CPUs 0–7 are 4 hyper-threaded P-cores and CPUs 8–17 are 10 E-cores, 2 of which are low-power. Without pinning, the larger core counts spread across a mix of fast and slow cores, so a flattening speed-up could come from the hardware rather than Spark. Suggested: pin the workers to 8 regular E-cores (compose `cpuset`), which gives 1→8 cores on identical hardware, and leave the P-cores to the driver and the OS. Also fix the CPU power profile during benchmark runs, and budget worker memory against the machine's 15 GB of RAM.
+
+## D-004 · E5 also varies the storage partition layout
+- **Date:** 2026-11-29 · **Phase:** 11 (E5) · **Status:** Decided
+- **Decision:** add the partition column to E5 instead of removing it from the proposal. Compare no partitioning, partitioned by year, and partitioned by year plus a hash of the ISIN into 16 buckets, alongside the shuffle-partition sweep (8, 32, 64, 200, 400).
+- **Why:** it costs little, and the proposal (§9) already lists the partition column.
+
+## D-005 · Week 1 sample size
+- **Date:** 2026-11-29 · **Phase:** 1 · **Status:** Decided
+- **Decision:** Phase 1 downloads one month of each bhavcopy format, which is enough to check the columns. The first Phase 2 run then downloads all of 2024. The proposal now reads "one month of each format, then the full year 2024" (`docs/BDC_Liquidity_Fragility_Project_Proposal_v5.docx`).
+
+## D-006 · Start date of the 2022 event (S4)
+- **Date:** 2026-11-29 · **Phase:** 7 · **Status:** Decided (one check open)
+- **Decision:** the event starts on the first trading day NIFTY closes more than 10% below its running peak, the same rule as every other event, not at the October 2021 peak itself. That keeps 2019–2021 as the S4 training window. The alternative, ending training at the peak date (e.g. 2019-01 to 2021-09), was not chosen.
+- **Open (check in Phase 7):** from memory, NIFTY may already have closed about 10% below its 18 Oct 2021 peak on 20 Dec 2021 (≈ 16,614 against a threshold of ≈ 16,629), before the sustained 2022 drawdown from about Feb 2022. If the data confirm this, the first-day rule puts the event start inside the 2019–2021 training window, and the overlap test will fail. Phase 7 then needs a minimum-length rule for drawdown episodes (applied to every event), or must fall back to ending S4 training the day before the event starts.
+
+## D-007 · Phase 0 split, Java 17, cluster runtime
+- **Date:** 2026-11-29 · **Phase:** 0 · **Status:** Decided
+- **Decision:**
+  - **0a (now):** local Spark, tests, Makefile, git. **0b (before Phase 5):** the Spark standalone cluster, since containers are not needed until the first full cluster run.
+  - **Java:** stay on PySpark 3.5.x and run it on Java 17. This machine (Fedora 44) has only Java 25, and Fedora no longer packages OpenJDK 17, so install Temurin 17 from the Adoptium third-party repo: `sudo dnf install adoptium-temurin-java-repository && sudo fedora-third-party enable && sudo dnf install temurin-17-jdk`. Set `JAVA_HOME` in the Makefile (or a direnv `.envrc`) so it only applies inside `bdc/`. Do not switch to Spark 4 to get around this; Spark 4 supports Java 17 and 21, not 25.
+  - **As built (Phase 0a, 2026-11-29):** Java 17 comes from the project-local route: `make jdk` (`scripts/fetch_jdk17.sh`) downloads Temurin 17 from the Adoptium API into `.tools/jdk-17` (git-ignored) and checks its SHA-256. `lf.spark.find_java17()` resolves `JAVA_HOME` itself, in this order: `$JAVA_HOME` if it is Java 17 → `/usr/lib/jvm/temurin-17-jdk` → `.tools/jdk-17`. That way tests, scripts and notebooks all get Java 17 without any system change, and the Makefile does not need to export `JAVA_HOME`.
+  - **Cluster runtime (0b):** Docker Engine with the compose plugin; or, on Fedora, the Podman that is already installed plus `podman-compose`, or `docker-compose` pointed at the Podman socket. Fallback without containers: Spark's own `sbin/start-master.sh` and `start-worker.sh` with fixed `--cores` and `--memory`, behind the same `make cluster-up` / `cluster-down` targets.
+
+## D-008 · Spark session time zone is Asia/Kolkata
+- **Date:** 2026-11-29 · **Phase:** 0a · **Status:** Decided
+- **Decision:** `spark.sql.session.timeZone = Asia/Kolkata` for every session (`configs/spark.yaml`, `common`).
+- **Why:** NSE dates and the 1-minute bars are in IST. With the session in IST, timestamps without a zone are read as IST and session times such as 09:15–15:29 (Phase 3) mean what they say. India has no daylight saving time, so there are no gaps or repeated hours.
+
+## D-009 · Dependency versions are capped by PySpark 3.5
+- **Date:** 2026-11-29 · **Phase:** 0a · **Status:** Decided
+- **Decision:** PySpark 3.5.10's `sql` extra requires **numpy < 2**. That forces **pandas < 3** and **pyarrow < 26**: pyarrow 26 raises "pyarrow requires NumPy 2.0 or newer" on import, although its package metadata does not say so. Direct dependencies are pinned with `==` in `pyproject.toml`, and the full tree is in `uv.lock`: pyspark 3.5.10, numpy 1.26.4, pandas 2.3.3, pyarrow 25.0.1, polars 2.2.0, duckdb 2.0.1, scipy 1.17.1, statsmodels 0.15.0. `tests/test_environment.py` and the pandas-UDF test guard the combination.
+- **Note for later phases:** DuckDB 2.x and Polars 2.x have changed APIs. For example, DuckDB relations no longer have `fetchone()`; use `fetchall()` or `limit(1)`. Check the installed library's API rather than relying on 1.x examples.

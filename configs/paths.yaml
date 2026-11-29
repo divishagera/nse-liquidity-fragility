@@ -1,0 +1,6 @@
+# Data lake and report locations, relative to the repo root.
+# lf.config.paths() turns them into absolute paths (cluster containers mount data/ at the same path).
+bronze: data/bronze
+silver: data/silver
+gold: data/gold
+reports: reports

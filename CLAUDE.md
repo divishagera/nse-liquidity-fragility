@@ -1,0 +1,55 @@
+# CLAUDE.md — Liquidity Fragility project (repo: `bdc/`)
+
+## What this is
+A Big Data Computing course project: a PySpark pipeline that measures stock liquidity across the whole NSE market, builds a Liquidity Fragility Score, stress-tests liquidation costs, validates the score out of sample on past market crashes, and benchmarks Spark against single-node tools. The full plan, phase by phase, is in `PLAN.md`. Read it before starting any phase.
+
+## Rules
+1. Work on **one phase at a time**, as named in the prompt. Don't start the next phase.
+2. Use **plan mode** first; wait for approval before writing code.
+3. All Spark jobs get their session from `lf.spark.get_spark()`. Never create sessions elsewhere.
+4. Formulas must match **PLAN.md Appendix A** exactly. If one needs to change, stop and ask, then record it in `docs/DECISIONS.md`.
+5. Never modify files in `data/bronze/`. Bronze is read-only after download.
+6. Read column names from real files; don't assume NSE schemas from memory.
+7. No look-ahead: scores use training-window data only. Keep the leakage test passing.
+8. Develop with `--sample` (few symbols, few months) before full runs.
+9. Every new function that computes a number gets a unit test with a hand-checkable value.
+10. Throttle all downloads (≥ 1–2 s between requests) and make them resumable.
+11. Keep notebooks for exploration only; logic lives in `src/lf/`.
+12. Report results honestly, including weak or null results.
+
+## Commands
+```
+make setup          # install dependencies (runs `make jdk`: project-local Java 17)
+make test           # pytest
+make lint           # ruff
+make cluster-up N=2 # start Spark standalone with N workers
+make cluster-down
+make bench          # Phase 11 experiments
+make all            # full pipeline
+make figures        # regenerate figures
+```
+
+## Key paths
+- Data lake: `data/bronze`, `data/silver`, `data/gold` (git-ignored)
+- Configs: `configs/*.yaml`
+- Decisions log: `docs/DECISIONS.md`
+- Feasibility findings: `docs/FEASIBILITY.md`
+
+## Status
+| Phase | Name | Status | Notes |
+|---|---|---|---|
+| 0a | Repo and local environment | ✅ | Spark 3.5.10 on project-local Temurin 17; 16 tests pass (D-007–D-009) |
+| 0b | Spark standalone cluster | ⬜ | before Phase 5; needs a compose runtime |
+| 1 | Feasibility check | ⬜ | |
+| 2 | Ingestion → Bronze | ⬜ | |
+| 3 | Silver layer | ⬜ | |
+| 4 | Single-node baseline | ⬜ | |
+| 5 | Daily features (Spark) | ⬜ | |
+| 6 | Intraday features | ⬜ | depends on Phase 1 GO |
+| 7 | Stress regimes | ⬜ | |
+| 8 | Fragility score | ⬜ | |
+| 9 | Cost model + scenarios + Monte Carlo | ⬜ | |
+| 10 | Validation | ⬜ | |
+| 11 | Benchmarks | ⬜ | |
+| 12 | Streaming replay (stretch) | ⬜ | |
+| 13 | Report assets | ⬜ | |

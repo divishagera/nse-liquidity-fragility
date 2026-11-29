@@ -1,0 +1,18 @@
+# Data lake and raw benchmark output (large, regenerable)
+data/
+reports/benchmarks/raw/
+
+# Environment and tools
+.venv/
+.tools/
+
+# Python / tooling caches
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Spark local artefacts
+spark-warehouse/
+metastore_db/
+derby.log
