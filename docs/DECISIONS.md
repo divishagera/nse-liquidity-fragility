@@ -64,3 +64,31 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Date:** 2026-11-29 · **Phase:** 0a · **Status:** Decided
 - **Decision:** PySpark 3.5.10's `sql` extra requires **numpy < 2**. That forces **pandas < 3** and **pyarrow < 26**: pyarrow 26 raises "pyarrow requires NumPy 2.0 or newer" on import, although its package metadata does not say so. Direct dependencies are pinned with `==` in `pyproject.toml`, and the full tree is in `uv.lock`: pyspark 3.5.10, numpy 1.26.4, pandas 2.3.3, pyarrow 25.0.1, polars 2.2.0, duckdb 2.0.1, scipy 1.17.1, statsmodels 0.15.0. `tests/test_environment.py` and the pandas-UDF test guard the combination.
 - **Note for later phases:** DuckDB 2.x and Polars 2.x have changed APIs. For example, DuckDB relations no longer have `fetchone()`; use `fetchall()` or `limit(1)`. Check the installed library's API rather than relying on 1.x examples.
+
+## D-010 · Probe downloads stay outside Bronze; GET only; holiday 404s are cached
+- **Date:** 2026-11-29 · **Phase:** 1 · **Status:** Decided
+- **Decision:** the Phase 1 samples go to `data/probe/<source>/` (git-ignored), not `data/bronze/`. Phase 2 owns Bronze and its manifest, so Bronze only ever holds files that the manifested downloader fetched. All downloads use GET: NSE answers HEAD with 503 on the old-format bhavcopy path, which GET serves normally. URLs that returned 404 (holidays) are cached in `data/probe/_not_found.json`, so a rerun does not request them again.
+- **Reusable for Phase 2:** `lf.ingest.http.PoliteSession` (min. 2 s spacing plus up to 0.5 s jitter, exponential backoff on 429/5xx/timeouts, no retry on 404, `.part` then rename, skips existing files) and `lf.ingest.sources` (URL builders, AMFI link scraper).
+
+## D-011 · How the intraday GO rule is measured
+- **Date:** 2026-11-29 · **Phase:** 1 · **Status:** Decided
+- **Calendar 2019–2020:** dates on which the NIFTY 50 index file has priced bars between 09:15 and 15:29. Muhurat sessions (evening, about 60 bars) are not regular sessions and are excluded. Every weekday missing from the calendar is checked against NSE: it must have no bhavcopy (404).
+- **Covered day:** at least one *priced* regular-session bar. The files contain empty rows (all fields null), so a row with no price does not count. Strict variant: ≥ 338 priced bars (90% of 375).
+- **Universe:** the 150 stocks only; the 9 index files are excluded. GO if ≥ 120 stocks reach ≥ 90% under the main definition; the strict variant is reported alongside.
+- **End date:** the last date with priced bars, per file.
+
+## D-012 · Raw-file parsing rules (from the Phase 1 schemas)
+- **Date:** 2026-11-29 · **Phase:** 1 (applies from Phase 2/3) · **Status:** Decided
+- **Decision:**
+  - Bhavcopy files, in both formats, are read **by column name** using the mapping in FEASIBILITY.md §3. Old-format lines end with a comma, and the UDiFF header changed on 2024-06-21.
+  - The format is chosen by date: old format up to 2024-07-05, UDiFF from 2024-07-08.
+  - MTO files are read **by position**: the header names 6 columns, but each row has 7 (the series is unnamed).
+  - Text columns are read as plain strings with **no NA sentinels**. `NA` is a real NSE series code; in AMFI, an ISIN of `NA` means missing.
+  - AMFI category values are trimmed (one is `" Mid Cap"`), and AMFI is joined on ISIN, because its NSE symbol is sometimes blank.
+- **Why:** each rule fixes a concrete case found in the real files (FEASIBILITY.md §8, P3–P5, P8).
+
+## D-013 · ISIN is not a stable security key
+- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Open
+- **Finding:** KAMOPAINTS changed ISIN in June 2024 (`INE0BTI01029` → `INE0BTI01037`; UDiFF from 2024-06-14, old format from 2024-06-18). Old-format files before 2010–2015 carry no ISIN at all.
+- **Issue:** PLAN.md uses `(date, isin)` as the Silver key and partitions rolling windows by `isin`. A single company would then appear as two securities, breaking its windows at the change.
+- **To decide in Phase 3:** introduce a stable `security_id` that links ISIN and symbol changes (from NSE's symbol-change and corporate-action files), and partition by it, keeping `isin` as an attribute. Measure how often ISINs change across the full Bronze data before choosing.

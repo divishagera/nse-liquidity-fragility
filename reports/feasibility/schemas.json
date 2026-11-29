@@ -1,0 +1,749 @@
+{
+  "bhavcopy_old": {
+    "files": 24,
+    "distinct_headers": [
+      "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,",
+      "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN,"
+    ],
+    "files_by_header": {
+      "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,": [
+        "cm03JAN2005bhav.csv",
+        "cm04JAN2010bhav.csv"
+      ],
+      "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN,": [
+        "cm05JAN2015bhav.csv",
+        "cm01FEB2020bhav.csv",
+        "cm03JAN2020bhav.csv",
+        "cm03JUN2024bhav.csv",
+        "cm04JUN2024bhav.csv",
+        "cm05JUN2024bhav.csv",
+        "cm06JUN2024bhav.csv",
+        "cm07JUN2024bhav.csv",
+        "cm10JUN2024bhav.csv",
+        "cm11JUN2024bhav.csv",
+        "cm12JUN2024bhav.csv",
+        "cm13JUN2024bhav.csv",
+        "cm14JUN2024bhav.csv",
+        "cm18JUN2024bhav.csv",
+        "cm19JUN2024bhav.csv",
+        "cm20JUN2024bhav.csv",
+        "cm21JUN2024bhav.csv",
+        "cm24JUN2024bhav.csv",
+        "cm25JUN2024bhav.csv",
+        "cm26JUN2024bhav.csv",
+        "cm27JUN2024bhav.csv",
+        "cm28JUN2024bhav.csv"
+      ]
+    },
+    "rows_per_file": {
+      "cm03JAN2005bhav.csv": 816,
+      "cm04JAN2010bhav.csv": 1333,
+      "cm05JAN2015bhav.csv": 1600,
+      "cm01FEB2020bhav.csv": 1886,
+      "cm03JAN2020bhav.csv": 1968,
+      "cm03JUN2024bhav.csv": 2806,
+      "cm04JUN2024bhav.csv": 2757,
+      "cm05JUN2024bhav.csv": 2774,
+      "cm06JUN2024bhav.csv": 2743,
+      "cm07JUN2024bhav.csv": 2755,
+      "cm10JUN2024bhav.csv": 2799,
+      "cm11JUN2024bhav.csv": 2758,
+      "cm12JUN2024bhav.csv": 2757,
+      "cm13JUN2024bhav.csv": 2778,
+      "cm14JUN2024bhav.csv": 2764,
+      "cm18JUN2024bhav.csv": 2810,
+      "cm19JUN2024bhav.csv": 2778,
+      "cm20JUN2024bhav.csv": 2774,
+      "cm21JUN2024bhav.csv": 2746,
+      "cm24JUN2024bhav.csv": 2796,
+      "cm25JUN2024bhav.csv": 2761,
+      "cm26JUN2024bhav.csv": 2751,
+      "cm27JUN2024bhav.csv": 2762,
+      "cm28JUN2024bhav.csv": 2765
+    },
+    "example": {
+      "file": "cm03JAN2005bhav.csv",
+      "raw_header": "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,",
+      "raw_first_rows": [
+        "3MINDIA,EQ,584,585,580,581.1,581,575.55,1387,808306.35,3-JAN-2005,",
+        "AARTIDRUGS,EQ,170.9,172.8,168.5,170,171,169.25,90471,15478550,3-JAN-2005,"
+      ],
+      "rows": 816,
+      "columns": {
+        "SYMBOL": "object",
+        "SERIES": "object",
+        "OPEN": "float64",
+        "HIGH": "float64",
+        "LOW": "float64",
+        "CLOSE": "float64",
+        "LAST": "float64",
+        "PREVCLOSE": "float64",
+        "TOTTRDQTY": "int64",
+        "TOTTRDVAL": "float64",
+        "TIMESTAMP": "object",
+        "Unnamed: 11": "float64"
+      },
+      "null_counts": {
+        "Unnamed: 11": 816
+      },
+      "low_cardinality_values": {
+        "SERIES": {
+          "EQ": 751,
+          "BE": 63,
+          "N1": 2
+        },
+        "TIMESTAMP": {
+          "3-JAN-2005": 816
+        }
+      }
+    }
+  },
+  "bhavcopy_udiff": {
+    "files": 40,
+    "distinct_headers": [
+      "TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd01,Rsvd02,Rsvd03,Rsvd04,",
+      "TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd1,Rsvd2,Rsvd3,Rsvd4"
+    ],
+    "files_by_header": {
+      "TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd01,Rsvd02,Rsvd03,Rsvd04,": [
+        "BhavCopy_NSE_CM_0_0_0_20240603_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240604_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240605_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240606_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240607_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240610_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240611_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240612_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240613_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240614_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240618_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240619_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240620_F_0000.csv"
+      ],
+      "TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd1,Rsvd2,Rsvd3,Rsvd4": [
+        "BhavCopy_NSE_CM_0_0_0_20240621_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240624_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240625_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240626_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240627_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240628_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240801_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240802_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240805_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240806_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240807_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240808_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240809_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240812_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240813_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240814_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240816_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240819_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240820_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240821_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240822_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240823_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240826_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240827_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240828_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240829_F_0000.csv",
+        "BhavCopy_NSE_CM_0_0_0_20240830_F_0000.csv"
+      ]
+    },
+    "rows_per_file": {
+      "BhavCopy_NSE_CM_0_0_0_20240603_F_0000.csv": 2806,
+      "BhavCopy_NSE_CM_0_0_0_20240604_F_0000.csv": 2757,
+      "BhavCopy_NSE_CM_0_0_0_20240605_F_0000.csv": 2774,
+      "BhavCopy_NSE_CM_0_0_0_20240606_F_0000.csv": 2743,
+      "BhavCopy_NSE_CM_0_0_0_20240607_F_0000.csv": 2755,
+      "BhavCopy_NSE_CM_0_0_0_20240610_F_0000.csv": 2799,
+      "BhavCopy_NSE_CM_0_0_0_20240611_F_0000.csv": 2758,
+      "BhavCopy_NSE_CM_0_0_0_20240612_F_0000.csv": 2757,
+      "BhavCopy_NSE_CM_0_0_0_20240613_F_0000.csv": 2778,
+      "BhavCopy_NSE_CM_0_0_0_20240614_F_0000.csv": 2764,
+      "BhavCopy_NSE_CM_0_0_0_20240618_F_0000.csv": 2810,
+      "BhavCopy_NSE_CM_0_0_0_20240619_F_0000.csv": 2778,
+      "BhavCopy_NSE_CM_0_0_0_20240620_F_0000.csv": 2774,
+      "BhavCopy_NSE_CM_0_0_0_20240621_F_0000.csv": 2746,
+      "BhavCopy_NSE_CM_0_0_0_20240624_F_0000.csv": 2796,
+      "BhavCopy_NSE_CM_0_0_0_20240625_F_0000.csv": 2761,
+      "BhavCopy_NSE_CM_0_0_0_20240626_F_0000.csv": 2751,
+      "BhavCopy_NSE_CM_0_0_0_20240627_F_0000.csv": 2762,
+      "BhavCopy_NSE_CM_0_0_0_20240628_F_0000.csv": 2765,
+      "BhavCopy_NSE_CM_0_0_0_20240801_F_0000.csv": 2806,
+      "BhavCopy_NSE_CM_0_0_0_20240802_F_0000.csv": 2776,
+      "BhavCopy_NSE_CM_0_0_0_20240805_F_0000.csv": 2859,
+      "BhavCopy_NSE_CM_0_0_0_20240806_F_0000.csv": 2823,
+      "BhavCopy_NSE_CM_0_0_0_20240807_F_0000.csv": 2812,
+      "BhavCopy_NSE_CM_0_0_0_20240808_F_0000.csv": 2790,
+      "BhavCopy_NSE_CM_0_0_0_20240809_F_0000.csv": 2781,
+      "BhavCopy_NSE_CM_0_0_0_20240812_F_0000.csv": 2836,
+      "BhavCopy_NSE_CM_0_0_0_20240813_F_0000.csv": 2819,
+      "BhavCopy_NSE_CM_0_0_0_20240814_F_0000.csv": 2802,
+      "BhavCopy_NSE_CM_0_0_0_20240816_F_0000.csv": 2798,
+      "BhavCopy_NSE_CM_0_0_0_20240819_F_0000.csv": 2842,
+      "BhavCopy_NSE_CM_0_0_0_20240820_F_0000.csv": 2808,
+      "BhavCopy_NSE_CM_0_0_0_20240821_F_0000.csv": 2801,
+      "BhavCopy_NSE_CM_0_0_0_20240822_F_0000.csv": 2837,
+      "BhavCopy_NSE_CM_0_0_0_20240823_F_0000.csv": 2801,
+      "BhavCopy_NSE_CM_0_0_0_20240826_F_0000.csv": 2877,
+      "BhavCopy_NSE_CM_0_0_0_20240827_F_0000.csv": 2825,
+      "BhavCopy_NSE_CM_0_0_0_20240828_F_0000.csv": 2826,
+      "BhavCopy_NSE_CM_0_0_0_20240829_F_0000.csv": 2821,
+      "BhavCopy_NSE_CM_0_0_0_20240830_F_0000.csv": 2813
+    },
+    "example": {
+      "file": "BhavCopy_NSE_CM_0_0_0_20240603_F_0000.csv",
+      "raw_header": "TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd01,Rsvd02,Rsvd03,Rsvd04,",
+      "raw_first_rows": [
+        "2024-06-03,2024-06-03,CM,NSE,STK,19501,INE388G01026,TCLCONS,EQ,,,,,TANTIA CONSTRUCTIONS LTD,39.70,39.70,36.50,37.15,37.00,38.20,,37.15,,,95767,3588754.65,881,F1,1,,,,,",
+        "2024-06-03,2024-06-03,CM,NSE,STK,17764,INE056I01025,REFEX,EQ,,,,,REFEX INDUSTRIES LIMITED,141.80,141.80,136.05,137.35,137.75,135.05,,137.35,,,526401,73290676.30,4970,F1,1,,,,,"
+      ],
+      "rows": 2806,
+      "columns": {
+        "TradDt": "object",
+        "BizDt": "object",
+        "Sgmt": "object",
+        "Src": "object",
+        "FinInstrmTp": "object",
+        "FinInstrmId": "int64",
+        "ISIN": "object",
+        "TckrSymb": "object",
+        "SctySrs": "object",
+        "XpryDt": "float64",
+        "FininstrmActlXpryDt": "float64",
+        "StrkPric": "float64",
+        "OptnTp": "float64",
+        "FinInstrmNm": "object",
+        "OpnPric": "float64",
+        "HghPric": "float64",
+        "LwPric": "float64",
+        "ClsPric": "float64",
+        "LastPric": "float64",
+        "PrvsClsgPric": "float64",
+        "UndrlygPric": "float64",
+        "SttlmPric": "float64",
+        "OpnIntrst": "float64",
+        "ChngInOpnIntrst": "float64",
+        "TtlTradgVol": "int64",
+        "TtlTrfVal": "float64",
+        "TtlNbOfTxsExctd": "int64",
+        "SsnId": "object",
+        "NewBrdLotQty": "int64",
+        "Rmks": "float64",
+        "Rsvd01": "float64",
+        "Rsvd02": "float64",
+        "Rsvd03": "float64",
+        "Rsvd04": "float64",
+        "Unnamed: 34": "float64"
+      },
+      "null_counts": {
+        "SctySrs": 7,
+        "XpryDt": 2806,
+        "FininstrmActlXpryDt": 2806,
+        "StrkPric": 2806,
+        "OptnTp": 2806,
+        "LastPric": 3,
+        "UndrlygPric": 2806,
+        "OpnIntrst": 2806,
+        "ChngInOpnIntrst": 2806,
+        "Rmks": 2806,
+        "Rsvd01": 2806,
+        "Rsvd02": 2806,
+        "Rsvd03": 2806,
+        "Rsvd04": 2806,
+        "Unnamed: 34": 2806
+      },
+      "low_cardinality_values": {
+        "TradDt": {
+          "2024-06-03": 2806
+        },
+        "BizDt": {
+          "2024-06-03": 2806
+        },
+        "Sgmt": {
+          "CM": 2806
+        },
+        "Src": {
+          "NSE": 2806
+        },
+        "FinInstrmTp": {
+          "STK": 2806
+        },
+        "SsnId": {
+          "F1": 2806
+        }
+      }
+    }
+  },
+  "mto": {
+    "files": 44,
+    "example": {
+      "file": "MTO_03012005.DAT",
+      "lines": 756,
+      "first_lines": [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,03012005,208721272,0000752",
+        "Trade Date <03-JAN-2005>,Settlement Type <N>,Settlement No <2005001>,Settlement Date <05-JAN-2005>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity",
+        "20,1,3MINDIA,EQ,1387,971,70.01",
+        "20,2,AARTIDRUGS,EQ,90471,38299,42.33"
+      ],
+      "first_field_counts": {
+        "20": 752,
+        "Security Wise Delivery Position - Compulsory Rolling Settlement": 1,
+        "10": 1,
+        "Trade Date <03-JAN-2005>": 1,
+        "Record Type": 1
+      }
+    },
+    "lines_per_file": {
+      "MTO_03012005.DAT": 756,
+      "MTO_04012010.DAT": 1254,
+      "MTO_05012015.DAT": 1528,
+      "MTO_03012020.DAT": 1778,
+      "MTO_01082024.DAT": 2521,
+      "MTO_02082024.DAT": 2491,
+      "MTO_03062024.DAT": 2528,
+      "MTO_04062024.DAT": 2499,
+      "MTO_05062024.DAT": 2517,
+      "MTO_05082024.DAT": 2551,
+      "MTO_06062024.DAT": 2485,
+      "MTO_06082024.DAT": 2547,
+      "MTO_07062024.DAT": 2494,
+      "MTO_07082024.DAT": 2532,
+      "MTO_08082024.DAT": 2507,
+      "MTO_09082024.DAT": 2502,
+      "MTO_10062024.DAT": 2529,
+      "MTO_11062024.DAT": 2507,
+      "MTO_12062024.DAT": 2508,
+      "MTO_12082024.DAT": 2530,
+      "MTO_13062024.DAT": 2524,
+      "MTO_13082024.DAT": 2543,
+      "MTO_14062024.DAT": 2510,
+      "MTO_14082024.DAT": 2492,
+      "MTO_16082024.DAT": 2486,
+      "MTO_18062024.DAT": 2536,
+      "MTO_19062024.DAT": 2525,
+      "MTO_19082024.DAT": 2495,
+      "MTO_20062024.DAT": 2522,
+      "MTO_20082024.DAT": 2493,
+      "MTO_21062024.DAT": 2494,
+      "MTO_21082024.DAT": 2482,
+      "MTO_22082024.DAT": 2508,
+      "MTO_23082024.DAT": 2474,
+      "MTO_24062024.DAT": 2518,
+      "MTO_25062024.DAT": 2510,
+      "MTO_26062024.DAT": 2497,
+      "MTO_26082024.DAT": 2525,
+      "MTO_27062024.DAT": 2500,
+      "MTO_27082024.DAT": 2505,
+      "MTO_28062024.DAT": 2498,
+      "MTO_28082024.DAT": 2495,
+      "MTO_29082024.DAT": 2492,
+      "MTO_30082024.DAT": 2479
+    },
+    "distinct_first_lines": [
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,01082024,2127474019,0002517",
+        "Trade Date <01-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,02082024,2023117240,0002487",
+        "Trade Date <02-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,03012005,208721272,0000752",
+        "Trade Date <03-JAN-2005>,Settlement Type <N>,Settlement No <2005001>,Settlement Date <05-JAN-2005>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,03012020,505237678,0001774",
+        "Trade Date <03-JAN-2020>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,03062024,2816491972,0002524",
+        "Trade Date <03-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,04012010,340550324,0001250",
+        "Trade Date <04-JAN-2010>,Settlement Type <N>,Settlement No <2010001>,Settlement Date <06-JAN-2010>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,04062024,4315971670,0002495",
+        "Trade Date <04-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,05012015,298317857,0001524",
+        "Trade Date <05-JAN-2015>,Settlement Type <N>,Settlement No <2015003>,Settlement Date <07-JAN-2015>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,05062024,2641651855,0002513",
+        "Trade Date <05-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,05082024,2664642406,0002547",
+        "Trade Date <05-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,06062024,1890131493,0002481",
+        "Trade Date <06-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,06082024,1688491665,0002543",
+        "Trade Date <06-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,07062024,2035072511,0002490",
+        "Trade Date <07-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,07082024,1582027969,0002528",
+        "Trade Date <07-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,08082024,1620774342,0002503",
+        "Trade Date <08-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,09082024,1986661086,0002498",
+        "Trade Date <09-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,10062024,2094853205,0002525",
+        "Trade Date <10-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,11062024,2486699268,0002503",
+        "Trade Date <11-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,12062024,2219867594,0002504",
+        "Trade Date <12-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,12082024,1765883275,0002526",
+        "Trade Date <12-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,13062024,2368360731,0002520",
+        "Trade Date <13-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,13082024,1969674670,0002539",
+        "Trade Date <13-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,14062024,2084694536,0002506",
+        "Trade Date <14-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,14082024,1527700451,0002488",
+        "Trade Date <14-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,16082024,1583539851,0002482",
+        "Trade Date <16-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,18062024,2149238794,0002532",
+        "Trade Date <18-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,19062024,2893772557,0002521",
+        "Trade Date <19-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,19082024,1647426229,0002491",
+        "Trade Date <19-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,20062024,2160689761,0002518",
+        "Trade Date <20-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,20082024,1703799236,0002489",
+        "Trade Date <20-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,21062024,3005447836,0002490",
+        "Trade Date <21-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,21082024,1771911218,0002478",
+        "Trade Date <21-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,22082024,1861785991,0002504",
+        "Trade Date <22-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,23082024,1885579469,0002470",
+        "Trade Date <23-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,24062024,2154014584,0002514",
+        "Trade Date <24-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,25062024,1734811497,0002506",
+        "Trade Date <25-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,26062024,2147851177,0002493",
+        "Trade Date <26-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,26082024,1816679835,0002521",
+        "Trade Date <26-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,27062024,2479343274,0002496",
+        "Trade Date <27-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,27082024,1629388340,0002501",
+        "Trade Date <27-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,28062024,2301126369,0002494",
+        "Trade Date <28-JUN-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,28082024,1865492645,0002491",
+        "Trade Date <28-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,29082024,1860483912,0002488",
+        "Trade Date <29-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ],
+      [
+        "Security Wise Delivery Position - Compulsory Rolling Settlement",
+        "10,MTO,30082024,4904641803,0002475",
+        "Trade Date <30-AUG-2024>,Settlement Type <N>",
+        "Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity"
+      ]
+    ]
+  },
+  "sec_bhavdata": [
+    {
+      "file": "sec_bhavdata_full_03012020.csv",
+      "header": [
+        "SYMBOL",
+        " SERIES",
+        " DATE1",
+        " PREV_CLOSE",
+        " OPEN_PRICE",
+        " HIGH_PRICE",
+        " LOW_PRICE",
+        " LAST_PRICE",
+        " CLOSE_PRICE",
+        " AVG_PRICE",
+        " TTL_TRD_QNTY",
+        " TURNOVER_LACS",
+        " NO_OF_TRADES",
+        " DELIV_QTY",
+        " DELIV_PER"
+      ]
+    }
+  ],
+  "amfi": [
+    {
+      "file": "Avg. Market Capitalization of listed companies during Jul-Dec 2019.xlsx",
+      "sheet": "Data",
+      "max_row": 4994,
+      "max_column": 11,
+      "first_rows": [
+        [
+          "Average Market Capitalization of listed companies during the six months ended 31 December 2019",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "Sr. No.",
+          "Company name",
+          "ISIN",
+          "BSE Symbol",
+          "BSE 6 month Avg Total Market Cap in (Rs. Crs.)",
+          "NSE Symbol",
+          "NSE 6 month Avg Total Market Cap (Rs. Crs.)",
+          "MSE Symbol",
+          "MSEI 6 month Avg Total Market Cap in (Rs Crs.)",
+          "Average of All Exchanges (Rs. Cr.)",
+          "Categorization as per SEBI Circular dated Oct 6, 2017"
+        ],
+        [
+          1,
+          "RELIANCE INDUSTRIES LTD.",
+          "INE002A01018",
+          "RELIANCE",
+          862948.4,
+          "RELIANCE",
+          863094.994,
+          null,
+          null,
+          863021.6969999999,
+          "Large Cap"
+        ],
+        [
+          2,
+          "TATA CONSULTANCY SERVICES LTD.",
+          "INE467B01029",
+          "TCS",
+          802794.79,
+          "TCS",
+          802833.843,
+          null,
+          null,
+          802814.3165,
+          "Large Cap"
+        ],
+        [
+          3,
+          "HDFC BANK LTD.",
+          "INE040A01034",
+          "HDFCBANK",
+          657924.81,
+          "HDFCBANK",
+          657673.7769,
+          null,
+          null,
+          657799.29345,
+          "Large Cap"
+        ],
+        [
+          4,
+          "HINDUSTAN UNILEVER LTD.",
+          "INE030A01027",
+          "HINDUNILVR",
+          417295.6,
+          "HINDUNILVR",
+          417358.0729,
+          null,
+          null,
+          417326.83645,
+          "Large Cap"
+        ],
+        [
+          5,
+          "HOUSING DEVELOPMENT FINANCE CO",
+          "INE001A01036",
+          "HDFC",
+          377046.89,
+          "HDFC",
+          376045.8317,
+          null,
+          null,
+          376546.36085,
+          "Large Cap"
+        ],
+        [
+          6,
+          "INFOSYS LTD.",
+          "INE009A01021",
+          "INFY",
+          322649.22,
+          "INFY",
+          324363.3216,
+          null,
+          null,
+          323506.2708,
+          "Large Cap"
+        ]
+      ]
+    }
+  ]
+}

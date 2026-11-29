@@ -1,0 +1,153 @@
+{
+  "days_compared": 19,
+  "rows_old": 52634,
+  "rows_udiff": 52634,
+  "duplicate_keys_old": 0,
+  "duplicate_keys_udiff": 0,
+  "udiff_null_series_rows": [],
+  "matched_rows": 52634,
+  "old_only_rows": 0,
+  "old_only_by_series": {},
+  "udiff_only_rows": 0,
+  "udiff_only_by_series": {},
+  "field_match": {
+    "isin": {
+      "match_rate": 0.999981,
+      "mismatches": 1
+    },
+    "open": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    },
+    "high": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    },
+    "low": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    },
+    "close": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    },
+    "last": {
+      "match_rate": 0.999354,
+      "mismatches": 34
+    },
+    "prev_close": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    },
+    "volume": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    },
+    "traded_value": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    },
+    "num_trades": {
+      "match_rate": 1.0,
+      "mismatches": 0
+    }
+  },
+  "mto_rows": 100191,
+  "mto_duplicate_keys": 0,
+  "mto_series": {
+    "EQ": 76451,
+    "SM": 10396,
+    "GB": 2182,
+    "ST": 1966,
+    "GS": 1580,
+    "TB": 1042,
+    "N6": 395,
+    "N2": 350,
+    "N5": 325,
+    "N4": 303
+  },
+  "delivery_join": {
+    "old_jun": {
+      "days": 19,
+      "bhav_rows": 52634,
+      "eq_rows_with_delivery": 1.0,
+      "all_rows_with_delivery": 0.9048,
+      "mto_rows_matched": 1.0,
+      "volume_equals_mto_volume": 1.0,
+      "delivery_pct_consistent": 1.0,
+      "unmatched_by_series": {
+        "BE": 4532,
+        "BZ": 449,
+        "BL": 28
+      }
+    },
+    "udiff_jun": {
+      "days": 19,
+      "bhav_rows": 52634,
+      "eq_rows_with_delivery": 1.0,
+      "all_rows_with_delivery": 0.9048,
+      "mto_rows_matched": 1.0,
+      "volume_equals_mto_volume": 1.0,
+      "delivery_pct_consistent": 1.0,
+      "unmatched_by_series": {
+        "BE": 4532,
+        "BZ": 449,
+        "BL": 28
+      }
+    },
+    "udiff_aug": {
+      "days": 21,
+      "bhav_rows": 59153,
+      "eq_rows_with_delivery": 1.0,
+      "all_rows_with_delivery": 0.8886,
+      "mto_rows_matched": 1.0,
+      "volume_equals_mto_volume": 1.0,
+      "delivery_pct_consistent": 1.0,
+      "unmatched_by_series": {
+        "BE": 6111,
+        "BZ": 435,
+        "BL": 41
+      }
+    }
+  },
+  "amfi": {
+    "file": "Avg. Market Capitalization of listed companies during Jul-Dec 2019.xlsx",
+    "header_row_index": 1,
+    "rows": 4992,
+    "columns": [
+      "Sr. No.",
+      "Company name",
+      "ISIN",
+      "BSE Symbol",
+      "BSE 6 month Avg Total Market Cap in (Rs. Crs.)",
+      "NSE Symbol",
+      "NSE 6 month Avg Total Market Cap (Rs. Crs.)",
+      "MSE Symbol",
+      "MSEI 6 month Avg Total Market Cap in (Rs Crs.)",
+      "Average of All Exchanges (Rs. Cr.)",
+      "Categorization as per SEBI Circular dated Oct 6, 2017"
+    ],
+    "category_counts": {
+      "Small Cap": 4742,
+      "Mid Cap": 149,
+      "Large Cap": 100,
+      " Mid Cap": 1
+    },
+    "isin_unique": false,
+    "rows_without_nse_symbol": 3361,
+    "intraday_stocks_found_by_nse_symbol": 146,
+    "intraday_stock_categories": {
+      "Mid Cap": 89,
+      "Large Cap": 51,
+      "Small Cap": 5,
+      "NaN": 4,
+      " Mid Cap": 1
+    },
+    "intraday_stocks_not_found": [
+      "NESTLEIND",
+      "COFORGE",
+      "DHANI",
+      "NAM-INDIA"
+    ]
+  }
+}

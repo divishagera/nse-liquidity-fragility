@@ -1,0 +1,187 @@
+{
+  "zip_hash_check": {
+    "hash_lines": 1,
+    "non_hash_lines": 9,
+    "matches": {
+      "stock-market-india.zip": true
+    }
+  },
+  "files": 159,
+  "stocks": 150,
+  "indices": 9,
+  "rows_total": 56917962,
+  "first_date": "2017-01-02",
+  "last_date": "2021-01-01",
+  "stock_last_date_counts": {
+    "2021-01-01": 150
+  },
+  "stocks_stopping_16_31_mar_2020": [],
+  "stocks_first_date_after_2019_01_01": {
+    "DALBHARAT__EQ__NSE__NSE__MINUTE": "2019-01-22",
+    "IRCTC__EQ__NSE__NSE__MINUTE": "2019-10-14",
+    "POLYCAB__EQ__NSE__NSE__MINUTE": "2019-04-16"
+  },
+  "calendar_2019_2020": {
+    "trading_days": 495,
+    "missing_weekdays": [
+      "2019-03-04",
+      "2019-03-21",
+      "2019-04-17",
+      "2019-04-19",
+      "2019-04-29",
+      "2019-05-01",
+      "2019-06-05",
+      "2019-08-12",
+      "2019-08-15",
+      "2019-09-02",
+      "2019-09-10",
+      "2019-10-02",
+      "2019-10-08",
+      "2019-10-21",
+      "2019-10-28",
+      "2019-11-12",
+      "2019-12-25",
+      "2020-02-21",
+      "2020-03-10",
+      "2020-04-02",
+      "2020-04-06",
+      "2020-04-10",
+      "2020-04-14",
+      "2020-05-01",
+      "2020-05-25",
+      "2020-10-02",
+      "2020-11-16",
+      "2020-11-30",
+      "2020-12-25"
+    ],
+    "weekend_sessions": [
+      "2020-02-01"
+    ],
+    "dates_without_index": []
+  },
+  "weekend_sessions_all_years": [
+    "2019-10-27",
+    "2020-02-01",
+    "2020-11-14"
+  ],
+  "go_main": {
+    "go": true,
+    "n_pass": 148,
+    "n_symbols": 150,
+    "threshold": 0.9,
+    "min_symbols": 120
+  },
+  "go_strict": {
+    "go": true,
+    "n_pass": 144,
+    "n_symbols": 150,
+    "threshold": 0.9,
+    "min_symbols": 120
+  },
+  "go_by_year": {
+    "2019": {
+      "go": true,
+      "n_pass": 148,
+      "n_symbols": 150,
+      "threshold": 0.9,
+      "min_symbols": 120
+    },
+    "2020": {
+      "go": true,
+      "n_pass": 150,
+      "n_symbols": 150,
+      "threshold": 0.9,
+      "min_symbols": 120
+    }
+  },
+  "stocks_below_90pct_main": {
+    "IRCTC__EQ__NSE__NSE__MINUTE": 0.6141,
+    "POLYCAB__EQ__NSE__NSE__MINUTE": 0.8525
+  },
+  "march_2020": {
+    "trading_days": 21,
+    "stocks_with_all_days": 150,
+    "stocks_missing_days": {},
+    "min_session_bars_any_stock_day": 271.0
+  },
+  "stock_days_2019_2020_priced_session_bars": {
+    "count": 73971,
+    "share_with_375": 0.887,
+    "share_below_strict_338": 0.0112,
+    "quantiles": {
+      "0.0": 45.0,
+      "0.001": 296.0,
+      "0.01": 333.0,
+      "0.5": 375.0,
+      "1.0": 375.0
+    }
+  },
+  "empty_rows_top_dates_stocks": {
+    "2020-03-13": {
+      "empty_rows": 8866,
+      "stocks": 150
+    },
+    "2020-03-23": {
+      "empty_rows": 8798,
+      "stocks": 150
+    },
+    "2019-09-23": {
+      "empty_rows": 2144,
+      "stocks": 149
+    },
+    "2019-05-06": {
+      "empty_rows": 808,
+      "stocks": 121
+    },
+    "2019-01-22": {
+      "empty_rows": 703,
+      "stocks": 24
+    },
+    "2019-01-23": {
+      "empty_rows": 672,
+      "stocks": 29
+    },
+    "2019-01-01": {
+      "empty_rows": 646,
+      "stocks": 35
+    },
+    "2019-07-15": {
+      "empty_rows": 635,
+      "stocks": 36
+    },
+    "2019-01-24": {
+      "empty_rows": 616,
+      "stocks": 26
+    },
+    "2019-07-11": {
+      "empty_rows": 600,
+      "stocks": 34
+    }
+  },
+  "stock_days_with_empty_rows": {
+    "all_years": {
+      "stock_days": 145079,
+      "with_empty_rows": 8563,
+      "share": 0.059,
+      "empty_rows": 105995
+    },
+    "calendar_2019_2020": {
+      "stock_days": 73971,
+      "with_empty_rows": 8344,
+      "share": 0.1128,
+      "empty_rows": 103643
+    }
+  },
+  "quality_totals_stocks": {
+    "out_of_session_bars": 35456,
+    "duplicate_ts": 0,
+    "bad_offset": 0,
+    "null_values": 105995,
+    "high_lt_low": 0,
+    "ohlc_outside_range": 0,
+    "nonpositive_price": 0,
+    "zero_volume": 1998917
+  },
+  "zero_volume_share_stocks_median": 0.00326,
+  "zero_volume_share_indices_median": 0.99983
+}

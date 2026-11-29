@@ -27,6 +27,7 @@ make cluster-down
 make bench          # Phase 11 experiments
 make all            # full pipeline
 make figures        # regenerate figures
+uv run python -m lf.ingest.probe all   # Phase 1 feasibility probe (see docs/FEASIBILITY.md)
 ```
 
 ## Key paths
@@ -40,7 +41,7 @@ make figures        # regenerate figures
 |---|---|---|---|
 | 0a | Repo and local environment | ✅ | Spark 3.5.10 on project-local Temurin 17; 16 tests pass (D-007–D-009) |
 | 0b | Spark standalone cluster | ⬜ | before Phase 5; needs a compose runtime |
-| 1 | Feasibility check | ⬜ | |
+| 1 | Feasibility check | ✅ | intraday GO (148/150); open: D-013 security key |
 | 2 | Ingestion → Bronze | ⬜ | |
 | 3 | Silver layer | ⬜ | |
 | 4 | Single-node baseline | ⬜ | |
