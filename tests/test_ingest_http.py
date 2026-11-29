@@ -1,48 +1,12 @@
 import requests
-
-from lf.ingest.http import PoliteSession
+from fakes import FakeResponse, FakeSession, polite
 
 SHA_ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 
 
-class FakeClock:
-    def __init__(self):
-        self.t = 0.0
-        self.sleeps: list[float] = []
-
-    def now(self) -> float:
-        return self.t
-
-    def sleep(self, seconds: float) -> None:
-        self.sleeps.append(seconds)
-        self.t += seconds
-
-
-class FakeResponse:
-    def __init__(self, status: int, content: bytes = b""):
-        self.status_code = status
-        self.content = content
-        self.headers = {"Content-Type": "application/zip"}
-
-
-class FakeSession:
-    def __init__(self, script):
-        self.script = list(script)
-        self.calls: list[str] = []
-        self.headers: dict = {}
-
-    def get(self, url, timeout):
-        self.calls.append(url)
-        item = self.script.pop(0)
-        if isinstance(item, Exception):
-            raise item
-        return item
-
-
 def make(script, **kw):
-    clock = FakeClock()
     fake = FakeSession(script)
-    sess = PoliteSession(session=fake, clock=clock.now, sleep=clock.sleep, rng=lambda: 0.5, **kw)
+    sess, clock = polite(fake, **kw)
     return sess, fake, clock
 
 
@@ -106,3 +70,35 @@ def test_log_keeps_every_result(tmp_path):
     sess.fetch("a", tmp_path / "a")
     sess.fetch("b", tmp_path / "b")
     assert [r.outcome for r in sess.log] == ["not_found", "downloaded"]
+
+
+def test_per_request_headers_are_passed_through(tmp_path):
+    sess, fake, _ = make([FakeResponse(200, b"[1]")])
+    sess.fetch("u", tmp_path / "f", headers={"Accept": "application/json"})
+    assert fake.call_headers == [{"Accept": "application/json"}]
+
+
+def test_check_rejects_content_and_writes_nothing(tmp_path):
+    sess, _, _ = make([FakeResponse(200, b"<html>blocked</html>")])
+    r = sess.fetch("u", tmp_path / "f", check=lambda c: "invalid: HTML page")
+    assert (r.outcome, r.status, r.error, r.bytes, r.path) == (
+        "invalid",
+        200,
+        "HTML page",
+        20,
+        None,
+    )
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_check_empty_is_recorded_without_a_file(tmp_path):
+    sess, _, _ = make([FakeResponse(200, b"[]")])
+    r = sess.fetch("u", tmp_path / "f", check=lambda c: "empty")
+    assert (r.outcome, r.error, r.path) == ("empty", None, None)
+    assert not (tmp_path / "f").exists()
+
+
+def test_check_ok_saves_the_file(tmp_path):
+    sess, _, _ = make([FakeResponse(200, b"abc")])
+    r = sess.fetch("u", tmp_path / "f", check=lambda c: "ok")
+    assert (r.outcome, r.sha256) == ("downloaded", SHA_ABC)

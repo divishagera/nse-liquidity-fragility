@@ -1,7 +1,7 @@
 # Common commands for the Liquidity Fragility project (see CLAUDE.md).
 # Java 17 is found by lf.spark itself (DECISIONS D-007); `make jdk` provides a project-local copy.
 
-.PHONY: setup jdk test lint format clean
+.PHONY: setup jdk test lint format ingest clean
 
 setup: jdk
 	uv sync
@@ -19,6 +19,12 @@ lint:
 format:
 	uv run ruff check --fix .
 	uv run ruff format .
+
+# Phase 2: raw files into data/bronze/ (resumable; reruns fetch only what is missing).
+START ?= 2005-01-01
+END ?= 2025-12-31
+ingest:
+	uv run python -m lf.ingest all --start $(START) --end $(END)
 
 clean:
 	rm -rf .pytest_cache .ruff_cache spark-warehouse metastore_db derby.log

@@ -4,3 +4,4 @@ bronze: data/bronze
 silver: data/silver
 gold: data/gold
 reports: reports
+meta: data/meta # Bronze manifest and download caches (outside Bronze: they change every run)

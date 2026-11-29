@@ -28,11 +28,15 @@ make bench          # Phase 11 experiments
 make all            # full pipeline
 make figures        # regenerate figures
 uv run python -m lf.ingest.probe all   # Phase 1 feasibility probe (see docs/FEASIBILITY.md)
+make ingest START=2024-01-01 END=2024-12-31  # Phase 2 downloads → Bronze (python -m lf.ingest)
+uv run python -m lf.ingest coverage    # coverage report → reports/ingest/coverage.md
+uv run python -m lf.ingest verify      # rehash Bronze files against the manifest
 ```
 
 ## Key paths
 - Data lake: `data/bronze`, `data/silver`, `data/gold` (git-ignored)
 - Configs: `configs/*.yaml`
+- Bronze manifest: `data/meta/bronze_manifest.sqlite` (outside Bronze; D-014)
 - Decisions log: `docs/DECISIONS.md`
 - Feasibility findings: `docs/FEASIBILITY.md`
 
@@ -42,7 +46,7 @@ uv run python -m lf.ingest.probe all   # Phase 1 feasibility probe (see docs/FEA
 | 0a | Repo and local environment | ✅ | Spark 3.5.10 on project-local Temurin 17; 16 tests pass (D-007–D-009) |
 | 0b | Spark standalone cluster | ⬜ | before Phase 5; needs a compose runtime |
 | 1 | Feasibility check | ✅ | intraday GO (148/150); open: D-013 security key |
-| 2 | Ingestion → Bronze | ⬜ | |
+| 2 | Ingestion → Bronze | 🟡 | code done; 2024 verified (248/248 days); full 2005–2025 run in progress (D-014–D-017) |
 | 3 | Silver layer | ⬜ | |
 | 4 | Single-node baseline | ⬜ | |
 | 5 | Daily features (Spark) | ⬜ | |

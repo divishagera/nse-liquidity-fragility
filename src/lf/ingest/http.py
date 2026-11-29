@@ -26,12 +26,16 @@ BROWSER_HEADERS = {
 }
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
+# A content check returns "ok", "empty" (a valid response with no rows, e.g. `[]` from a JSON API)
+# or "invalid: <reason>" (e.g. an HTML error page served with status 200). Only "ok" is saved.
+Check = Callable[[bytes], str]
+
 
 @dataclass
 class FetchResult:
     url: str
     path: str | None
-    outcome: str  # downloaded | exists | not_found | failed
+    outcome: str  # downloaded | exists | not_found | empty | invalid | failed
     status: int | None  # HTTP status of the last attempt; None if no response
     content_type: str | None
     bytes: int
@@ -87,13 +91,17 @@ class PoliteSession:
                 self._sleep(wait)
         self._last = self._clock()
 
-    def get(self, url: str) -> tuple[requests.Response | None, int, str | None]:
-        """Throttled GET. Returns (last response or None, attempts used, last error)."""
+    def get(
+        self, url: str, headers: dict[str, str] | None = None
+    ) -> tuple[requests.Response | None, int, str | None]:
+        """Throttled GET. Returns (last response or None, attempts used, last error).
+
+        `headers` are added to the browser headers for this request only."""
         resp, error = None, None
         for attempt in range(1, self.max_attempts + 1):
             self._throttle()
             try:
-                resp = self.session.get(url, timeout=self.timeout)
+                resp = self.session.get(url, timeout=self.timeout, headers=headers)
                 error = None
                 if resp.status_code not in RETRY_STATUSES:
                     return resp, attempt, None
@@ -104,8 +112,16 @@ class PoliteSession:
                 self._sleep(self.backoff * 2 ** (attempt - 1))
         return resp, self.max_attempts, error
 
-    def fetch(self, url: str, dest: Path) -> FetchResult:
-        """Download url to dest unless dest already exists. 404 is recorded, not retried."""
+    def fetch(
+        self,
+        url: str,
+        dest: Path,
+        headers: dict[str, str] | None = None,
+        check: Check | None = None,
+    ) -> FetchResult:
+        """Download url to dest unless dest already exists. 404 is recorded, not retried.
+
+        With `check`, a 200 response is written only if its content checks "ok"."""
         dest = Path(dest)
         now = datetime.now(UTC).isoformat(timespec="seconds")
         if dest.exists():
@@ -125,12 +141,13 @@ class PoliteSession:
             return result
 
         start = self._clock()
-        resp, attempts, error = self.get(url)
+        resp, attempts, error = self.get(url, headers)
         elapsed = round(self._clock() - start, 3)
         status = resp.status_code if resp is not None else None
         ctype = resp.headers.get("Content-Type") if resp is not None else None
 
-        if status == 200:
+        verdict = (check(resp.content) if check else "ok") if status == 200 else None
+        if verdict == "ok":
             dest.parent.mkdir(parents=True, exist_ok=True)
             part = dest.with_name(dest.name + ".part")
             part.write_bytes(resp.content)
@@ -146,6 +163,21 @@ class PoliteSession:
                 attempts,
                 elapsed,
                 now,
+            )
+        elif verdict is not None:
+            outcome, _, reason = verdict.partition(": ")
+            result = FetchResult(
+                url,
+                None,
+                outcome,
+                status,
+                ctype,
+                len(resp.content),
+                None,
+                attempts,
+                elapsed,
+                now,
+                reason or None,
             )
         else:
             outcome = "not_found" if status == 404 else "failed"

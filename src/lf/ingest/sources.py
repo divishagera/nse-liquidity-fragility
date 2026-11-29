@@ -12,11 +12,11 @@ UDIFF_FIRST_DAY = date(2024, 7, 8)  # ... UDiFF is the official format from here
 AMFI_CATEGORISATION_PAGE = "https://www.amfiindia.com/otherdata/categorisation-of-stocks"
 
 # Fixed English abbreviations: strftime("%b") depends on the locale.
-_MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 
 
 def bhavcopy_old_url(d: date) -> str:
-    mon = _MONTHS[d.month - 1]
+    mon = MONTHS[d.month - 1]
     return (
         f"{NSE_ARCHIVES}/content/historical/EQUITIES/{d.year}/{mon}/"
         f"cm{d.day:02d}{mon}{d.year}bhav.csv.zip"
@@ -54,3 +54,41 @@ def amfi_list_links(html: str, base: str = AMFI_CATEGORISATION_PAGE) -> list[str
         if re.search(r"capitali[sz]ation", unquote(url), re.I) and url not in links:
             links.append(url)
     return links
+
+
+# ---------------------------------------------------------------- NSE JSON APIs (verified Phase 2)
+# www.nseindia.com answers these without cookies. The older /api/historical/... paths return 503;
+# /api/historicalOR/... serves the same data. Each call returns at most 70 rows, so callers ask
+# for one calendar month at a time (DECISIONS D-015).
+NSE_API = "https://www.nseindia.com/api"
+JSON_HEADERS = {"Accept": "application/json"}
+
+
+def _api_date(d: date) -> str:
+    return f"{d:%d-%m-%Y}"
+
+
+def nifty50_url(first: date, last: date) -> str:
+    return (
+        f"{NSE_API}/historicalOR/indicesHistory?indexType=NIFTY%2050"
+        f"&from={_api_date(first)}&to={_api_date(last)}"
+    )
+
+
+def india_vix_url(first: date, last: date) -> str:
+    return f"{NSE_API}/historicalOR/vixhistory?from={_api_date(first)}&to={_api_date(last)}"
+
+
+def corporate_actions_url(first: date, last: date) -> str:
+    return (
+        f"{NSE_API}/corporates-corporateActions?index=equities"
+        f"&from_date={_api_date(first)}&to_date={_api_date(last)}"
+    )
+
+
+# Current-state reference files (snapshots): symbol changes, company name changes, equity list.
+REFERENCE_FILES = ("symbolchange.csv", "namechange.csv", "EQUITY_L.csv")
+
+
+def reference_url(name: str) -> str:
+    return f"{NSE_ARCHIVES}/content/equities/{name}"

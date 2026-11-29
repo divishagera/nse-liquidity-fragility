@@ -92,3 +92,32 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Finding:** KAMOPAINTS changed ISIN in June 2024 (`INE0BTI01029` → `INE0BTI01037`; UDiFF from 2024-06-14, old format from 2024-06-18). Old-format files before 2010–2015 carry no ISIN at all.
 - **Issue:** PLAN.md uses `(date, isin)` as the Silver key and partitions rolling windows by `isin`. A single company would then appear as two securities, breaking its windows at the change.
 - **To decide in Phase 3:** introduce a stable `security_id` that links ISIN and symbol changes (from NSE's symbol-change and corporate-action files), and partition by it, keeping `isin` as an attribute. Measure how often ISINs change across the full Bronze data before choosing.
+
+## D-014 · Bronze manifest, read-only files and content checks
+- **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
+- **Decision:**
+  - The manifest is SQLite at `data/meta/bronze_manifest.sqlite`, **outside** `data/bronze/`: it changes on every run, while Bronze files never change after download (rule 5). The `files` table has one row per URL with its latest state (source, date, URL, path relative to Bronze, bytes, SHA-256, status, HTTP status, cumulative attempts, first and last attempt time, error). The `requests` table is an append-only log of every fetch.
+  - **Statuses:** `downloaded`, `not_found` (404, e.g. a holiday), `empty` (a valid response with no rows), `invalid` (a 200 whose content failed its check) and `failed` (retries exhausted). A rerun skips `downloaded` (if the file is on disk) and also `not_found`/`empty` unless `--retry-missing`; `failed` and `invalid` are retried. Reruns do not rehash files; `python -m lf.ingest verify` does.
+  - **Checks before saving:** zip/xlsx must be a zip archive, a PDF must start with `%PDF`, MTO and reference CSVs must not be HTML, API responses must be JSON with a row list. An HTML block page served with status 200 therefore never enters Bronze.
+  - Saved files are made read-only (mode 0444). A run stops after 10 failed or invalid fetches in a row.
+  - Daily files for today or later, and API months that are not over yet, are not requested, so a partial month is never frozen into Bronze.
+- **Why:** reruns have to be idempotent and auditable (PLAN Phase 2), and Bronze has to stay immutable.
+
+## D-015 · NIFTY 50 and India VIX come from NSE's JSON API; NIFTY dates are the trading calendar
+- **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
+- **Source:** `www.nseindia.com/api/historicalOR/indicesHistory?indexType=NIFTY%2050&from=DD-MM-YYYY&to=DD-MM-YYYY` and `.../historicalOR/vixhistory?from=…&to=…`. No cookies are needed (the site's home page itself answers 403). The older `/api/historical/…` paths return 503. The daily `ind_close_all_DDMMYYYY.csv` archive starts only in 2013 (VIX in it from mid-2014), too late for 2008, so it is not used.
+- **One calendar month per request:** each call returns at most 70 rows (a full year returns only its first 70 sessions), and a month has at most 23 sessions. Responses are stored byte for byte as `<source>/<yyyy>/<source>_YYYY-MM.json`.
+- **India VIX** returns no rows before 2011 (2008–2010 probes return `[]`); those months are recorded as `empty`. Phase 7 uses VIX "only where VIX data exists" (PLAN Phase 7), so S1–S3 are unaffected.
+- **Trading calendar:** the NIFTY 50 dates are the expected trading days for the coverage gate (an independent source), and their weekend dates are added to the bhavcopy and MTO requests (Budget Saturdays, Muhurat Sundays; e.g. 2020-02-01, 2019-10-27, 2024-01-20 are in the API).
+- **Known limitation:** the API is inconsistent about weekend DR (disaster-recovery) sessions. It **omits 2024-03-02**, although NSE has a bhavcopy and an MTO file for that day, but includes 2024-05-18 (both checked in the stored 2024 data). Weekend sessions missing from the index API are neither requested nor expected. They are short test sessions with little trading, so Silver loses nothing it needs; if one is wanted later, request it explicitly.
+
+## D-016 · Corporate actions and NSE reference lists
+- **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
+- **Corporate actions:** `www.nseindia.com/api/corporates-corporateActions?index=equities&from_date=…&to_date=…`, one month per request, stored as `corporate_actions/<yyyy>/corporate_actions_YYYY-MM.json`. Records include subjects such as `Bonus 3:1` and `Face Value Split (Sub-Division) - From Rs10/- Per Share To Rs 5/- Per Share`. **Early years are sparse:** 2005 has 829 records, but only 15 with an ex-date in January–April. The Phase 3 split/bonus detector has to cover the gaps.
+- **Slow first request:** in the 2024 run, the first corporate-actions request after a long run of archive downloads took 130–190 s (two read timeouts at 30 s, then success); the rest took about 2 s. The CLI therefore uses a 90 s timeout. The 12 monthly files for 2024 hold 2,692 distinct records; a yearly probe earlier the same day returned 2,693 (the difference is one September record). A re-check was cut off by a network drop and is repeated after the full download.
+- **Reference lists:** `nsearchives.nseindia.com/content/equities/{symbolchange,namechange,EQUITY_L}.csv` (symbol changes, company name changes, currently listed equities with ISIN and face value). They feed the old-symbol → ISIN mapping (D-013, FEASIBILITY P2, P12). They describe the current state, so each download is a dated snapshot, `nse_reference/<YYYY-MM-DD>/<name>`, a deliberate exception to the `<yyyy>` folder rule. A rerun reuses the latest snapshot; `--refresh` takes a new one.
+
+## D-017 · AMFI: every linked list is downloaded; the year comes from the file name
+- **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
+- **Decision:** every `.xlsx`, `.xls` and `.pdf` market-cap list linked from the AMFI categorisation page is downloaded to `amfi/<yyyy>/<original name>`, where `<yyyy>` is the last stand-alone `20xx` in the decoded file name (`unknown` if there is none). This includes the PDF-only Jul–Dec 2017 list; Phase 3 decides whether to parse it or start AMFI in 2018 (FEASIBILITY P8). `--start/--end` filter on that year. The scraped links are cached in `data/meta/amfi_links.txt`, so a rerun makes no request; `--refresh` scrapes the page again.
+- **Why:** file names follow no pattern across years and hosts, and the PDFs are small. Keeping every list in Bronze leaves the choice of format to Phase 3.
