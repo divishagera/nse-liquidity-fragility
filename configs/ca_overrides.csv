@@ -1,0 +1,3 @@
+# Manual review of silver/ca_detected and silver/corporate_actions (DECISIONS D-020).
+# action: apply (use ratio = price after / price before) or reject (drop any event that day).
+security_id,date,ratio,action,note

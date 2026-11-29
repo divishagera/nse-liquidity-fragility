@@ -46,4 +46,7 @@ addopts = "-ra"
 filterwarnings = [
     # PySpark 3.5 imports distutils; harmless on Python 3.11.
     "ignore:The distutils package is deprecated:DeprecationWarning",
+    # PySpark 3.5's Arrow conversion calls pandas helpers that pandas 2.x deprecates; harmless.
+    "ignore:is_datetime64tz_dtype is deprecated:DeprecationWarning",
+    "ignore:is_categorical_dtype is deprecated:DeprecationWarning",
 ]

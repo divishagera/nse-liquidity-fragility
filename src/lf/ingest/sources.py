@@ -90,5 +90,14 @@ def corporate_actions_url(first: date, last: date) -> str:
 REFERENCE_FILES = ("symbolchange.csv", "namechange.csv", "EQUITY_L.csv")
 
 
+# Index constituent lists carry an Industry column: the sector source for silver/sector (Phase 3).
+INDEX_LIST_FILES = (
+    "ind_niftytotalmarket_list.csv",
+    "ind_niftymicrocap250_list.csv",
+    "ind_nifty500list.csv",
+)
+
+
 def reference_url(name: str) -> str:
-    return f"{NSE_ARCHIVES}/content/equities/{name}"
+    folder = "indices" if name in INDEX_LIST_FILES else "equities"
+    return f"{NSE_ARCHIVES}/content/{folder}/{name}"

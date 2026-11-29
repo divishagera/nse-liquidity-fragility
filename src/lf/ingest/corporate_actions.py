@@ -4,7 +4,8 @@
   action with an ex-date in the month (splits, bonuses, dividends, ...). Early years are sparse
   (Jan-Apr 2005 has 15 records), which the Phase 3 split detector has to cover.
 - data/bronze/nse_reference/<snapshot date>/{symbolchange,namechange,EQUITY_L}.csv: current-state
-  lists for symbol changes, name changes and listed equities (old symbol -> ISIN, D-013, P12).
+  lists for symbol changes, name changes and listed equities (old symbol -> ISIN, D-013, P12),
+  plus the NSE index constituent lists with their Industry column (the sector source).
   They change over time, so each download is a dated snapshot; a new one is taken only on request.
 """
 
@@ -33,5 +34,5 @@ def reference_jobs(bronze: Path, today: date, refresh: bool = False) -> list[Job
     return [
         Job(REFERENCE, snapshot, sources.reference_url(name),
             Path(REFERENCE, snapshot.isoformat(), name), check_text)
-        for name in sources.REFERENCE_FILES
+        for name in sources.REFERENCE_FILES + sources.INDEX_LIST_FILES
     ]  # fmt: skip

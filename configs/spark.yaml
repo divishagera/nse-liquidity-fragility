@@ -3,6 +3,8 @@
 
 common:
   spark.sql.session.timeZone: Asia/Kolkata # NSE data is IST (DECISIONS D-008)
+  # toPandas() of timestamp columns fails without Arrow on PySpark 3.5 + pandas 2.3 (D-009).
+  spark.sql.execution.arrow.pyspark.enabled: true
 
 local:
   master: local[8]

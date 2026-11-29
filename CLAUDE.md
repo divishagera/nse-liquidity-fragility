@@ -31,6 +31,9 @@ uv run python -m lf.ingest.probe all   # Phase 1 feasibility probe (see docs/FEA
 make ingest START=2024-01-01 END=2024-12-31  # Phase 2 downloads → Bronze (python -m lf.ingest)
 uv run python -m lf.ingest coverage    # coverage report → reports/ingest/coverage.md
 uv run python -m lf.ingest verify      # rehash Bronze files against the manifest
+uv run python -m lf.silver build --sample  # Phase 3 Silver on May–Aug 2024 (develop here)
+make silver START=2019-01-01 END=2020-12-31  # Silver build + QA → reports/tables/silver_qa.md
+uv run python -m lf.silver qa          # QA report from data/silver/ only
 ```
 
 ## Key paths
@@ -47,7 +50,7 @@ uv run python -m lf.ingest verify      # rehash Bronze files against the manifes
 | 0b | Spark standalone cluster | ⬜ | before Phase 5; needs a compose runtime |
 | 1 | Feasibility check | ✅ | intraday GO (148/150); open: D-013 security key |
 | 2 | Ingestion → Bronze | 🟡 | code done; 2024 verified (248/248 days); full 2005–2025 run in progress (D-014–D-017) |
-| 3 | Silver layer | ⬜ | |
+| 3 | Silver layer | 🟡 | code + tests done; 2024 QA passes (5/490,822 extreme); 2019–2020 run waits for the download (D-013, D-018–D-022) |
 | 4 | Single-node baseline | ⬜ | |
 | 5 | Daily features (Spark) | ⬜ | |
 | 6 | Intraday features | ⬜ | depends on Phase 1 GO |

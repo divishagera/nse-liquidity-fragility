@@ -27,6 +27,7 @@ from lf.config import paths, repo_root
 from lf.ingest import intraday_profile as ip
 from lf.ingest import sources
 from lf.ingest.http import PoliteSession, sha256_file
+from lf.silver.schema import MTO_FIELDS, OLD_TO_COMMON, UDIFF_TO_COMMON
 
 INTRADAY_DIR = paths()["bronze"] / "intraday_raw"
 CSV_DIR = INTRADAY_DIR / "extracted" / "FullDataCsv"
@@ -393,23 +394,7 @@ def run_schemas() -> dict:
 
 # ---------------------------------------------------------------- overlap and joins
 
-# Proposed mapping onto the PLAN.md Silver columns, written from the real headers
-# (reports/feasibility/schemas.json). Columns not listed are dropped.
-OLD_TO_COMMON = {
-    "TIMESTAMP": "date", "SYMBOL": "symbol", "SERIES": "series", "ISIN": "isin",
-    "OPEN": "open", "HIGH": "high", "LOW": "low", "CLOSE": "close", "LAST": "last",
-    "PREVCLOSE": "prev_close", "TOTTRDQTY": "volume", "TOTTRDVAL": "traded_value",
-    "TOTALTRADES": "num_trades",
-}  # fmt: skip
-UDIFF_TO_COMMON = {
-    "TradDt": "date", "TckrSymb": "symbol", "SctySrs": "series", "ISIN": "isin",
-    "OpnPric": "open", "HghPric": "high", "LwPric": "low", "ClsPric": "close", "LastPric": "last",
-    "PrvsClsgPric": "prev_close", "TtlTradgVol": "volume", "TtlTrfVal": "traded_value",
-    "TtlNbOfTxsExctd": "num_trades",
-}  # fmt: skip
-# MTO data rows have 7 fields but the header names only 6 (series is unnamed): parse by position.
-MTO_FIELDS = ["record_type", "sr_no", "symbol", "series", "mto_volume", "deliverable_qty",
-              "delivery_pct"]  # fmt: skip
+# The bhavcopy and MTO mappings proposed here in Phase 1 now live in lf.silver.schema.
 COMPARE = ["isin", "open", "high", "low", "close", "last", "prev_close", "volume",
            "traded_value", "num_trades"]  # fmt: skip
 KEY = ["date", "symbol", "series"]

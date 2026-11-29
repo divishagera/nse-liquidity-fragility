@@ -71,8 +71,12 @@ def test_reference_snapshot_is_reused_unless_refreshed(tmp_path):
         "nse_reference/2026-11-29/symbolchange.csv",
         "nse_reference/2026-11-29/namechange.csv",
         "nse_reference/2026-11-29/EQUITY_L.csv",
+        "nse_reference/2026-11-29/ind_niftytotalmarket_list.csv",
+        "nse_reference/2026-11-29/ind_niftymicrocap250_list.csv",
+        "nse_reference/2026-11-29/ind_nifty500list.csv",
     ]
     assert first[0].url == f"{ARCH}/content/equities/symbolchange.csv"
+    assert first[3].url == f"{ARCH}/content/indices/ind_niftytotalmarket_list.csv"
     (tmp_path / "nse_reference" / "2026-11-01").mkdir(parents=True)
     later = corporate_actions.reference_jobs(tmp_path, date(2026, 12, 5))
     assert later[0].dest == Path("nse_reference/2026-11-01/symbolchange.csv")

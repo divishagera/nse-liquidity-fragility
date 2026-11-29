@@ -63,6 +63,7 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 ## D-009 · Dependency versions are capped by PySpark 3.5
 - **Date:** 2026-11-29 · **Phase:** 0a · **Status:** Decided
 - **Decision:** PySpark 3.5.10's `sql` extra requires **numpy < 2**. That forces **pandas < 3** and **pyarrow < 26**: pyarrow 26 raises "pyarrow requires NumPy 2.0 or newer" on import, although its package metadata does not say so. Direct dependencies are pinned with `==` in `pyproject.toml`, and the full tree is in `uv.lock`: pyspark 3.5.10, numpy 1.26.4, pandas 2.3.3, pyarrow 25.0.1, polars 2.2.0, duckdb 2.0.1, scipy 1.17.1, statsmodels 0.15.0. `tests/test_environment.py` and the pandas-UDF test guard the combination.
+- **Arrow is on for every session** (`configs/spark.yaml`, added in Phase 3): without it, `toPandas()` of a timestamp column fails in PySpark 3.5's own conversion code with pandas 2.3 (`'NoneType' object has no attribute 'total_seconds'`). The Arrow path returns IST wall time correctly.
 - **Note for later phases:** DuckDB 2.x and Polars 2.x have changed APIs. For example, DuckDB relations no longer have `fetchone()`; use `fetchall()` or `limit(1)`. Check the installed library's API rather than relying on 1.x examples.
 
 ## D-010 · Probe downloads stay outside Bronze; GET only; holiday 404s are cached
@@ -88,10 +89,12 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Why:** each rule fixes a concrete case found in the real files (FEASIBILITY.md §8, P3–P5, P8).
 
 ## D-013 · ISIN is not a stable security key
-- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Open
+- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Decided (Phase 3, see the end of this entry)
 - **Finding:** KAMOPAINTS changed ISIN in June 2024 (`INE0BTI01029` → `INE0BTI01037`; UDiFF from 2024-06-14, old format from 2024-06-18). Old-format files before 2010–2015 carry no ISIN at all.
 - **Issue:** PLAN.md uses `(date, isin)` as the Silver key and partitions rolling windows by `isin`. A single company would then appear as two securities, breaking its windows at the change.
 - **To decide in Phase 3:** introduce a stable `security_id` that links ISIN and symbol changes (from NSE's symbol-change and corporate-action files), and partition by it, keeping `isin` as an attribute. Measure how often ISINs change across the full Bronze data before choosing.
+- **Measured (2024 Bronze):** most face-value splits issue a new ISIN (NESTLEIND, CANBK, PERSISTENT, HEG, …): 81 symbols had more than one ISIN in 2024, and 43 ISINs had more than one symbol. Keying by ISIN would cut a stock's history at every split.
+- **Decision (Phase 3):** Silver rows are keyed by (date, `security_id`); `isin` stays as reported (null in pre-ISIN files). Spells, one per (symbol, ISIN) with first and last trading day, are linked when (1) they share an ISIN, (2) the same symbol continues into its next spell within 5 trading days without overlap (a new ISIN at a split, or the first rows with an ISIN), or (3) NSE's `symbolchange.csv` lists old → new on a date where the old spell ends and the new one starts, each within 5 trading days. `security_id` is the group's first ISIN, or `NOISIN:<symbol>` for a group that never reaches a row with an ISIN; `symbol` is the last symbol traded, `symbol_raw` the one traded that day. Code: `lf/silver/security.py`. The QA report counts securities with several ISINs and the link rules used.
 
 ## D-014 · Bronze manifest, read-only files and content checks
 - **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
@@ -121,3 +124,30 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
 - **Decision:** every `.xlsx`, `.xls` and `.pdf` market-cap list linked from the AMFI categorisation page is downloaded to `amfi/<yyyy>/<original name>`, where `<yyyy>` is the last stand-alone `20xx` in the decoded file name (`unknown` if there is none). This includes the PDF-only Jul–Dec 2017 list; Phase 3 decides whether to parse it or start AMFI in 2018 (FEASIBILITY P8). `--start/--end` filter on that year. The scraped links are cached in `data/meta/amfi_links.txt`, so a rerun makes no request; `--refresh` scrapes the page again.
 - **Why:** file names follow no pattern across years and hosts, and the PDFs are small. Keeping every list in Bronze leaves the choice of format to Phase 3.
+
+## D-018 · Silver keeps EQ, BE and BZ equity shares as one history per stock
+- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Decided (user)
+- **Decision:** `silver/daily` keeps series EQ, BE and BZ, with `series` as a column, as one continuous history per `security_id`. It keeps only ISINs `INE…` with security-type code `01` (equity shares; characters 8–9). Dropped: ETFs and MF units (`INF…`), rights entitlements (type `20`, `*-RE` symbols), partly paid shares (`IN9…`), SME series (SM, ST), debt and other series. The QA report counts the dropped spells and rows. Delivery is null on BE/BZ days, because MTO publishes none (FEASIBILITY P6).
+- **Why:** in 2024, 687 of 2,475 ISINs moved between EQ, BE and BZ (no ISIN was in two series on one day), so keeping EQ only would break more than a quarter of the histories, and stocks moved into trade-for-trade segments under surveillance are often the fragile ones. Phase 5 decides whether features use BE/BZ days.
+
+## D-019 · Corporate-action adjustment from official records
+- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Decided (rights included by user)
+- **Ratios** (price after / before) from the subject text of `corporate_actions/*.json`: face-value split or consolidation "From Rs X … To Rs Y" → Y/X; bonus a:b (a new for b held) → b/(a+b); rights a:b @ premium p → `(b·P + a·(FV+p)) / ((a+b)·P)` with P the last close before the ex-date, only when FV+p < P. Checked against 2024 prices: Bonus 3:1 → 0.274 observed (0.25 expected), NESTLEIND 10→1 → 0.098, GRASIM rights 6:179 → 0.996. NSE's `PREVCLOSE` is *not* adjusted on ex-dates (it equals the raw previous close), so it cannot be used instead.
+- **Application:** an action maps to a security by ISIN (falling back to the symbol on the ex-date) and applies at its first row on or after the ex-date, within 5 trading days. Same-day actions multiply (CGCL 2024: split 2→1 and bonus 1:1 → 0.25). A split, bonus or consolidation is applied only if it brings that day's raw return closer to zero, |r − ln ratio| < |r|; otherwise it is flagged "record without price move". Rights are applied without this check (small factors). Demergers, capital reductions and other actions are recorded in `silver/corporate_actions` but not adjusted; their price drops stay in `ret` (in 2024 all 5 remaining returns with |ret| > 0.5 are demerger days).
+- **Backward factors:** `adj_factor(t) = Π ratio` of the events applied after t; `adj_* = raw × adj_factor`; `ret = ln(adj_close_t / adj_close_prev)` over the security's previous row (Appendix A), with `gap_days` (market trading days since that row). The factors only rescale earlier prices, so returns, Amihud, Corwin–Schultz, σ and ADV carry no information from after t (rule 7).
+
+## D-020 · Split/bonus detector: auto-apply only with an ISIN change
+- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Decided
+- **Candidates:** close/previous close within **±5%** of 1/2, 1/3, 2/3, 1/5, 1/10 (PLAN) **or 1/4** (Bonus 3:1, frequent in 2024). PLAN suggests ±3%; HEG's unrecorded 1:5 split on 2024-10-18 is 3.4% off, and NSE price bands (≤ 20%) make one-day falls of a third or more rare without a corporate action.
+- **Applied only when the ISIN changed that day and no official record of any kind falls on that day.** In May–Aug 2024 every official split changed ISIN, bonuses did not, and volume did not separate bonuses (0.9–5× after/before) from demergers (0.03–1.7×). Volume is reported (medium = rise ≥ half of the implied increase), not used to apply. **Why so strict:** ZEEL fell 33% on 2024-01-23 (the Sony merger was called off), a 2/3 match with 2.8× volume; adjusting it would erase exactly the stress signal the project measures.
+- **Review:** every candidate goes to `silver/ca_detected`; `configs/ca_overrides.csv` (security_id, date, ratio, apply|reject) records manual decisions and the build applies them. Unrecorded bonuses (no ISIN change) remain as large returns and show up in the QA list.
+
+## D-021 · AMFI periods, the 2017 PDF, and the sector source
+- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Decided (sector source: user)
+- **AMFI:** every .xlsx list is parsed; the header row is the one holding `ISIN`, and columns are matched by prefix (`Company`, `ISIN`, `NSE Symbol`, `Average of All`, `Categori`). The period comes from the file name (Dec → H2, Jun → H1; e.g. `…Jul-Dec 2019` → 2019H2, `…30Jun2024…` → 2024H1). Where two hosts carry one period, the lists must agree; otherwise the longer is kept and the QA notes say so. **The PDF-only Jul–Dec 2017 list is not parsed**, so AMFI starts with Jan–Jun 2018 (D-002 uses the Dec 2019 list).
+- **Sector:** NSE index constituent lists (`ind_niftytotalmarket_list.csv`, `ind_niftymicrocap250_list.csv`, `ind_nifty500list.csv`, with an Industry column) are added to the reference snapshots and fetched after the full download. `silver/sector` maps ISIN → industry for about 1,000 stocks; Phase 10 treats the rest as `Unknown`. **Limitation:** this is the current classification of current constituents (survivorship tilt); say so in the write-up.
+
+## D-022 · Intraday timestamps are stored as IST wall time without a zone
+- **Date:** 2026-11-29 · **Phase:** 3 · **Status:** Decided
+- **Decision:** `silver/intraday_1m.ts` is `TIMESTAMP_NTZ` holding IST wall time (the first 19 characters of the vendor timestamp; the `+05:30` offset is kept in `utc_offset` for QA).
+- **Why:** a zoned Spark `TIMESTAMP` is stored in Parquet as UTC. Spark (session zone Asia/Kolkata, D-008) shows it correctly, but pandas, Polars and DuckDB, which Phases 4 and 11 use, read a 09:15 bar as 03:45. A test checks that pandas reads 09:15.
