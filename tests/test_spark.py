@@ -56,14 +56,19 @@ def test_pandas_udf_through_arrow(spark):
     def half(v: pd.Series) -> pd.Series:
         return v / 2
 
-    spark.conf.set("spark.sql.execution.arrow.pyspark.enabled", "true")
-    spark.conf.set("spark.sql.execution.arrow.pyspark.fallback.enabled", "false")
+    keys = {"spark.sql.execution.arrow.pyspark.enabled": "true",
+            "spark.sql.execution.arrow.pyspark.fallback.enabled": "false"}  # fmt: skip
+    # restore, not unset: unset falls back to Spark's default (Arrow off), not the project's
+    # configs/spark.yaml (Arrow on), and later tests' toPandas() of timestamps then fail
+    before = {k: spark.conf.get(k, None) for k in keys}
+    for k, v in keys.items():
+        spark.conf.set(k, v)
     try:
         df = spark.createDataFrame([(1, 3.0), (2, 5.0), (3, -1.0)], "id long, v double")
         out = df.select("id", half("v").alias("h")).orderBy("id").toPandas()
     finally:
-        spark.conf.unset("spark.sql.execution.arrow.pyspark.enabled")
-        spark.conf.unset("spark.sql.execution.arrow.pyspark.fallback.enabled")
+        for k, v in before.items():
+            spark.conf.set(k, v) if v is not None else spark.conf.unset(k)
     assert out["h"].tolist() == [1.5, 2.5, -0.5]
 
 
