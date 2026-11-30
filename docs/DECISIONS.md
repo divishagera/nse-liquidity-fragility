@@ -183,3 +183,37 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - **Monthly Amihud** is its own table (security, month); attaching it to every day of the month would leak the rest of the month into earlier days.
   - **`n_days_20`**, days with volume > 0 in the last 20 sessions, is output for the Phase 5 eligibility filter (≥ 15).
 - **Parity tolerance:** PLAN's 1e-9 relative error, as in `numpy.isclose`, with an absolute floor of 1e-12. Where a Corwin–Schultz estimate is exactly 0 (high = low), one engine returns 0.0 and another 2.2e-16, which is infinite relative error but only round-off. Result on 50 securities × 2019–2020: worst relative difference 7.4e-12 (Polars' incremental rolling sums); pandas and DuckDB agree to 1.3e-14.
+
+## D-026 · Cut-down scope to finish end to end in about 5 hours
+- **Date:** 2026-11-30 · **Phases:** all remaining · **Status:** Decided (approved by the user: 5-hour plan pasted in the main conversation, "start with the next step")
+- **Why:** the full plan needs about 20–35 hours. This cut keeps the whole chain (Silver → features → score → stress test → validation → benchmarks → summary) and drops depth, not steps.
+- **Cuts:**
+  - **Data window 2016–2025.** Silver and Gold are built for 2016-01-01 → 2025-12-31 only. The 2005–2015 download stopped at 2007-08-06 when the machine restarted on 2026-11-30; it is resumable and can finish later, unattended, but nothing below needs it.
+  - **Phase 6 (intraday) and Phase 12 (streaming) are dropped.** Both are stretch goals in the proposal. Silver is rebuilt with `--tables daily,reference`; the existing `silver/intraday_1m` (built 2026-11-29) is left as it is.
+  - **Phase 0b (Docker/Podman cluster) is dropped.** Cluster acceptance checks in Phases 5 and 9 run instead in local mode or on Spark's own standalone scripts (`sbin/start-master.sh`, `start-worker.sh`), chosen in Phase 11.
+  - **Monte Carlo up to P = 1,000** (P = 100 if time is short); no P = 5,000.
+  - **Benchmarks: E1 (data size), E2 (cores), E4 (file format), E9 (engines) only.** E3 and E5–E8 are dropped, including D-004's partition-layout comparison.
+  - **Phase 13 is a `reports/SUMMARY.md`** with the key numbers and figures; the full README comes later.
+- **Consequences (to state in the write-up):**
+  - The proposal's minimum viable project says "benchmarks on a Docker cluster". Without containers, scaling is measured on one host in local or standalone mode, which already carried the single-host caveat in proposal §15.
+  - **Lookback at the start of 2016:** 20- and 60-day features exist from about February–March 2016. The 250-day liquidity beta exists only from about early 2017, and the 500-day robustness beta from about early 2018. So S1 (training 2016–2019) estimates its beta from 2017–2019 at most.
+  - The 2008 GFC and August 2015 events are outside the data. They are not test events for any split (S1–S4 all train from 2016), but they can no longer serve in the k/s and σ_v/σ_s calibration of Phase 9. Calibration uses the 2016–2025 events (IL&FS 2018, COVID 2020, 2022, Adani 2023, small/mid 2024).
+  - The scenario grid and Monte Carlo universe (D-002, 2020–2024) are unaffected.
+- **Working rules for the timebox:** one heavy Spark job at a time on this 15 GB machine (the 2026-11-30 restart happened with a Silver build and the download running together); long jobs are started detached (`setsid nohup …`, logs in `data/meta/logs/`); each phase still gets a short plan (CLAUDE.md rule 2) and a short recheck.
+
+## D-027 · Spark daily features: what Appendix A leaves open, and first results
+- **Date:** 2026-11-30 · **Phase:** 5 · **Status:** Decided
+- **Code:** `src/lf/features/daily.py` (a Spark SQL port of the DuckDB baseline), `liquidity_beta.py`, CLI `python -m lf.features build`.
+- **Extra measures:** `adv_20d` = mean traded value (₹) and `sigma_20d` = sample std of `ret`, both over the last 20 market trading days and both needing ≥ 15 values (the D-025 75% rule).
+- **Eligibility:** `n_days_20 ≥ 15` (PLAN) **and close ≥ ₹1**. Below ₹1, one tick (₹0.05) is ≥ 5% of the price and dominates Amihud and Corwin–Schultz (D-024). 91–99% of rows are eligible per year (1,553 stocks in 2016, 2,233 in 2025).
+- **Cross-sectional z-scores** (`z_amihud_20d`, `z_cs_20d`, `z_cv_60d`, `z_delivery_pct_20d`, `z_adv_20d`, `z_sigma_20d`): per date, among eligible rows only, winsorised at the exact 1st and 99th percentiles (linear interpolation), then (x − mean) / sample std. Ineligible rows and missing values stay null.
+- **Market illiquidity:** each day's mean `illiq` over eligible stocks, weighted by that day's `adv_20d`. Its 20-day mean `amihud_mkt_20d` needs ≥ 15 days.
+- **Liquidity beta:**
+  - Changes Δ are taken on one sampling grid shared by every stock (trading-day number pos ≡ 19 mod 20), between consecutive grid dates. A stock needs a row on both dates, and a stock with no row on a grid date breaks the chain.
+  - The OLS slope, standard error and n come from window sums over the last 250 and 500 trading days. Those windows hold up to **13** and **25** points (not 12 and 24), so the 75% minimum is **10** and **19** points.
+  - `gold/illiq_deltas` keeps the Δ series so Phase 8 can fit a beta on exactly its training window.
+- **Results (2016–2025, local[8]):**
+  - Runtime 54 s (`reports/plans/features_daily_run.json`); plan in `reports/plans/features_daily.txt`.
+  - Spark vs pandas on 50 securities × 2019–2020: worst relative difference 2.5e-13 (daily) and 5.7e-16 (monthly), with 0 failures.
+  - The 250-day beta exists from 2016-12-21 and the 500-day beta from 2017-09-12.
+  - **The beta is weak:** median 0.70, interquartile range 0.01 to 9.2, median SE 2.07, median |t| 1.06, so most betas are not distinguishable from 0. Appendix A regresses raw changes in Amihud, so the slope scales with a stock's illiquidity level, and illiquid stocks get large betas mechanically. Phase 8 should standardise the component and check how strongly it correlates with mean Amihud, and Phase 10 already reruns validation without it.

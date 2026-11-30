@@ -33,6 +33,7 @@ uv run python -m lf.ingest coverage    # coverage report → reports/ingest/cove
 uv run python -m lf.ingest verify      # rehash Bronze files against the manifest
 uv run python -m lf.silver build --sample  # Phase 3 Silver on May–Aug 2024 (develop here)
 make silver START=2019-01-01 END=2020-12-31  # Silver build + QA → reports/tables/silver_qa.md
+uv run python -m lf.features build    # Phase 5: Silver → gold/features_daily etc. (2016–2025; --sample)
 uv run python -m lf.silver qa          # QA report from data/silver/ only
 uv run python -m lf.regimes build      # Phase 7: event dates, splits check, gold/regimes, regimes.png
 uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 50 securities × 2019–2020
@@ -49,17 +50,17 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | Phase | Name | Status | Notes |
 |---|---|---|---|
 | 0a | Repo and local environment | ✅ | Spark 3.5.10 on project-local Temurin 17; 16 tests pass (D-007–D-009) |
-| 0b | Spark standalone cluster | ⬜ | before Phase 5; needs a compose runtime |
+| 0b | Spark standalone cluster | ✂️ | cut (D-026); scaling runs use local mode or Spark's sbin scripts |
 | 1 | Feasibility check | ✅ | intraday GO (148/150); open: D-013 security key |
-| 2 | Ingestion → Bronze | 🟡 | code done; 2024 verified (248/248 days); full 2005–2025 run in progress (D-014–D-017) |
-| 3 | Silver layer | 🟡 | 2019–2020 QA passes (17/796,496 ≥ ₹1; sub-₹1 tick moves apart, D-024); full 2005–2025 build waits for the download (D-013, D-018–D-024) |
+| 2 | Ingestion → Bronze | ✅ | 2016–2025 complete (2,477/2,477 days); 2005–2015 deferred, resumable (D-014–D-017, D-026) |
+| 3 | Silver layer | ✅ | 2016–2025 built: 2,477 days, 3,167 securities; QA passes (76/4,294,293 ≥ ₹1, 0.0018%) (D-013, D-018–D-024, D-026) |
 | 4 | Single-node baseline | ✅ | pandas/Polars/DuckDB agree to 7.4e-12 on 50 securities × 2019–2020; shared spec in lf/features/spec.py (D-025) |
-| 5 | Daily features (Spark) | ⬜ | |
-| 6 | Intraday features | ⬜ | depends on Phase 1 GO |
+| 5 | Daily features (Spark) | ✅ | 2016–2025 in 54 s (local[8]); Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.06) (D-027) |
+| 6 | Intraday features | ✂️ | cut (D-026): stretch goal |
 | 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
 | 8 | Fragility score | ⬜ | |
 | 9 | Cost model + scenarios + Monte Carlo | ⬜ | |
 | 10 | Validation | ⬜ | |
 | 11 | Benchmarks | ⬜ | |
-| 12 | Streaming replay (stretch) | ⬜ | |
+| 12 | Streaming replay (stretch) | ✂️ | cut (D-026) |
 | 13 | Report assets | ⬜ | |
