@@ -66,27 +66,17 @@ def main(argv: list[str] | None = None) -> int:
 
     elif args.command == "universe":
         u = cfg["montecarlo"]["universe"]
-        el = (feats.where(F.col("date").between(u["start"], u["end"]))
-              .groupBy("security_id").agg(F.avg(F.col("eligible").cast("double")).alias("share")))  # fmt: skip
-        n_days = (
-            feats.where(F.col("date").between(u["start"], u["end"]))
-            .select("date")
-            .distinct()
-            .count()
+        f = feats.where(F.col("date").between(u["start"], u["end"]))
+        n_days = f.select("date").distinct().count()
+        # eligible days over all trading days in the range (a missing row is not eligible)
+        share = (
+            f.groupBy("security_id")
+            .agg((F.sum(F.col("eligible").cast("int")) / F.lit(n_days)).alias("share"))
+            .toPandas()
         )
-        share = el.toPandas()
         amfi = pd.read_parquet(silver / "amfi_mcap")
         amfi = amfi[(amfi["period"] == u["period"]) & amfi["security_id"].notna()].copy()
         amfi["category"] = amfi["category"].str.strip()
-        # share is over the days a stock has rows; rescale to all trading days in the range
-        rows = (
-            feats.where(F.col("date").between(u["start"], u["end"]))
-            .groupBy("security_id")
-            .count()
-            .toPandas()
-        )
-        share = share.merge(rows, on="security_id")
-        share["share"] = share["share"] * share["count"] / n_days
         cand = share[share["share"] >= u["min_eligible_share"]].merge(
             amfi[["security_id", "category"]].drop_duplicates("security_id"), on="security_id"
         )

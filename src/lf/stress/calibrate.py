@@ -38,7 +38,8 @@ def event_ratios(silver: DataFrame, eligible: DataFrame, calendar: list[date], e
     j = window(pre[0], pre[-1], "pre").join(window(ev["start"], ev["end"], "ev"), "security_id")
     j = j.join(el, "security_id").where(
         (F.col("n_pre") >= MIN_PRE_DAYS) & (F.col("n_ev") >= MIN_EVENT_DAYS)
-        & (F.col("sd_pre") > 0) & (F.col("sd_ev") > 0) & (F.col("adv_pre") > 0) & (F.col("adv_ev") > 0)
+        & (F.col("sd_pre") > 0) & (F.col("sd_ev") > 0)
+        & (F.col("adv_pre") > 0) & (F.col("adv_ev") > 0)
     )  # fmt: skip
     j = j.select(
         (F.col("sd_ev") / F.col("sd_pre")).alias("kr"),

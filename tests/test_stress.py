@@ -14,8 +14,10 @@ CFG = {
     "participation": [0.10, 0.20],
     "impact_y": [0.5, 0.75, 1.0],
     "impact_y_base": 0.75,
-    "scenarios": {"normal": {"vol": False, "volume": False}, "vol_shock": {"vol": True, "volume": False},
-                  "volume_shock": {"vol": False, "volume": True}, "combined": {"vol": True, "volume": True}},
+    "scenarios": {"normal": {"vol": False, "volume": False},
+                  "vol_shock": {"vol": True, "volume": False},
+                  "volume_shock": {"vol": False, "volume": True},
+                  "combined": {"vol": True, "volume": True}},
     "grid": {"start": date(2020, 1, 1), "end": date(2024, 12, 31)},
     "montecarlo": {"P": 50, "cap_days": 250, "participation": 0.10, "seed": 7},
 }  # fmt: skip
@@ -51,9 +53,11 @@ def test_scenario_params():
 
 def test_grid_values_and_ordering(spark):
     feats = spark.createDataFrame(
-        [("a", date(2021, 3, 1), True, 0.01, 0.02, 1e8), ("b", date(2021, 3, 1), False, 0.01, 0.02, 1e8),
+        [("a", date(2021, 3, 1), True, 0.01, 0.02, 1e8),
+         ("b", date(2021, 3, 1), False, 0.01, 0.02, 1e8),
          ("c", date(2019, 3, 1), True, 0.01, 0.02, 1e8)],
-        "security_id string, date date, eligible boolean, cs_20d double, sigma_20d double, adv_20d double",
+        "security_id string, date date, eligible boolean, cs_20d double, sigma_20d double, "
+        "adv_20d double",
     )  # fmt: skip
     g = grid.build(feats, grid.cells(spark, CFG, 1.5, 0.4), CFG).toPandas()
     assert len(g) == 24 and set(g.security_id) == {"a"}  # b ineligible, c before 2020
@@ -136,7 +140,8 @@ def test_spark_mc_is_identical_across_partitionings(spark):
 def test_universe_quota_and_shortfall_passes_down():
     cand = pd.DataFrame({"security_id": [f"L{i}" for i in range(3)] + [f"M{i}" for i in range(10)]
                          + [f"S{i}" for i in range(10)],
-                         "category": ["Large Cap"] * 3 + ["Mid Cap"] * 10 + ["Small Cap"] * 10})  # fmt: skip
+                         "category": ["Large Cap"] * 3 + ["Mid Cap"] * 10
+                         + ["Small Cap"] * 10})  # fmt: skip
     d = universe.draw(cand, {"Large Cap": 5, "Mid Cap": 4, "Small Cap": 2}, seed=1)
     # Large has 3 of 5 -> all 3, shortfall 2 moves to Mid (6), Small gets 2
     assert d["category"].value_counts().to_dict() == {"Large Cap": 3, "Mid Cap": 6, "Small Cap": 2}
