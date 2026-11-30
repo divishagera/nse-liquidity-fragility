@@ -287,3 +287,23 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - Beta does not matter: without it, or with the 500-day beta, ρ moves by ≤ 0.01.
   - **Cost check:** ρ with stressed cost 0.23–0.56 (partly mechanical, since cost uses the same spread and volatility inputs); ρ with the CS change −0.13 to +0.01. The scores do not predict spread widening.
 - **Reading for RQ1:** a pre-event fragility score ranks stocks by later Amihud deterioration in 3 of 4 events, about as well as ADV alone, and fails in COVID. It does not add information beyond size and sector, except in the supervised form, whose effect is conditional and event-dependent. H2 and H3 are therefore **weakly and inconsistently supported**. About 50 tests are reported across 4 splits × 4 scores, so isolated p < 0.05 results should not be over-read.
+
+## D-031 · Benchmarks E1, E2, E4, E9: design and results (RQ2)
+- **Date:** 2026-11-30 · **Phase:** 11 · **Status:** Decided; results reported as found
+- **Code:** `src/lf/bench/` and `configs/experiments.yaml`; run with `make bench`. Results are in `reports/benchmarks/results.jsonl` (128 runs, git df70a66), and `summary.md`, `e1_runtime_vs_size.png` and `e2_speedup.png` are rebuilt from it alone.
+- **Design:**
+  - Each configuration runs in a fresh process: 1 warm-up, then 3 measured runs (E2: 2, to fit the time box), and the median is reported.
+  - Spark writes to the `noop` sink, and its stage metrics come from the REST API. Single-node engines return in-memory DataFrames.
+  - Spark runs in local mode on one host (D-026). E2 is pinned with `taskset -c 8-15` to 8 identical E-cores (D-003).
+  - The OS page cache stays warm, because dropping it needs sudo.
+  - E1/E9 subsets are nested crc32 samples of securities over all 10 years.
+- **E1/E9 results (daily features + monthly Amihud, seconds):**
+  - At 1% of the data (57k rows): DuckDB 0.22, pandas 0.21, Polars 0.16, **Spark 1.68**.
+  - At 100% (4.30M rows): DuckDB **6.90**, Polars 10.44, pandas 16.70, Spark 18.72.
+  - **Spark is slowest at every size, and no crossover is measured.** Its gap shrinks from ~10× (1%) to 2.7× DuckDB and 1.12× pandas (100%) as its fixed overhead is amortised.
+  - Incremental cost per million rows between 50% and 100%: DuckDB 1.6 s, Polars 2.2 s, Spark 3.7 s, pandas 4.1 s.
+  - A linear extrapolation (not measured) would put Spark ahead of pandas at about 9–10M rows. Against DuckDB or Polars it would never cross on this host. Spark's advantage would need data beyond one machine's memory, or a real cluster, neither of which was tested.
+- **E1 Monte Carlo (Spark, local[8]):** P = 10, 100, 1,000 take 10.6, 14.0, 44.2 s, so throughput rises from 0.7M to 16.2M paths/s as fixed overhead is amortised. The Phase 9 single run of P = 1,000 took 34.9 s; the medians here are 26% higher, and the difference is not explained (one run vs a warm median, and thermal state are candidates).
+- **E2 strong scaling (pinned E-cores):** speed-up at 2/4/8 cores is 1.88/3.04/3.90 for daily features (efficiency 0.49 at 8) and 1.98/3.71/6.16 for the Monte Carlo (efficiency 0.77 at 8). The compute-bound Monte Carlo scales nearly linearly; the shuffle- and window-heavy features scale less (H7 supported).
+- **E4 file format (load 2020, aggregate, Spark):** CSV takes 3.09 s and reads 747 MB. Parquet takes 0.62 s and reads 52 MB, thanks to column pruning. Parquet partitioned by year takes 0.51 s and reads 5.4 MB, thanks to partition pruning. So: 6× faster and 140× fewer bytes than CSV (H5 supported).
+- **Process notes:** the run took 91 minutes against an estimate of 35–40, mostly the single-core E2 runs. The completion watcher matched its own command line, so the finish (19:02) was only noticed at 19:41. The E4 copies (0.75 GB) were deleted afterwards (`--cleanup`) because disk was 96% full.
