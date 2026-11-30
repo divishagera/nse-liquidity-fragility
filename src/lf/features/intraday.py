@@ -28,8 +28,9 @@ def _minute(ts):
     return F.hour(ts) * 60 + F.minute(ts)
 
 
-def daily_measures(bars: DataFrame) -> DataFrame:
-    """One row per (security_id, date) from priced bars of stocks."""
+def with_returns(bars: DataFrame) -> DataFrame:
+    """Priced stock bars with m (minute of day) and r, the 1-minute log return from the
+    previous priced minute of the same day when it is exactly one minute earlier."""
     b = bars.where(F.col("security_id").isNotNull() & F.col("close").isNotNull())
     day = Window.partitionBy("security_id", "date").orderBy("ts")
     m = _minute(F.col("ts"))
@@ -39,8 +40,12 @@ def daily_measures(bars: DataFrame) -> DataFrame:
     consecutive = (
         (F.col("m") - F.col("prev_m") == 1) & (F.col("prev_close") > 0) & (F.col("close") > 0)
     )
-    r = F.when(consecutive, F.log(F.col("close") / F.col("prev_close")))
-    b = b.withColumn("r", r)
+    return b.withColumn("r", F.when(consecutive, F.log(F.col("close") / F.col("prev_close"))))
+
+
+def daily_measures(bars: DataFrame) -> DataFrame:
+    """One row per (security_id, date) from priced bars of stocks."""
+    b = with_returns(bars)
     first = F.col("m") < SESSION_START_MIN + 15
     last = F.col("m") >= 15 * 60 + 15
     vol = F.col("volume")

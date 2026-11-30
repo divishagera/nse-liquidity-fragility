@@ -336,3 +336,17 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - Kyle's λ vs Amihud **0.53**: the daily Amihud proxy tracks measured price impact.
   - λ vs Corwin–Schultz 0.11 (not significant).
   - RV vs σ₂₀ 0.74; zero-volume share vs Amihud 0.91 and vs traded value −0.92.
+
+## D-034 · Phase 12 streaming replay
+- **Date:** 2026-11-30 · **Phase:** 12 (restored from the D-026 cut) · **Status:** Decided
+- **Design** (`src/lf/streaming/`; `python -m lf.streaming demo`):
+  - The replayer writes one Parquet file per minute (all replayed stocks' priced bars) through a staging name and a rename, so the file source never reads a partial file. Each file carries the 1-minute log return precomputed by the Phase 6 rule (`intraday.with_returns`), since a stream cannot look back a row.
+  - The query: `readStream` with a fixed schema → `withWatermark("ts", "10 minutes")` → `groupBy(window(ts, "5 minutes"), security_id)` → volume, bars, priced bars, zero-volume minutes, Σr², RV → Parquet sink in append mode with a checkpoint.
+  - `job.aggregate` is shared by the stream and the batch check.
+- **Pitfalls found and fixed:**
+  1. pandas writes nanosecond Parquet timestamps, which Spark 3.5 cannot read, so the replayer writes microseconds.
+  2. The file source needs its folder to exist when the query starts.
+  3. **A filter that does not touch the event-time column is pushed below `withWatermark` by the optimizer.** Filtering the end-of-replay sentinel inside the query therefore hid it from the watermark, and the last three windows per stock were never emitted (39 of 48 in the test). The checkpoint showed the watermark stuck at the last real bar minus 10 minutes. The sentinel's window now goes to the sink and `job.read_output` drops it. With that, a single `Trigger.AvailableNow` run emits every window, because Spark runs the no-data batch.
+- **Acceptance:**
+  - `tests/test_streaming.py`: 2 days × 3 stocks × 40 minutes with an empty minute; the stream equals the batch aggregate of the same files exactly (48 windows).
+  - Demo on real data: 2020-03-23 (COVID halt day), RELIANCE, INFY, SANOFI and HDFCBANK. 1,268 bars in 318 minute files were dropped at 0.02 s per file (7.9 s) while the query ran with a 1-second processing-time trigger: 7 micro-batches, median 1.7 s. **256 of 256 windows equal batch** (`reports/tables/streaming_demo.md`).
