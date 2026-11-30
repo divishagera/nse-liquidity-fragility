@@ -1,7 +1,7 @@
 # Common commands for the Liquidity Fragility project (see CLAUDE.md).
 # Java 17 is found by lf.spark itself (DECISIONS D-007); `make jdk` provides a project-local copy.
 
-.PHONY: setup jdk test lint format ingest silver regimes bench cluster-up cluster-down cluster-status clean
+.PHONY: setup jdk test lint format ingest silver regimes all figures bench cluster-up cluster-down cluster-status clean
 
 setup: jdk
 	uv sync
@@ -33,6 +33,26 @@ silver:
 # Phase 7: stress events, train/test splits, gold/regimes, reports/figures/regimes.png.
 regimes:
 	uv run python -m lf.regimes build
+
+# Phase 13: the whole pipeline from Bronze, one heavy job at a time (ingest is separate: network).
+all:
+	uv run python -m lf.silver build --start $(START) --end $(END)
+	uv run python -m lf.regimes build
+	uv run python -m lf.features build --start $(START) --end $(END)
+	uv run python -m lf.features intraday
+	uv run python -m lf.score build
+	uv run python -m lf.stress calibrate
+	uv run python -m lf.stress universe
+	uv run python -m lf.stress grid
+	uv run python -m lf.stress mc --P 1000
+	uv run python -m lf.validate run
+	uv run python -m lf.streaming demo
+
+# Phase 13: every figure in reports/ from Gold and reports/benchmarks/results.jsonl.
+figures:
+	uv run python -m lf.regimes build
+	uv run python -m lf.validate run
+	uv run python -m lf.bench.analyse
 
 # Phase 11: E1/E9, E2, E4 (D-026, D-031). Long: start it detached (setsid nohup make bench ...).
 bench:

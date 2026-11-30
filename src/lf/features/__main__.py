@@ -24,7 +24,7 @@ from lf.config import paths
 from lf.features import daily, intraday, liquidity_beta
 from lf.spark import get_spark
 
-FULL_RANGE = (date(2016, 1, 1), date(2025, 12, 31))  # D-026
+FULL_RANGE = (date(2005, 1, 1), date(2025, 12, 31))  # full plan range (D-035 supersedes D-026)
 SAMPLE_RANGE = (date(2024, 5, 1), date(2024, 8, 31))
 
 

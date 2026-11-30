@@ -95,6 +95,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--refresh", action="store_true", help="re-scrape AMFI; new reference snapshot"
     )
+    parser.add_argument(
+        "--min-interval", type=float, default=2.0,
+        help="seconds between requests (>= 1; raise it if NSE starts dropping connections)",
+    )  # fmt: skip
     args = parser.parse_args(argv)
     start, end = SAMPLE_RANGE if args.sample else (args.start, args.end)
     if start > end:
@@ -107,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
             return verify(manifest, bronze)
         if args.command != "coverage":
             # 90 s: the corporate-actions API can take ~60 s before its first byte (D-016).
-            sess = PoliteSession(min_interval=2.0, jitter=0.5, timeout=90.0)
+            sess = PoliteSession(min_interval=max(args.min_interval, 1.0), jitter=0.5, timeout=90.0)
             run_id = datetime.now(UTC).isoformat(timespec="seconds")
             for step in STEPS if args.command == "all" else (args.command,):
                 jobs = build_jobs(step, start, end, today, bronze, meta, sess, args.refresh)
