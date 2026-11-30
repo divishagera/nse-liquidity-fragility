@@ -34,6 +34,7 @@ uv run python -m lf.ingest verify      # rehash Bronze files against the manifes
 uv run python -m lf.silver build --sample  # Phase 3 Silver on May–Aug 2024 (develop here)
 make silver START=2019-01-01 END=2020-12-31  # Silver build + QA → reports/tables/silver_qa.md
 uv run python -m lf.features build    # Phase 5: Silver → gold/features_daily etc. (2016–2025; --sample)
+uv run python -m lf.features intraday # Phase 6: gold/features_intraday, kyle_lambda_monthly
 uv run python -m lf.score build       # Phase 8: gold/fragility_score + reports/tables/score_summary.md
 uv run python -m lf.stress {calibrate,universe,grid,mc --P 1000}  # Phase 9 (one step at a time)
 uv run python -m lf.validate run      # Phase 10: reports/tables/validation_* and figures
@@ -60,7 +61,7 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 3 | Silver layer | ✅ | 2016–2025 built: 2,477 days, 3,167 securities; QA passes (76/4,294,293 ≥ ₹1, 0.0018%) (D-013, D-018–D-024, D-026) |
 | 4 | Single-node baseline | ✅ | pandas/Polars/DuckDB agree to 7.4e-12 on 50 securities × 2019–2020; shared spec in lf/features/spec.py (D-025) |
 | 5 | Daily features (Spark) | ✅ | 2016–2025 in 54 s (local[8]); Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.06) (D-027) |
-| 6 | Intraday features | ✂️ | cut (D-026): stretch goal |
+| 6 | Intraday features | ✅ | 56.9M bars → RV, zero-volume, first/last 15 min, monthly Kyle's λ in 33 s; λ vs Amihud ρ 0.53 (D-033) |
 | 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
 | 8 | Fragility score | ✅ | S1–S4: 1,309–1,528 stocks; leakage test passes; supervised R² 0.03–0.16, S4 weights reverse (D-028) |
 | 9 | Cost model + scenarios + Monte Carlo | ✅ | k 1.13, s 0.33; grid 52.4M rows in 20 s; MC P=1,000 (718M paths) in 35 s, reproducible (D-029) |

@@ -320,3 +320,19 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - `lf.features build --mode cluster` took **98.5 s** (local[8]: 54 s); same rows, same eligible count and same sums (`reports/plans/features_daily_run_cluster.json`).
   - `lf.stress mc --P 1000 --mode cluster` took **95.0 s** (local[8]: 34.9 s), with output **identical row for row** to the local run.
   - Half the cores, plus executor processes and their serialisation, make the cluster slower here; it demonstrates the deployment, not a speed-up.
+
+## D-033 · Phase 6 intraday measures and Kyle's λ
+- **Date:** 2026-11-30 · **Phase:** 6 (restored from the D-026 cut) · **Status:** Decided
+- **Silver:** `silver/intraday_1m` was the stale 3-file `--sample` build of 2026-11-29. That build came before Silver covered the dataset's years, so every `security_id` was null, and its timestamps were zoned. It was rebuilt in full (`lf.silver build --tables intraday`): **56,880,706 session bars**, exactly the raw session count, with IST wall time as TIMESTAMP_NTZ (D-022), all 150 stocks with a security_id, and indices without. 823 MB; 114 s.
+- **Definitions** (`src/lf/features/intraday.py`; `python -m lf.features intraday`):
+  - RV = √Σr² over 1-minute log returns **between consecutive priced minutes only**, so no return spans an empty minute or a halt.
+  - Zero-volume share is computed over priced minutes.
+  - First- and last-15-minute volume shares cover 09:15–09:29 and 15:15–15:29. The last share is null on 2019-09-23 (`last15_unreliable`, FEASIBILITY P10).
+  - Kyle's λ: 5-minute bars (last priced close, summed volume), r₅ between consecutive buckets within a day, signed volume = sign(r₅) × volume in **millions of shares**. OLS per stock and month with SE and n, needing ≥ 100 points.
+- **Outputs:** `gold/features_intraday` (144,489 stock-days, 374 priced bars a day on average) and `gold/kyle_lambda_monthly` (7,173 stock-months, 7,023 with λ; median λ 0.028 per million shares; median t ≈ 30). Runtime 13.6 s + 12.9 s on local[8].
+- **Skew:** the largest stage's tasks run at median 1.6 s and max 2.9 s (max/median 1.87 < 3). Every stock has similar bars per day, so no salting or extra AQE settings were needed.
+- **Acceptance:** RV equals a NumPy reference on 3 real stock-days to 12 digits: RELIANCE 2020-03-23 (halt day, 317/375 priced minutes, 315 returns), INFY 2019-06-03 and SANOFI 2018-05-02. Unit tests cover hand-built days, including an empty minute, and an exact λ = 2.
+- **Intraday vs daily** (Spearman across 150 stocks, 2019–2020 means; `reports/tables/intraday_summary.md`):
+  - Kyle's λ vs Amihud **0.53**: the daily Amihud proxy tracks measured price impact.
+  - λ vs Corwin–Schultz 0.11 (not significant).
+  - RV vs σ₂₀ 0.74; zero-volume share vs Amihud 0.91 and vs traded value −0.92.
