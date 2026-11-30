@@ -34,7 +34,7 @@ def dir_mb(path: Path) -> float:
 
 
 def prepare_subsets(silver: Path, fractions: list[float], start, end) -> dict:
-    cols = INPUT_COLUMNS + ["close", "year"]
+    cols = INPUT_COLUMNS + ["year"]  # INPUT_COLUMNS already has close
     df = pd.read_parquet(silver, columns=cols)
     df = df[(df["date"] >= start) & (df["date"] <= end)]
     ids = df["security_id"].unique()

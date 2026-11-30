@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from datetime import date
 
 import pandas as pd
 import requests
@@ -68,6 +69,7 @@ def single_node(engine: str, path: str, start, end) -> int:
     from lf.baseline import features_duckdb, features_pandas, features_polars
 
     mod = {"pandas": features_pandas, "polars": features_polars, "duckdb": features_duckdb}[engine]
+    start, end = (date.fromisoformat(x) if isinstance(x, str) else x for x in (start, end))
     d, _ = mod.run(path, start, end)
     return len(d)
 
