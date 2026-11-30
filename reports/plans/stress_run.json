@@ -1,0 +1,51 @@
+{
+  "calibrate": {
+    "k": 1.1306,
+    "s": 0.3346,
+    "sigma_s": 0.3832,
+    "sigma_v": 0.7591,
+    "events": [
+      "ilfs_2018",
+      "covid_2020",
+      "drawdown_2022",
+      "adani_2023",
+      "smallmid_2024"
+    ],
+    "seconds": 8.1
+  },
+  "universe": {
+    "candidates_by_category": {
+      "Small Cap": 1123,
+      "Mid Cap": 143,
+      "Large Cap": 98
+    },
+    "drawn_by_category": {
+      "Small Cap": 259,
+      "Mid Cap": 143,
+      "Large Cap": 98
+    },
+    "seconds": 4.4
+  },
+  "grid": {
+    "rows": 52368816,
+    "seconds": 19.8
+  },
+  "mc_P10": {
+    "input_rows": 29931,
+    "paths_total": 7183440,
+    "seconds": 12.8,
+    "master": "local[8]"
+  },
+  "mc_P100": {
+    "input_rows": 29931,
+    "paths_total": 71834400,
+    "seconds": 14.4,
+    "master": "local[8]"
+  },
+  "mc_P1000": {
+    "input_rows": 29931,
+    "paths_total": 718344000,
+    "seconds": 34.9,
+    "master": "local[8]"
+  }
+}

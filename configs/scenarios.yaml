@@ -1,0 +1,41 @@
+# Phase 9 scenario settings (PLAN Appendix A; DECISIONS D-001, D-002, D-029).
+# The `calibrated` block at the end is written by `python -m lf.stress calibrate`.
+
+sizes: [0.005, 0.01, 0.02, 0.05, 0.10, 0.25]  # position Q as a share of ADV0
+participation: [0.10, 0.20]                   # p: share of daily volume sold per day
+impact_y: [0.5, 0.75, 1.0]                    # Y sensitivity (Appendix A); base below
+impact_y_base: 0.75
+scenarios:                                    # which shocks apply: sigma = k*sigma0, ADV = (1-s)*ADV0
+  normal: {vol: false, volume: false}
+  vol_shock: {vol: true, volume: false}
+  volume_shock: {vol: false, volume: true}
+  combined: {vol: true, volume: true}
+
+grid:
+  start: 2020-01-01
+  end: 2024-12-31
+
+montecarlo:
+  P: 10                  # paths per (stock, month-end, scenario, size); CLI --P overrides
+  cap_days: 250
+  participation: 0.10
+  seed: 20261130
+  universe:
+    period: 2019H2       # AMFI list in force on 2020-01-01 (D-002)
+    quota: {Large Cap: 100, Mid Cap: 150, Small Cap: 250}
+    min_eligible_share: 0.90
+    start: 2020-01-01
+    end: 2024-12-31
+
+# --- calibrated (written by python -m lf.stress calibrate; do not edit by hand) ---
+calibrated:
+  k: 1.1306
+  s: 0.3346
+  sigma_s: 0.3832
+  sigma_v: 0.7591
+  events:
+  - ilfs_2018
+  - covid_2020
+  - drawdown_2022
+  - adani_2023
+  - smallmid_2024

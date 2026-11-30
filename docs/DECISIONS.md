@@ -245,3 +245,26 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - **Weights do not transfer across events:** S4's supervised score (fitted on COVID 2020) weights level negatively and ranks stocks almost opposite to PCA (Spearman −0.83). For S1–S3 the three scores agree (Spearman 0.56–0.97).
   - Beta vs level (Spearman) ranges from −0.12 to 0.56 across splits, so beta adds little and is unstable (D-027).
   - Face validity: S1's least fragile stocks are HDFC, ITC, INFY, HINDUNILVR and HCLTECH.
+
+## D-029 · Cost model calibration, scenario grid and Monte Carlo
+- **Date:** 2026-11-30 · **Phase:** 9 · **Status:** Decided
+- **Code:** `src/lf/stress/` (`cost`, `calibrate`, `universe`, `grid`, `montecarlo`), CLI `python -m lf.stress {calibrate,universe,grid,mc}`, settings in `configs/scenarios.yaml`.
+- **Calibration** (`reports/tables/stress_calibration.csv`):
+  - Per event, over stocks eligible on the last pre-event day: the median ratio of std(`ret`) and of mean traded value between the event window and the 60 trading days before it, and the across-stock std of the log ratios.
+  - **The calibrated value is the median over the five 2016–2025 events, so each event counts once: k = 1.1306, s = 0.3346, σ_s = 0.3832, σ_v = 0.7591.**
+  - Traded value fell in every event (median ratio 0.56–0.86; 59–82% of stocks traded less), so s > 0. Volatility rose clearly only in COVID 2020 (k = 2.08); in 2022 and Adani 2023 the median stock's volatility fell slightly (0.95).
+  - σ_v and σ_s are the dispersion of *window* ratios across stocks, used as the daily multiplier dispersion. Daily noise would be larger, so the Monte Carlo tails are, if anything, conservative.
+  - These are global constants calibrated on all events, including the test events. That is acceptable for a scenario tool, but Phase 10's cost check must say so.
+- **Monte Carlo universe** (`configs/mc_universe.csv`, D-002): 1,364 candidates were eligible on ≥ 90% of 2020–2024 trading days and are in the Jul–Dec 2019 AMFI list (`2019H2`). Only 98 large caps and 143 mid caps qualify, so the shortfall passes down and the draw is **98 large, 143 mid, 259 small** (seed 20261130).
+- **Grid** (`gold/scenarios`):
+  - Eligible stock-days in 2020–2024 with S = `cs_20d`, σ₀ = `sigma_20d` and ADV₀ = `adv_20d`, cross-joined with the broadcast 4 × 6 scenario-size table: **52,368,816 rows in 19.8 s, 419 MB**.
+  - Compact storage because only 3.6 GB of disk was free: `impact` and `cost` (base Y = 0.75) as float32, days as int16. Any Y gives `cost_Y = 0.5·cs_20d + Y·impact`.
+  - Because Q is a share of ADV₀, deterministic days depend only on scenario and size (3 days normally and 4 under a volume shock at 25% and p = 0.10).
+  - 0 rows violate the scenario ordering. At 25% of ADV the median cost is 1.57% (normal) to 1.95% (combined) of position value.
+- **Monte Carlo** (`gold/mc_summary/P=<P>`):
+  - Run with `mapInPandas` over 29,931 (stock, month-end) rows.
+  - Seeding: `SeedSequence([crc32(security_id), year·12 + month, 20261130])`, with path = draw order. Common random numbers across scenarios and sizes.
+  - Positions not sold within 250 days count only their sold part (no path reached the cap).
+  - Runtime on local[8]: P = 10 in 12.3 s, P = 100 in 14.4 s, **P = 1,000 (718,344,000 paths) in 34.9 s**.
+  - Reproducibility: a rerun is identical row for row, the result is the same across 1 vs 4 partitions (test), and the mean cost at P = 100 is within 1.2% of P = 1,000.
+- **Monte Carlo vs deterministic cost:** at 25% of ADV the Monte Carlo mean is 64–74% of the deterministic cost. Appendix A's deterministic cost prices the whole position against one day's ADV (σ√(Q/ADV)), while the Monte Carlo sells ≤ p·V a day, and square-root impact is lower in slices. At 0.5% of ADV (one-day sales) the Monte Carlo is 1.05–1.06× deterministic, because volume is random. Both behave as their formulas imply, and the write-up should explain the gap.
