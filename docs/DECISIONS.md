@@ -268,3 +268,22 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - Runtime on local[8]: P = 10 in 12.3 s, P = 100 in 14.4 s, **P = 1,000 (718,344,000 paths) in 34.9 s**.
   - Reproducibility: a rerun is identical row for row, the result is the same across 1 vs 4 partitions (test), and the mean cost at P = 100 is within 1.2% of P = 1,000.
 - **Monte Carlo vs deterministic cost:** at 25% of ADV the Monte Carlo mean is 64–74% of the deterministic cost. Appendix A's deterministic cost prices the whole position against one day's ADV (σ√(Q/ADV)), while the Monte Carlo sells ≤ p·V a day, and square-root impact is lower in slices. At 0.5% of ADV (one-day sales) the Monte Carlo is 1.05–1.06× deterministic, because volume is random. Both behave as their formulas imply, and the write-up should explain the gap.
+
+## D-030 · Validation design and results (RQ1)
+- **Date:** 2026-11-30 · **Phase:** 10 · **Status:** Decided; results reported as found (rule 12)
+- **Code:** `src/lf/validate/` (`stats`, `regress`, `oos`), CLI `python -m lf.validate run`. Outputs: `reports/tables/validation_summary.{csv,md}`, `validation_deciles.csv`, `reports/figures/validation_deciles.png` and `validation_scatter.png`.
+- **Design:**
+  - Targets per test event (D-028 definitions, shared code): Δ log mean Amihud, and separately Δ mean Corwin–Schultz (a difference), event window vs the 60 trading days before.
+  - Scores: equal, PCA, supervised (Phase 8). The **ADV baseline** is −log mean `adv_20d` over the last 60 training days.
+  - Tests: Spearman with a 1,000-resample bootstrap CI (seed 20261130); top-minus-bottom decile with Welch's t; OLS of the target on z(score) + log AMFI market cap (the list in force at the training end) + sector dummies, with HC3 errors. Sectors with < 10 stocks are pooled into "Other"; stocks without a sector are "Unclassified" (only 721 securities have one, from current index lists). A second OLS runs on the classified subset only.
+  - Cost check: Spearman with the Phase 9 combined-scenario cost at 10% of ADV, averaged over the event, and with the CS target.
+  - Robustness: the equal score without beta, and with the 500-day beta in its place.
+- **Results** (n = 1,284–1,515 per split):
+  - **Rank correlation with Amihud deterioration, equal score:** S1 COVID 2020 **−0.16** [−0.22, −0.10]; S2 Adani 2023 0.24 [0.19, 0.29]; S3 small/mid 2024 0.19 [0.14, 0.25]; S4 2022 0.25 [0.19, 0.30].
+  - **ADV baseline:** −0.35, 0.22, 0.10, 0.22. The score clearly beats ADV only in S3; elsewhere the intervals overlap.
+  - **COVID reverses the relation for every measure:** the most liquid stocks had the largest *relative* rise in Amihud.
+  - Top-minus-bottom decile (equal): −0.56 (S1), +0.45, +0.38, +0.36 log points (|t| 4.3–7.1).
+  - **Beyond size and sector, the equal and PCA scores add nothing** (equal: t = 0.00, 0.73, 0.34, 0.80). The **supervised** score keeps a positive conditional effect: t = 4.45 (S1), 1.60 (S2), 0.46 (S3), 2.06 (S4); on the classified subset t = 3.5, 2.1, 2.6, 2.5. Its *unconditional* ρ is weak (S1) or negative (S4: −0.14, from the COVID-fitted weights).
+  - Beta does not matter: without it, or with the 500-day beta, ρ moves by ≤ 0.01.
+  - **Cost check:** ρ with stressed cost 0.23–0.56 (partly mechanical, since cost uses the same spread and volatility inputs); ρ with the CS change −0.13 to +0.01. The scores do not predict spread widening.
+- **Reading for RQ1:** a pre-event fragility score ranks stocks by later Amihud deterioration in 3 of 4 events, about as well as ADV alone, and fails in COVID. It does not add information beyond size and sector, except in the supervised form, whose effect is conditional and event-dependent. H2 and H3 are therefore **weakly and inconsistently supported**. About 50 tests are reported across 4 splits × 4 scores, so isolated p < 0.05 results should not be over-read.

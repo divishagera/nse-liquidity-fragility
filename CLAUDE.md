@@ -36,6 +36,7 @@ make silver START=2019-01-01 END=2020-12-31  # Silver build + QA → reports/tab
 uv run python -m lf.features build    # Phase 5: Silver → gold/features_daily etc. (2016–2025; --sample)
 uv run python -m lf.score build       # Phase 8: gold/fragility_score + reports/tables/score_summary.md
 uv run python -m lf.stress {calibrate,universe,grid,mc --P 1000}  # Phase 9 (one step at a time)
+uv run python -m lf.validate run      # Phase 10: reports/tables/validation_* and figures
 uv run python -m lf.silver qa          # QA report from data/silver/ only
 uv run python -m lf.regimes build      # Phase 7: event dates, splits check, gold/regimes, regimes.png
 uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 50 securities × 2019–2020
@@ -62,7 +63,7 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
 | 8 | Fragility score | ✅ | S1–S4: 1,309–1,528 stocks; leakage test passes; supervised R² 0.03–0.16, S4 weights reverse (D-028) |
 | 9 | Cost model + scenarios + Monte Carlo | ✅ | k 1.13, s 0.33; grid 52.4M rows in 20 s; MC P=1,000 (718M paths) in 35 s, reproducible (D-029) |
-| 10 | Validation | ⬜ | |
+| 10 | Validation | ✅ | ρ: S1 −0.16 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; no effect beyond size except supervised (D-030) |
 | 11 | Benchmarks | ⬜ | |
 | 12 | Streaming replay (stretch) | ✂️ | cut (D-026) |
 | 13 | Report assets | ⬜ | |
