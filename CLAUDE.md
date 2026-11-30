@@ -57,7 +57,7 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 |---|---|---|---|
 | 0a | Repo and local environment | ✅ | Spark 3.5.10 on project-local Temurin 17; 16 tests pass (D-007–D-009) |
 | 0b | Spark standalone cluster | ✅ | spark-class master + N pinned workers, no containers; features 98.5 s, MC P=1,000 95 s on 2 workers (D-032) |
-| 1 | Feasibility check | ✅ | intraday GO (148/150); open: D-013 security key |
+| 1 | Feasibility check | ✅ | intraday GO (148/150); D-013 resolved in Phase 3 (security_master) |
 | 2 | Ingestion → Bronze | ✅ | 2016–2025 complete (2,477/2,477 days); 2005–2015 deferred, resumable (D-014–D-017, D-026) |
 | 3 | Silver layer | ✅ | 2016–2025 built: 2,477 days, 3,167 securities; QA passes (76/4,294,293 ≥ ₹1, 0.0018%) (D-013, D-018–D-024, D-026) |
 | 4 | Single-node baseline | ✅ | pandas/Polars/DuckDB agree to 7.4e-12 on 50 securities × 2019–2020; shared spec in lf/features/spec.py (D-025) |

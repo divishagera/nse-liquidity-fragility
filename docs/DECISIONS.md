@@ -97,6 +97,8 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Measured (2024 Bronze):** most face-value splits issue a new ISIN (NESTLEIND, CANBK, PERSISTENT, HEG, …): 81 symbols had more than one ISIN in 2024, and 43 ISINs had more than one symbol. Keying by ISIN would cut a stock's history at every split.
 - **Decision (Phase 3):** Silver rows are keyed by (date, `security_id`); `isin` stays as reported (null in pre-ISIN files). Spells, one per (symbol, ISIN) with first and last trading day, are linked when (1) they share an ISIN, (2) the same symbol continues into its next spell within 5 trading days without overlap (a new ISIN at a split, or the first rows with an ISIN), or (3) NSE's `symbolchange.csv` lists old → new on a date where the old spell ends and the new one starts, each within 5 trading days. `security_id` is the group's first ISIN, or `NOISIN:<symbol>` for a group that never reaches a row with an ISIN; `symbol` is the last symbol traded, `symbol_raw` the one traded that day. Code: `lf/silver/security.py`. The QA report counts securities with several ISINs and the link rules used.
 
+- **Checked on 2016–2025 Silver (2026-11-30):** 3,167 securities, of which **388 have more than one ISIN** (up to 6 spells). KAMOPAINTS (`INE0BTI01029` → `INE0BTI01037`, 2024-06-18) and HDFCBANK (`INE040A01026` → `INE040A01034`, 2019-09-20) each remain one `security_id`.
+
 ## D-014 · Bronze manifest, read-only files and content checks
 - **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
 - **Decision:**
@@ -350,3 +352,8 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Acceptance:**
   - `tests/test_streaming.py`: 2 days × 3 stocks × 40 minutes with an empty minute; the stream equals the batch aggregate of the same files exactly (48 windows).
   - Demo on real data: 2020-03-23 (COVID halt day), RELIANCE, INFY, SANOFI and HDFCBANK. 1,268 bars in 318 minute files were dropped at 0.02 s per file (7.9 s) while the query ran with a 1-second processing-time trigger: 7 micro-batches, median 1.7 s. **256 of 256 windows equal batch** (`reports/tables/streaming_demo.md`).
+
+## D-035 · Scope restored to the full plan; 2005–2015 download throttled to 3 s
+- **Date:** 2026-11-30 · **Status:** Decided (user: "finish everything")
+- **Decision:** the D-026 cuts are undone. Phases 0b (D-032), 6 (D-033) and 12 (D-034) are built, the data window returns to 2005–2025 (`lf.features` default range, `make all`), and Phase 13 gets `make all`, `make figures` and a README.
+- **Download incident:** the resumed 2005–2015 run (2 s spacing) aborted at 20:26 after 10 consecutive `SSLError: UNEXPECTED_EOF_WHILE_READING` failures (late January–February 2009). That is the downloader's abort-after-10 rule working as intended. A single request half an hour later succeeded. `python -m lf.ingest` gained `--min-interval` (≥ 1 s), and the run resumed at **3 s** spacing, retrying the failed files successfully. NSE appears to drop TLS connections after a long burst of requests; 3 s is the setting for long backfills.
