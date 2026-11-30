@@ -50,10 +50,12 @@ def prepare_subsets(silver: Path, fractions: list[float], start, end) -> dict:
     return meta
 
 
-def prepare_e4(silver: Path) -> dict:
+def prepare_e4(silver: Path, start, end) -> dict:
+    """CSV and single-file Parquet copies of silver/daily for [start, end] (disk: D-036)."""
     e4 = BENCH / "e4"
     e4.mkdir(parents=True, exist_ok=True)
-    src = f"read_parquet('{silver}/*/*.parquet', hive_partitioning = true)"
+    src = (f"(SELECT * FROM read_parquet('{silver}/*/*.parquet', hive_partitioning = true) "
+           f"WHERE date BETWEEN DATE '{start}' AND DATE '{end}')")  # fmt: skip
     con = duckdb.connect()
     con.sql(f"COPY (SELECT * EXCLUDE (year) FROM {src} ORDER BY date, security_id) "
             f"TO '{e4 / 'daily.csv'}' (HEADER)")  # fmt: skip
@@ -71,15 +73,21 @@ def prepare_e4(silver: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lf.bench.prepare")
     parser.add_argument("--cleanup", action="store_true", help="delete the E4 copies")
+    parser.add_argument("--only", choices=["subsets", "e4"], help="prepare one part (disk)")
     args = parser.parse_args(argv)
     if args.cleanup:
         shutil.rmtree(BENCH / "e4", ignore_errors=True)
         return 0
     cfg = load_yaml("experiments.yaml")
     silver = paths()["silver"] / "daily"
-    meta = {"subsets": prepare_subsets(silver, cfg["e1"]["fractions"], cfg["start"], cfg["end"]),
-            "e4": prepare_e4(silver)}  # fmt: skip
-    (BENCH / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    path = BENCH / "meta.json"
+    meta = json.loads(path.read_text()) if path.exists() else {}
+    if args.only in (None, "subsets"):
+        meta["subsets"] = prepare_subsets(silver, cfg["e1"]["fractions"], cfg["start"], cfg["end"])
+    if args.only in (None, "e4"):
+        meta["e4"] = prepare_e4(silver, cfg["e4"]["start"], cfg["e4"]["end"])
+    BENCH.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(meta, indent=2) + "\n")
     print(json.dumps(meta, indent=1))
     return 0
 

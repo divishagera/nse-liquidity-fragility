@@ -23,7 +23,7 @@ def configs(cfg: dict, meta: dict) -> list[dict]:
     reps = cfg["reps"]
     span = {"start": str(cfg["start"]), "end": str(cfg["end"])}
     out = []
-    for f in cfg["e1"]["fractions"]:
+    for f in cfg["e1"]["fractions"] if "subsets" in meta else []:
         sub = meta["subsets"][str(f)]
         for eng in cfg["e1"]["engines"]:
             out.append({"exp": "E1", "workload": "features", "engine": eng, "fraction": f,
@@ -40,11 +40,12 @@ def configs(cfg: dict, meta: dict) -> list[dict]:
     for n in e2["cores"]:
         base = {"exp": "E2", "engine": "spark", "cores": n, "cpus": e2["cpus"],
                 "warmup": reps["warmup"], "measured": e2["measured"]}  # fmt: skip
-        out.append({**base, "workload": "features", "fraction": f2,
-                    "rows": meta["subsets"][str(f2)]["rows"], "path": str(subset_dir(f2)),
-                    **span})  # fmt: skip
+        if "subsets" in meta:
+            out.append({**base, "workload": "features", "fraction": f2,
+                        "rows": meta["subsets"][str(f2)]["rows"], "path": str(subset_dir(f2)),
+                        **span})  # fmt: skip
         out.append({**base, "workload": "mc", "P": e2["P"], "input_rows": mc_rows})
-    for fmt in cfg["e4"]["formats"]:
+    for fmt in cfg["e4"]["formats"] if "e4" in meta else []:
         e4 = meta["e4"][fmt]
         out.append({"exp": "E4", "workload": "e4", "engine": "spark", "fmt": fmt,
                     "path": e4["path"], "size_mb": e4["mb"], "year": cfg["e4"]["year"],
