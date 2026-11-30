@@ -47,12 +47,12 @@ def stage_summary(spark) -> dict:
     }
 
 
-def build(start: date, end: date) -> dict:
+def build(start: date, end: date, mode: str = "local") -> dict:
     p = paths()
     silver, gold = p["silver"] / "daily", p["gold"]
     plans = p["reports"] / "plans"
     plans.mkdir(parents=True, exist_ok=True)
-    spark = get_spark("local", app="lf-features")
+    spark = get_spark(mode, app="lf-features")
     timings: dict[str, float] = {}
 
     def timed(name, fn):
@@ -96,7 +96,8 @@ def build(start: date, end: date) -> dict:
         "rows_features_daily": fd.count(),
         "spark": stage_summary(spark),
     }
-    (plans / "features_daily_run.json").write_text(json.dumps(run, indent=2) + "\n")
+    name = "features_daily_run.json" if mode == "local" else f"features_daily_run_{mode}.json"
+    (plans / name).write_text(json.dumps(run, indent=2) + "\n")
     return run
 
 
@@ -108,9 +109,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--start", type=date.fromisoformat, default=FULL_RANGE[0])
     parser.add_argument("--end", type=date.fromisoformat, default=FULL_RANGE[1])
     parser.add_argument("--sample", action="store_true", help="May-Aug 2024")
+    parser.add_argument("--mode", choices=["local", "cluster"], default="local")
     args = parser.parse_args(argv)
     start, end = SAMPLE_RANGE if args.sample else (args.start, args.end)
-    run = build(start, end)
+    run = build(start, end, args.mode)
     print(json.dumps({k: run[k] for k in ("range", "total_s", "rows_features_daily")}))
     return 0
 

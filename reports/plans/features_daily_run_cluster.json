@@ -1,0 +1,74 @@
+{
+  "range": [
+    "2016-01-01",
+    "2025-12-31"
+  ],
+  "master": "spark://127.0.0.1:7077",
+  "timings_s": {
+    "features_daily": 91.7,
+    "features_monthly": 1.9,
+    "market_illiq": 1.5,
+    "illiq_deltas": 1.5,
+    "liquidity_beta": 1.9
+  },
+  "total_s": 98.5,
+  "rows_features_daily": 4296941,
+  "spark": {
+    "stages": 49,
+    "executor_run_time_s": 363.6,
+    "shuffle_write_mb": 1538.5,
+    "spill_mb": 0.0,
+    "slowest": [
+      {
+        "stageId": 26,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "numTasks": 11,
+        "executorRunTime": 72573,
+        "shuffleReadBytes": 646492814,
+        "shuffleWriteBytes": 0,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0
+      },
+      {
+        "stageId": 19,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "numTasks": 8,
+        "executorRunTime": 70396,
+        "shuffleReadBytes": 482933674,
+        "shuffleWriteBytes": 261791473,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0
+      },
+      {
+        "stageId": 12,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "numTasks": 5,
+        "executorRunTime": 65221,
+        "shuffleReadBytes": 230480261,
+        "shuffleWriteBytes": 384701341,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0
+      },
+      {
+        "stageId": 14,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "numTasks": 5,
+        "executorRunTime": 57546,
+        "shuffleReadBytes": 230480261,
+        "shuffleWriteBytes": 248958351,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0
+      },
+      {
+        "stageId": 13,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "numTasks": 5,
+        "executorRunTime": 50570,
+        "shuffleReadBytes": 230480261,
+        "shuffleWriteBytes": 233975323,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0
+      }
+    ]
+  }
+}

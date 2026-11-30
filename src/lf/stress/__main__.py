@@ -38,12 +38,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lf.stress", description=__doc__.split("\n")[0])
     parser.add_argument("command", choices=["calibrate", "universe", "grid", "mc"])
     parser.add_argument("--P", type=int, default=None, help="Monte Carlo paths")
+    parser.add_argument("--mode", choices=["local", "cluster"], default="local")
     args = parser.parse_args(argv)
 
     p = paths()
     gold, silver = p["gold"], p["silver"]
     cfg = load_yaml("scenarios.yaml")
-    spark = get_spark("local", app=f"lf-stress-{args.command}")
+    spark = get_spark(args.mode, app=f"lf-stress-{args.command}")
     feats = spark.read.parquet(str(gold / "features_daily"))
     t0 = time.perf_counter()
 
@@ -108,7 +109,8 @@ def main(argv: list[str] | None = None) -> int:
         out = rows.mapInPandas(montecarlo.make_mapper(cfg, cal, P), montecarlo.OUT_SCHEMA)
         out.write.mode("overwrite").parquet(str(gold / "mc_summary" / f"P={P}"))
         secs = round(time.perf_counter() - t0, 1)
-        _record(f"mc_P{P}", {"input_rows": n_rows, "paths_total": n_rows * 24 * P,
+        suffix = "" if args.mode == "local" else f"_{args.mode}"
+        _record(f"mc_P{P}{suffix}", {"input_rows": n_rows, "paths_total": n_rows * 24 * P,
                              "seconds": secs, "master": spark.sparkContext.master})  # fmt: skip
     return 0
 

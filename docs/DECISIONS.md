@@ -307,3 +307,16 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **E2 strong scaling (pinned E-cores):** speed-up at 2/4/8 cores is 1.88/3.04/3.90 for daily features (efficiency 0.49 at 8) and 1.98/3.71/6.16 for the Monte Carlo (efficiency 0.77 at 8). The compute-bound Monte Carlo scales nearly linearly; the shuffle- and window-heavy features scale less (H7 supported).
 - **E4 file format (load 2020, aggregate, Spark):** CSV takes 3.09 s and reads 747 MB. Parquet takes 0.62 s and reads 52 MB, thanks to column pruning. Parquet partitioned by year takes 0.51 s and reads 5.4 MB, thanks to partition pruning. So: 6× faster and 140× fewer bytes than CSV (H5 supported).
 - **Process notes:** the run took 91 minutes against an estimate of 35–40, mostly the single-core E2 runs. The completion watcher matched its own command line, so the finish (19:02) was only noticed at 19:41. The E4 copies (0.75 GB) were deleted afterwards (`--cleanup`) because disk was 96% full.
+
+## D-032 · Phase 0b: standalone cluster without containers
+- **Date:** 2026-11-30 · **Phase:** 0b (restored from the D-026 cut) · **Status:** Decided
+- **Decision:** pip PySpark has `bin/spark-class` but no `sbin/` scripts and no compose runtime is installed, so `scripts/cluster.sh` (`make cluster-up N=2 [CORES=2 MEM=2g]`, `cluster-down`, `cluster-status`) starts `org.apache.spark.deploy.master.Master` (127.0.0.1:7077, UI 8080) and N `Worker` processes directly. No sudo or download is needed.
+  - Worker *i* is pinned with `taskset` to E-cores `8+i·CORES …`, so N × CORES ≤ 8 (D-003).
+  - Java 17 comes from `lf.spark.find_java17()`; logs and work dirs go to `data/meta/spark-cluster/`.
+  - The cluster profile in `configs/spark.yaml` sets executor memory 1500m (plus 384m overhead fits a 2g worker), 2 cores, and driver host and bind address 127.0.0.1.
+  - The memory budget on this 15 GB machine is 2 workers × 2g plus a 2g driver.
+- **Acceptance:** `make cluster-up N=2` reports master ALIVE with 2 workers alive, 4 cores and 4096 MB. `tests/test_cluster.py` (skipped when no cluster runs) checks the master JSON and runs a job in a subprocess (a test process already holds a local session) with master `spark://127.0.0.1:7077`, ≥ 2 executors, Java 17 and a partitioned Parquet round trip.
+- **PLAN Phase 5/9 cluster checks (2016–2025 data, 2 workers × 2 cores):**
+  - `lf.features build --mode cluster` took **98.5 s** (local[8]: 54 s); same rows, same eligible count and same sums (`reports/plans/features_daily_run_cluster.json`).
+  - `lf.stress mc --P 1000 --mode cluster` took **95.0 s** (local[8]: 34.9 s), with output **identical row for row** to the local run.
+  - Half the cores, plus executor processes and their serialisation, make the cluster slower here; it demonstrates the deployment, not a speed-up.

@@ -11,9 +11,11 @@ local:
   conf:
     spark.driver.memory: 4g
 
-cluster: # standalone cluster from Phase 0b; memory/cores are placeholders until D-003 is settled
-  master: spark://localhost:7077
+cluster: # standalone master + workers from scripts/cluster.sh (Phase 0b, D-032)
+  master: spark://127.0.0.1:7077
   conf:
     spark.driver.memory: 2g
-    spark.executor.memory: 2g
+    spark.driver.host: 127.0.0.1
+    spark.driver.bindAddress: 127.0.0.1
+    spark.executor.memory: 1500m # + 384m overhead fits a 2g worker
     spark.executor.cores: 2

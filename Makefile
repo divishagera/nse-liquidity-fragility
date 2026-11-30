@@ -1,7 +1,7 @@
 # Common commands for the Liquidity Fragility project (see CLAUDE.md).
 # Java 17 is found by lf.spark itself (DECISIONS D-007); `make jdk` provides a project-local copy.
 
-.PHONY: setup jdk test lint format ingest silver regimes bench clean
+.PHONY: setup jdk test lint format ingest silver regimes bench cluster-up cluster-down cluster-status clean
 
 setup: jdk
 	uv sync
@@ -40,6 +40,19 @@ bench:
 	uv run python -m lf.bench.run
 	uv run python -m lf.bench.prepare --cleanup
 	uv run python -m lf.bench.analyse
+
+# Phase 0b: Spark standalone cluster without containers (D-032); workers pinned to E-cores 8-15.
+N ?= 2
+CORES ?= 2
+MEM ?= 2g
+cluster-up:
+	scripts/cluster.sh up $(N) $(CORES) $(MEM)
+
+cluster-down:
+	scripts/cluster.sh down
+
+cluster-status:
+	scripts/cluster.sh status
 
 clean:
 	rm -rf .pytest_cache .ruff_cache spark-warehouse metastore_db derby.log

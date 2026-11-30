@@ -47,5 +47,11 @@
     "paths_total": 718344000,
     "seconds": 34.9,
     "master": "local[8]"
+  },
+  "mc_P1000_cluster": {
+    "input_rows": 29931,
+    "paths_total": 718344000,
+    "seconds": 95.0,
+    "master": "spark://127.0.0.1:7077"
   }
 }
