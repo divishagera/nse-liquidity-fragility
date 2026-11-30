@@ -217,3 +217,31 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - Spark vs pandas on 50 securities × 2019–2020: worst relative difference 2.5e-13 (daily) and 5.7e-16 (monthly), with 0 failures.
   - The 250-day beta exists from 2016-12-21 and the 500-day beta from 2017-09-12.
   - **The beta is weak:** median 0.70, interquartile range 0.01 to 9.2, median SE 2.07, median |t| 1.06, so most betas are not distinguishable from 0. Appendix A regresses raw changes in Amihud, so the slope scales with a stock's illiquidity level, and illiquid stocks get large betas mechanically. Phase 8 should standardise the component and check how strongly it correlates with mean Amihud, and Phase 10 already reruns validation without it.
+
+## D-028 · Fragility score: components, weightings, deterioration target
+- **Date:** 2026-11-30 · **Phase:** 8 (the target is shared with Phase 10) · **Status:** Decided
+- **Code:** `src/lf/score/` (`components.py`, `weights.py`, `target.py`, `build.py`), CLI `python -m lf.score build`. Outputs: `gold/fragility_score` (split_id, security_id, isin, symbol, method, score, rank_pct), `gold/fragility_components`, `reports/tables/score_weights.csv`, `reports/tables/score_summary.md`.
+- **Components**, per stock over the training window, using eligible days only:
+  - level = log mean `illiq`
+  - variability = mean `cv_60d`
+  - tail = log(p95 / median) of `illiq` on days with `illiq` > 0
+  - beta = OLS of `d_illiq` on `d_mkt` over the window's `illiq_deltas`, needing ≥ 75% of the window's grid points
+  - delivery = **−** mean `delivery_pct_20d`
+  - spread = mean `cs_spread`
+  - A stock is included if it is eligible on ≥ 75% of the window's last 250 trading days and has all six components. Components are winsorised at the 1st/99th percentiles across stocks, then z-scored per split.
+- **Delivery sign:** assumed fragile when *low* (intraday and speculative trading withdraws in stress). The data split on this, and both sides are reported:
+  - The supervised fits give −delivery a positive weight in all four splits, which agrees with the assumption.
+  - PCA loads it negatively in every split: in the cross-section, illiquid stocks have *higher* delivery %.
+- **Weightings:**
+  - equal = mean of the six z-scores.
+  - pca = first principal component, signed to correlate positively with level.
+  - supervised = OLS of the deterioration in the latest event that lies inside the training window and starts ≥ 250 trading days after it opens: S1 ← IL&FS 2018, S2 ← 2022, S3 ← Adani 2023, S4 ← COVID 2020. Its components come from the training start to 61 trading days before that event, so they precede the target's pre-event window. The coefficients (without the intercept) score the split's z-scores.
+- **Deterioration** (`lf.score.target.deterioration`): log mean `illiq` over the event window minus log mean over the 60 trading days before it. It uses all rows (not only eligible ones), and needs ≥ 5 event days and ≥ 30 pre-event days.
+- **Leakage test:** multiplying every feature after the training window by 10, and shifting its deltas, leaves the components, all three scores and the weights identical (`tests/test_score.py`).
+- **Results:**
+  - Stocks per split: S1 1,309, S2 1,338, S3 1,528, S4 1,422.
+  - PC1 explains 55–61% of the variance, with loadings on level, spread, tail and variability (+), delivery (−), and beta (~0.1).
+  - **Supervised fits are weak:** R² 0.027 (S1), 0.040 (S2), 0.036 (S3), 0.159 (S4).
+  - **Weights do not transfer across events:** S4's supervised score (fitted on COVID 2020) weights level negatively and ranks stocks almost opposite to PCA (Spearman −0.83). For S1–S3 the three scores agree (Spearman 0.56–0.97).
+  - Beta vs level (Spearman) ranges from −0.12 to 0.56 across splits, so beta adds little and is unstable (D-027).
+  - Face validity: S1's least fragile stocks are HDFC, ITC, INFY, HINDUNILVR and HCLTECH.
