@@ -1,0 +1,22 @@
+# Phase 11 benchmarks (D-026: E1, E2, E4, E9 only; DECISIONS D-031).
+start: 2016-01-01
+end: 2025-12-31
+reps: {warmup: 1, measured: 3}
+
+e1:  # data size; with E9 = every engine at every size
+  fractions: [0.01, 0.10, 0.25, 0.50, 1.00]
+  engines: [spark, pandas, polars, duckdb]
+  cores: 8
+mc:  # synthetic scale factor P (Phase 9 Monte Carlo)
+  P: [10, 100, 1000]
+  cores: 8
+e2:  # strong scaling, pinned to 8 identical E-cores (D-003)
+  cores: [1, 2, 4, 8]
+  cpus: "8-15"
+  fraction: 0.25
+  P: 100
+  measured: 2  # time box (D-031)
+e4:  # file format and partition pruning: load, filter one year, aggregate
+  formats: [csv, parquet, parquet_partitioned]
+  year: 2020
+  cores: 8

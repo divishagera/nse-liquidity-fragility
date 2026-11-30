@@ -103,16 +103,7 @@ def main(argv: list[str] | None = None) -> int:
         cal = cfg["calibrated"]
         ids = pd.read_csv(repo_root() / "configs" / "mc_universe.csv")["security_id"].tolist()
         u = cfg["montecarlo"]["universe"]
-        f = feats.where(F.col("date").between(u["start"], u["end"]))
-        month_ends = f.groupBy(F.trunc("date", "month")).agg(F.max("date").alias("month_end"))
-        rows = (
-            f.join(month_ends, f["date"] == month_ends["month_end"])
-            .where(F.col("security_id").isin(ids) & F.col("cs_20d").isNotNull()
-                   & F.col("sigma_20d").isNotNull() & (F.col("adv_20d") > 0))
-            .select("security_id", "month_end", F.col("cs_20d").alias("S"),
-                    F.col("sigma_20d").alias("sigma0"), F.col("adv_20d").alias("adv0"))
-            .repartition(64)
-        )  # fmt: skip
+        rows = montecarlo.inputs(feats, ids, u["start"], u["end"])
         n_rows = rows.count()
         out = rows.mapInPandas(montecarlo.make_mapper(cfg, cal, P), montecarlo.OUT_SCHEMA)
         out.write.mode("overwrite").parquet(str(gold / "mc_summary" / f"P={P}"))

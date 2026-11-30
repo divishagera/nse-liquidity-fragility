@@ -13,6 +13,8 @@ from collections.abc import Iterator
 
 import numpy as np
 import pandas as pd
+from pyspark.sql import DataFrame
+from pyspark.sql import functions as F
 
 from lf.stress.cost import scenario_params
 
@@ -101,3 +103,18 @@ def make_mapper(cfg: dict, cal: dict, P: int):
             yield pd.DataFrame(recs, columns=[c.split()[0] for c in OUT_SCHEMA.split(", ")])
 
     return mapper
+
+
+def inputs(feats: DataFrame, ids: list[str], start, end) -> DataFrame:
+    """(security, month-end) rows for the universe: S = cs_20d, sigma0, ADV0 on the last
+    trading day of each month in [start, end], where all three exist."""
+    f = feats.where(F.col("date").between(start, end))
+    month_ends = f.groupBy(F.trunc("date", "month")).agg(F.max("date").alias("month_end"))
+    return (
+        f.join(month_ends, f["date"] == month_ends["month_end"])
+        .where(F.col("security_id").isin(ids) & F.col("cs_20d").isNotNull()
+               & F.col("sigma_20d").isNotNull() & (F.col("adv_20d") > 0))
+        .select("security_id", "month_end", F.col("cs_20d").alias("S"),
+                F.col("sigma_20d").alias("sigma0"), F.col("adv_20d").alias("adv0"))
+        .repartition(64)
+    )  # fmt: skip
