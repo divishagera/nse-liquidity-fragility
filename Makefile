@@ -54,10 +54,15 @@ figures:
 	uv run python -m lf.validate run
 	uv run python -m lf.bench.analyse
 
-# Phase 11: E1/E9, E2, E4 (D-026, D-031). Long: start it detached (setsid nohup make bench ...).
+# Phase 11: E1/E9, E2, E4 (D-031, D-036), ~30 min: start it detached (setsid nohup make bench ...).
+# A fresh results.jsonl (the committed one stays in git), and two parts so the inputs fit on disk.
 bench:
-	uv run python -m lf.bench.prepare
-	uv run python -m lf.bench.run
+	rm -f reports/benchmarks/results.jsonl data/bench/meta.json
+	uv run python -m lf.bench.prepare --only subsets
+	uv run python -m lf.bench.run --only E1,E2
+	rm -rf data/bench/subsets
+	uv run python -m lf.bench.prepare --only e4
+	uv run python -m lf.bench.run --only E4
 	uv run python -m lf.bench.prepare --cleanup
 	uv run python -m lf.bench.analyse
 

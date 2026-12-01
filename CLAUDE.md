@@ -33,13 +33,13 @@ uv run python -m lf.ingest coverage    # coverage report → reports/ingest/cove
 uv run python -m lf.ingest verify      # rehash Bronze files against the manifest
 uv run python -m lf.silver build --sample  # Phase 3 Silver on May–Aug 2024 (develop here)
 make silver START=2019-01-01 END=2020-12-31  # Silver build + QA → reports/tables/silver_qa.md
-uv run python -m lf.features build    # Phase 5: Silver → gold/features_daily etc. (2016–2025; --sample)
+uv run python -m lf.features build    # Phase 5: Silver → gold/features_daily etc. (2005–2025; --sample)
 uv run python -m lf.features intraday # Phase 6: gold/features_intraday, kyle_lambda_monthly
 uv run python -m lf.score build       # Phase 8: gold/fragility_score + reports/tables/score_summary.md
 uv run python -m lf.stress {calibrate,universe,grid,mc --P 1000}  # Phase 9 (one step at a time)
 uv run python -m lf.validate run      # Phase 10: reports/tables/validation_* and figures
 uv run python -m lf.streaming demo    # Phase 12: replay + Structured Streaming, checked against batch
-make bench                            # Phase 11 (~90 min; run detached); results in reports/benchmarks/
+make bench                            # Phase 11 (~30 min; run detached, plugged in); results in reports/benchmarks/
 uv run python -m lf.silver qa          # QA report from data/silver/ only
 uv run python -m lf.regimes build      # Phase 7: event dates, splits check, gold/regimes, regimes.png
 uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 50 securities × 2019–2020
@@ -58,15 +58,15 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 0a | Repo and local environment | ✅ | Spark 3.5.10 on project-local Temurin 17; 16 tests pass (D-007–D-009) |
 | 0b | Spark standalone cluster | ✅ | spark-class master + N pinned workers, no containers; features 98.5 s, MC P=1,000 95 s on 2 workers (D-032) |
 | 1 | Feasibility check | ✅ | intraday GO (148/150); D-013 resolved in Phase 3 (security_master) |
-| 2 | Ingestion → Bronze | ✅ | 2016–2025 complete (2,477/2,477 days); 2005–2015 deferred, resumable (D-014–D-017, D-026) |
-| 3 | Silver layer | ✅ | 2016–2025 built: 2,477 days, 3,167 securities; QA passes (76/4,294,293 ≥ ₹1, 0.0018%) (D-013, D-018–D-024, D-026) |
+| 2 | Ingestion → Bronze | ✅ | 2005–2025 complete: bhavcopy and delivery 5,208/5,208 days; long backfills at 3 s spacing (D-014–D-017, D-035, D-036) |
+| 3 | Silver layer | ✅ | 2005–2025 built: 7.74M rows, 5,208 days, 3,040 equity securities; QA passes (442/7,733,115 ≥ ₹1, 0.0057%) (D-013, D-018–D-024, D-036) |
 | 4 | Single-node baseline | ✅ | pandas/Polars/DuckDB agree to 7.4e-12 on 50 securities × 2019–2020; shared spec in lf/features/spec.py (D-025) |
-| 5 | Daily features (Spark) | ✅ | 2016–2025 in 54 s (local[8]); Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.06) (D-027) |
+| 5 | Daily features (Spark) | ✅ | 2005–2025 in 87 s (local[8]); Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.13) (D-027, D-036) |
 | 6 | Intraday features | ✅ | 56.9M bars → RV, zero-volume, first/last 15 min, monthly Kyle's λ in 33 s; λ vs Amihud ρ 0.53 (D-033) |
 | 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
-| 8 | Fragility score | ✅ | S1–S4: 1,309–1,528 stocks; leakage test passes; supervised R² 0.03–0.16, S4 weights reverse (D-028) |
-| 9 | Cost model + scenarios + Monte Carlo | ✅ | k 1.13, s 0.33; grid 52.4M rows in 20 s; MC P=1,000 (718M paths) in 35 s, reproducible (D-029) |
-| 10 | Validation | ✅ | ρ: S1 −0.16 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; no effect beyond size except supervised (D-030) |
-| 11 | Benchmarks | ✅ | E1/E9: Spark slowest at all sizes (2.7x DuckDB at 4.3M rows); E2 MC 6.2x on 8 cores; E4 Parquet 6x CSV (D-031) |
+| 8 | Fragility score | ✅ | S1–S4: 1,298–1,540 stocks; leakage test passes; supervised R² 0.02–0.16, S4 weights reverse (D-028, D-036) |
+| 9 | Cost model + scenarios + Monte Carlo | ✅ | 7 events 2008–2024: k 1.13, s 0.33 (GFC s 0.74); grid 52.4M rows in 16 s; MC P=1,000 (718M paths) in 32 s, reproducible (D-029, D-036) |
+| 10 | Validation | ✅ | ρ: S1 −0.15 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; no effect beyond size except supervised (D-030, D-036) |
+| 11 | Benchmarks | ✅ | 7.74M rows: DuckDB 6.7 s, Polars 12.7, Spark 16.4, pandas 25.5 (Spark passes pandas at 2–4M rows); E2 4.6–4.9x on 8 cores; E4 Parquet 4.8x CSV (D-031, D-036) |
 | 12 | Streaming replay (stretch) | ✅ | minute-file replayer + 5-min windows/watermark; stream = batch (256/256 windows on 2020-03-23) (D-034) |
-| 13 | Report assets | 🟡 | reports/SUMMARY.md done (D-026 minimal); make all / make figures / README not done |
+| 13 | Report assets | ✅ | make all (~11 min), make figures (all 5 regenerated after deletion), make bench, README, reports/SUMMARY.md on 2005–2025 (D-036) |

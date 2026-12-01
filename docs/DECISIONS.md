@@ -97,7 +97,7 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Measured (2024 Bronze):** most face-value splits issue a new ISIN (NESTLEIND, CANBK, PERSISTENT, HEG, …): 81 symbols had more than one ISIN in 2024, and 43 ISINs had more than one symbol. Keying by ISIN would cut a stock's history at every split.
 - **Decision (Phase 3):** Silver rows are keyed by (date, `security_id`); `isin` stays as reported (null in pre-ISIN files). Spells, one per (symbol, ISIN) with first and last trading day, are linked when (1) they share an ISIN, (2) the same symbol continues into its next spell within 5 trading days without overlap (a new ISIN at a split, or the first rows with an ISIN), or (3) NSE's `symbolchange.csv` lists old → new on a date where the old spell ends and the new one starts, each within 5 trading days. `security_id` is the group's first ISIN, or `NOISIN:<symbol>` for a group that never reaches a row with an ISIN; `symbol` is the last symbol traded, `symbol_raw` the one traded that day. Code: `lf/silver/security.py`. The QA report counts securities with several ISINs and the link rules used.
 
-- **Checked on 2016–2025 Silver (2026-11-30):** 3,167 securities, of which **388 have more than one ISIN** (up to 6 spells). KAMOPAINTS (`INE0BTI01029` → `INE0BTI01037`, 2024-06-18) and HDFCBANK (`INE040A01026` → `INE040A01034`, 2019-09-20) each remain one `security_id`.
+- **Checked on 2016–2025 Silver (2026-11-30):** 3,167 securities, of which **388 have more than one ISIN** (up to 6 spells). *Correction (D-036): these two counts cover every instrument in `security_master`, ETF and other non-equity units included. Silver daily keeps equity shares only: 2,648 securities, 336 with more than one ISIN (2005–2025: 3,040 and 443).* KAMOPAINTS (`INE0BTI01029` → `INE0BTI01037`, 2024-06-18) and HDFCBANK (`INE040A01026` → `INE040A01034`, 2019-09-20) each remain one `security_id`.
 
 ## D-014 · Bronze manifest, read-only files and content checks
 - **Date:** 2026-11-29 · **Phase:** 2 · **Status:** Decided
@@ -305,7 +305,7 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - **Spark is slowest at every size, and no crossover is measured.** Its gap shrinks from ~10× (1%) to 2.7× DuckDB and 1.12× pandas (100%) as its fixed overhead is amortised.
   - Incremental cost per million rows between 50% and 100%: DuckDB 1.6 s, Polars 2.2 s, Spark 3.7 s, pandas 4.1 s.
   - A linear extrapolation (not measured) would put Spark ahead of pandas at about 9–10M rows. Against DuckDB or Polars it would never cross on this host. Spark's advantage would need data beyond one machine's memory, or a real cluster, neither of which was tested.
-- **E1 Monte Carlo (Spark, local[8]):** P = 10, 100, 1,000 take 10.6, 14.0, 44.2 s, so throughput rises from 0.7M to 16.2M paths/s as fixed overhead is amortised. The Phase 9 single run of P = 1,000 took 34.9 s; the medians here are 26% higher, and the difference is not explained (one run vs a warm median, and thermal state are candidates).
+- **E1 Monte Carlo (Spark, local[8]):** P = 10, 100, 1,000 take 10.6, 14.0, 44.2 s, so throughput rises from 0.7M to 16.2M paths/s as fixed overhead is amortised. The Phase 9 single run of P = 1,000 took 34.9 s; the medians here are 26% higher. This was unexplained at the time; D-036 found the cause: the whole run was on battery in GNOME's low-battery power-saver mode. The 2005–2025 run supersedes these timings.
 - **E2 strong scaling (pinned E-cores):** speed-up at 2/4/8 cores is 1.88/3.04/3.90 for daily features (efficiency 0.49 at 8) and 1.98/3.71/6.16 for the Monte Carlo (efficiency 0.77 at 8). The compute-bound Monte Carlo scales nearly linearly; the shuffle- and window-heavy features scale less (H7 supported).
 - **E4 file format (load 2020, aggregate, Spark):** CSV takes 3.09 s and reads 747 MB. Parquet takes 0.62 s and reads 52 MB, thanks to column pruning. Parquet partitioned by year takes 0.51 s and reads 5.4 MB, thanks to partition pruning. So: 6× faster and 140× fewer bytes than CSV (H5 supported).
 - **Process notes:** the run took 91 minutes against an estimate of 35–40, mostly the single-core E2 runs. The completion watcher matched its own command line, so the finish (19:02) was only noticed at 19:41. The E4 copies (0.75 GB) were deleted afterwards (`--cleanup`) because disk was 96% full.
@@ -357,3 +357,61 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Date:** 2026-11-30 · **Status:** Decided (user: "finish everything")
 - **Decision:** the D-026 cuts are undone. Phases 0b (D-032), 6 (D-033) and 12 (D-034) are built, the data window returns to 2005–2025 (`lf.features` default range, `make all`), and Phase 13 gets `make all`, `make figures` and a README.
 - **Download incident:** the resumed 2005–2015 run (2 s spacing) aborted at 20:26 after 10 consecutive `SSLError: UNEXPECTED_EOF_WHILE_READING` failures (late January–February 2009). That is the downloader's abort-after-10 rule working as intended. A single request half an hour later succeeded. `python -m lf.ingest` gained `--min-interval` (≥ 1 s), and the run resumed at **3 s** spacing, retrying the failed files successfully. NSE appears to drop TLS connections after a long burst of requests; 3 s is the setting for long backfills.
+
+## D-036 · Full 2005–2025 run: data, rebuild, benchmarks and what changed
+- **Date:** 2026-12-01 · **Phases:** 2–13 (full range, after D-035) · **Status:** Done; results reported as found
+- **How it ran:** `scripts/full_run.sh`, unattended. It waits for the download, then runs the coverage gate, `make all`, tests and lint, a commit (0378bbf), the benchmarks and a figure regeneration check. Each step stops the chain if it fails.
+- **Download (2005–2015):**
+  - **Bhavcopy and delivery: 5,208 of 5,208 NIFTY 50 trading days for 2005–2025.** The 153 weekday 404s in 2005–2015 are exchange holidays.
+  - India VIX starts in July 2010 (earlier months are `empty`).
+  - Corporate actions: 132 monthly calls.
+- **Download incidents:**
+  - The laptop suspended four times: lid closed 00:21–13:37 and 14:41–14:51, and idle auto-suspend on battery (15 min) 14:32–14:37 and 15:06–16:16. Suspend froze the processes, and nothing was lost; it only cost time.
+  - One delivery file (2015-10-28) failed: the DNS lookup ran just as the machine woke. A retry at 18:03 succeeded, and `make all` was rerun (ffc529f). Results changed only in the last digits.
+  - Later long runs hold `systemd-inhibit --what=idle:sleep` until they exit. Lid-close suspend is left alone.
+- **Silver** (`reports/tables/silver_qa.md`):
+  - **7,736,155 security-days over 5,208 days, 3,040 equity securities from 5,513 (symbol, ISIN) spells.** 443 securities carry more than one ISIN; 234 spells never have an ISIN (`NOISIN:<symbol>`, early old-format files).
+  - QA gate: 442 of 7,733,115 returns beyond ±50% at closes ≥ ₹1 (0.0057% < 0.01%: PASS); 0 duplicate keys; delivery on 99.98% of EQ rows.
+  - **Correction:** "3,167 securities" (CLAUDE.md, SUMMARY and the D-013 check) counted every instrument in `security_master`. The 2016–2025 equity count was 2,648.
+- **Stress calibration** (`reports/tables/stress_calibration.csv`):
+  - GFC 2008 and Aug 2015 now enter the calibration, so it uses 7 events.
+  - GFC 2008 had by far the largest volume drop (median traded value 26% of pre-event, s = 0.74), with a vol ratio of only 1.11. That is a 9-month window measured against the 60 days before it. Aug 2015: k = 1.40, s = 0.33.
+  - The medians over the 7 events give **k = 1.1306, s = 0.3346 and σ_v = 0.7591, unchanged from the five-event values**, because the two new events fall on either side of each median. σ_s rises from 0.3832 to 0.3982.
+  - Grid and Monte Carlo headline numbers are therefore unchanged:
+    - At 25% of ADV the median cost is 1.57% (normal) to 1.95% (combined).
+    - Monte Carlo mean / deterministic cost is 0.64–0.74 at 25% of ADV and 1.05–1.06 at 0.5%.
+    - 0 unfinished paths.
+- **Features, score, validation:**
+  - Features: 7.74M rows in 87.4 s (local[8]). The beta is still weak: median |t| 1.13 over 2005–2025, 1.04 since 2016.
+  - The S1–S4 splits are unchanged (PLAN Phase 7). The extra history gives the 2016 rows full 250/500-day lookbacks.
+  - Most validation numbers move by ≤ 0.01–0.03. The equal-weight Spearman ρ is S1 −0.15, S2 0.23, S3 0.19, S4 0.25; the ADV baseline is −0.34, 0.22, 0.09, 0.23.
+  - **The supervised score changed in S1:** ρ 0.05 → 0.10, with the CI now excluding 0, and the OLS-beyond-size t 4.4 → 7.5.
+  - In S3 the supervised score's t on the sector-classified subset fell from 2.6 to 1.8. **The earlier claim "significant in all four splits on the classified subset" no longer holds (three of four).**
+- **Benchmarks** (`reports/benchmarks/`, results.jsonl git 0378bbf-dirty; the 2016–2025 run is in `archive_2016_2025/`):
+  - **Disk:** the run was split in two (E1/E9 + E2 subsets, deleted, then E4), and E4 copies only 2016–2025 (`configs/experiments.yaml` e4 window). With 2.2 GB free, CSV copies of all 21 years would not have fit.
+  - **The 2016–2025 timings are not comparable:**
+    - That run (30 Nov, 17:31–19:02) was on battery. The charge fell from 22% to 3%, and at 17:32 GNOME's `power-saver-profile-on-low-battery` (on) switched to power-saver.
+    - The identical Monte Carlo workload (29,931 rows, P = 1,000) took 44.2 s there and 27.3 s now; on one core, 171 s against 55 s.
+    - This also explains D-031's unexplained 26% gap.
+    - This run was on battery too (72% → 52%), in the balanced profile.
+  - **E1/E9 (daily features, seconds):**
+    - At 7.74M rows: DuckDB **6.71**, Polars 12.73, Spark 16.41, pandas 25.5.
+    - **Spark now beats pandas from somewhere between 1.9M and 3.9M rows** (25%: pandas 3.72, Spark 5.12; 50%: 14.87 against 9.18). pandas grows superlinearly from 25% to 50% (×4.0 time for ×2.0 rows; not investigated).
+    - Spark stays 2.4× slower than DuckDB and 1.3× slower than Polars.
+    - Marginal cost per million rows (50% → 100%): DuckDB 0.83 s, Polars 1.68 s, Spark 1.89 s, pandas 2.78 s. Spark would not catch DuckDB or Polars on this host.
+  - **E1 Monte Carlo:** P = 10/100/1,000 take 5.9/7.8/27.3 s, that is 1.2M → 26.3M paths/s.
+  - **E2 (pinned E-cores 8–15):**
+    - Features at 25% (1.95M rows): speed-up 2.02/3.15/4.63 at 2/4/8 cores (efficiency 0.58).
+    - Monte Carlo P = 100: 1.92/3.51/4.86 (efficiency 0.61).
+    - Monte Carlo efficiency at 8 cores is lower than the earlier 0.77, which had come from a power-saver single-core baseline. Shared L2 per 4-core E-cluster and clock limits are likely; not investigated.
+  - **E4 (2016–2025 copies, read 2020):** CSV 1.72 s and 747 MB read; Parquet 0.40 s and 52 MB; Parquet partitioned by year 0.36 s and 6.2 MB. That is 4.8× faster and 120× fewer bytes than CSV.
+- **Runtimes, 2005–2025 on local[8]:** `make all` took 11 min (rerun 18:04–18:15):
+  - Silver (daily + intraday + QA): ~6 min.
+  - Features: 87 s. Intraday: 35 s. Score: 26 s.
+  - Stress: calibrate 13 s, universe 8 s, grid 20 s, MC P = 1,000 32 s.
+  - Validation: 34 s. Streaming demo: 23 s.
+  - Benchmarks took 27 min.
+  - `make figures` regenerated all 5 figures (deleted beforehand) in 41 s.
+- **Unchanged by the full range:**
+  - The Phase 4/5 parity check (50 securities × 2019–2020, by design) and the D-032 cluster checks (recorded on 2016–2025) were not rerun.
+  - The intraday measures were rerun, but the dataset only covers 2017–2020, so they are the same.
