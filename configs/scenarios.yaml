@@ -31,9 +31,11 @@ montecarlo:
 calibrated:
   k: 1.1306
   s: 0.3346
-  sigma_s: 0.3832
+  sigma_s: 0.3982
   sigma_v: 0.7591
   events:
+  - gfc_2008
+  - aug_2015
   - ilfs_2018
   - covid_2020
   - drawdown_2022

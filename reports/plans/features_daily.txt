@@ -112,12 +112,12 @@ AdaptiveSparkPlan (107)
 Output [10]: [date#4558, security_id#4559, close#4567, volume#4569L, traded_value#4570, delivery_pct#4573, adj_high#4576, adj_low#4577, ret#4579, year#4582]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
-PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2016-01-01), LessThanOrEqual(date,2025-12-31)]
+PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date,security_id:string,close:double,volume:bigint,traded_value:double,delivery_pct:double,adj_high:double,adj_low:double,ret:double>
 
 (2) Filter
 Input [10]: [date#4558, security_id#4559, close#4567, volume#4569L, traded_value#4570, delivery_pct#4573, adj_high#4576, adj_low#4577, ret#4579, year#4582]
-Condition : ((isnotnull(date#4558) AND (date#4558 >= 2016-01-01)) AND (date#4558 <= 2025-12-31))
+Condition : ((isnotnull(date#4558) AND (date#4558 >= 2005-01-01)) AND (date#4558 <= 2025-12-31))
 
 (3) Project
 Output [9]: [security_id#4559, date#4558, volume#4569L, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567]
@@ -135,12 +135,12 @@ Arguments: [date#4558 ASC NULLS FIRST], false, 0
 Output [2]: [date#4583, year#4607]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
-PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2016-01-01), LessThanOrEqual(date,2025-12-31)]
+PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date>
 
 (7) Filter
 Input [2]: [date#4583, year#4607]
-Condition : ((isnotnull(date#4583) AND (date#4583 >= 2016-01-01)) AND (date#4583 <= 2025-12-31))
+Condition : ((isnotnull(date#4583) AND (date#4583 >= 2005-01-01)) AND (date#4583 <= 2025-12-31))
 
 (8) Project
 Output [1]: [date#4583]
@@ -250,12 +250,12 @@ Arguments: [security_id#4559 ASC NULLS FIRST, date#4558 ASC NULLS FIRST], false,
 Output [10]: [date#4609, security_id#4610, close#4618, volume#4620L, traded_value#4621, delivery_pct#4624, adj_high#4627, adj_low#4628, ret#4630, year#4633]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
-PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2016-01-01), LessThanOrEqual(date,2025-12-31)]
+PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date,security_id:string,close:double,volume:bigint,traded_value:double,delivery_pct:double,adj_high:double,adj_low:double,ret:double>
 
 (33) Filter
 Input [10]: [date#4609, security_id#4610, close#4618, volume#4620L, traded_value#4621, delivery_pct#4624, adj_high#4627, adj_low#4628, ret#4630, year#4633]
-Condition : ((isnotnull(date#4609) AND (date#4609 >= 2016-01-01)) AND (date#4609 <= 2025-12-31))
+Condition : ((isnotnull(date#4609) AND (date#4609 >= 2005-01-01)) AND (date#4609 <= 2025-12-31))
 
 (34) Project
 Output [9]: [security_id#4610, date#4609, volume#4620L, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618]
@@ -273,12 +273,12 @@ Arguments: [date#4609 ASC NULLS FIRST], false, 0
 Output [2]: [date#4634, year#4658]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
-PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2016-01-01), LessThanOrEqual(date,2025-12-31)]
+PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date>
 
 (38) Filter
 Input [2]: [date#4634, year#4658]
-Condition : ((isnotnull(date#4634) AND (date#4634 >= 2016-01-01)) AND (date#4634 <= 2025-12-31))
+Condition : ((isnotnull(date#4634) AND (date#4634 >= 2005-01-01)) AND (date#4634 <= 2025-12-31))
 
 (39) Project
 Output [1]: [date#4634]
@@ -392,12 +392,12 @@ Arguments: [date#4609 ASC NULLS FIRST], false, 0
 Output [10]: [date#4660, security_id#4661, close#4669, volume#4671L, traded_value#4672, delivery_pct#4675, adj_high#4678, adj_low#4679, ret#4681, year#4684]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
-PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2016-01-01), LessThanOrEqual(date,2025-12-31)]
+PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date,security_id:string,close:double,volume:bigint,traded_value:double,delivery_pct:double,adj_high:double,adj_low:double,ret:double>
 
 (65) Filter
 Input [10]: [date#4660, security_id#4661, close#4669, volume#4671L, traded_value#4672, delivery_pct#4675, adj_high#4678, adj_low#4679, ret#4681, year#4684]
-Condition : ((isnotnull(date#4660) AND (date#4660 >= 2016-01-01)) AND (date#4660 <= 2025-12-31))
+Condition : ((isnotnull(date#4660) AND (date#4660 >= 2005-01-01)) AND (date#4660 <= 2025-12-31))
 
 (66) Project
 Output [9]: [security_id#4661, date#4660, volume#4671L, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669]
@@ -415,12 +415,12 @@ Arguments: [date#4660 ASC NULLS FIRST], false, 0
 Output [2]: [date#4685, year#4709]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
-PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2016-01-01), LessThanOrEqual(date,2025-12-31)]
+PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date>
 
 (70) Filter
 Input [2]: [date#4685, year#4709]
-Condition : ((isnotnull(date#4685) AND (date#4685 >= 2016-01-01)) AND (date#4685 <= 2025-12-31))
+Condition : ((isnotnull(date#4685) AND (date#4685 >= 2005-01-01)) AND (date#4685 <= 2025-12-31))
 
 (71) Project
 Output [1]: [date#4685]
