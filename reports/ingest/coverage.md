@@ -36,7 +36,7 @@ Downloaded days outside the calendar (0): none.
 
 ## Delivery (delivery)
 
-Expected days: NIFTY 50 trading days. **5,207 of 5,208 downloaded (99.98%); gate ≥ 99%: reported only.**
+Expected days: NIFTY 50 trading days. **5,208 of 5,208 downloaded (100.00%); gate ≥ 99%: reported only.**
 
 | year | expected | downloaded | holiday_404 | outside_calendar | missing | coverage |
 |---|---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Expected days: NIFTY 50 trading days. **5,207 of 5,208 downloaded (99.98%); gate
 | 2012 | 251 | 251 | 14 | 0 | 0 | 1.0 |
 | 2013 | 250 | 250 | 13 | 0 | 0 | 1.0 |
 | 2014 | 244 | 244 | 18 | 0 | 0 | 1.0 |
-| 2015 | 248 | 247 | 14 | 0 | 1 | 0.996 |
+| 2015 | 248 | 248 | 14 | 0 | 0 | 1.0 |
 | 2016 | 247 | 247 | 15 | 0 | 0 | 1.0 |
 | 2017 | 248 | 248 | 12 | 0 | 0 | 1.0 |
 | 2018 | 246 | 246 | 15 | 0 | 0 | 1.0 |
@@ -62,7 +62,7 @@ Expected days: NIFTY 50 trading days. **5,207 of 5,208 downloaded (99.98%); gate
 | 2024 | 248 | 248 | 16 | 0 | 0 | 1.0 |
 | 2025 | 249 | 249 | 13 | 0 | 0 | 1.0 |
 
-Missing expected days (1): 2015-10-28 (failed).
+Missing expected days (0): none.
 
 Downloaded days outside the calendar (0): none.
 
@@ -76,7 +76,7 @@ First and last date of each distinct header (bhavcopy: CSV header; delivery: the
 | bhavcopy_old | 2011-06-22 | 2024-07-05 | 3228 | 14 | `SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN,` |
 | bhavcopy_old | 2017-07-10 | 2020-07-13 | 2 | 13 | `SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN` |
 | bhavcopy_udiff | 2024-07-08 | 2025-12-31 | 370 | 34 | `TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd1,Rsvd2,Rsvd3,Rsvd4` |
-| delivery | 2005-01-03 | 2025-12-31 | 5207 | 7 | `Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity` |
+| delivery | 2005-01-03 | 2025-12-31 | 5208 | 7 | `Record Type,Sr No,Name of Security,Quantity Traded,Deliverable Quantity(gross across client level),% of Deliverable Quantity to Traded Quantity` |
 
 ## Monthly API pulls (indices, India VIX, corporate actions)
 

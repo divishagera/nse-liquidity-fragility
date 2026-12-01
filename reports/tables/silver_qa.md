@@ -38,7 +38,7 @@ All prices: 1,192 (0.0154%), of which 750 are sub-rupee tick moves (D-024). Befo
 |---|---|---|
 | 0 | 0 | 0 |
 
-Delivery: 7,038,454 of 7,041,362 EQ rows have MTO data (99.96%); BE/BZ rows with delivery: 0 (MTO publishes none for them).
+Delivery: 7,039,859 of 7,041,362 EQ rows have MTO data (99.98%); BE/BZ rows with delivery: 0 (MTO publishes none for them).
 
 ## Returns with |ret| > 0.5 after adjustment, closes >= Rs 1 (442)
 

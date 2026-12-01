@@ -13,7 +13,7 @@
       "adani_2023",
       "smallmid_2024"
     ],
-    "seconds": 10.9
+    "seconds": 11.4
   },
   "universe": {
     "candidates_by_category": {
@@ -47,7 +47,7 @@
   "mc_P1000": {
     "input_rows": 29931,
     "paths_total": 718344000,
-    "seconds": 38.0,
+    "seconds": 32.0,
     "master": "local[8]"
   },
   "mc_P1000_cluster": {
