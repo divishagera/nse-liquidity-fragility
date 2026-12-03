@@ -30,7 +30,7 @@
   },
   "grid": {
     "rows": 52368816,
-    "seconds": 16.2
+    "seconds": 17.2
   },
   "mc_P10": {
     "input_rows": 29931,
@@ -53,7 +53,17 @@
   "mc_P1000_cluster": {
     "input_rows": 29931,
     "paths_total": 718344000,
-    "seconds": 95.0,
+    "seconds": 101.0,
     "master": "spark://127.0.0.1:7077"
+  },
+  "sensitivity": {
+    "stock_days": 2182034,
+    "seconds": 4.9
+  },
+  "mc_P5000": {
+    "input_rows": 29931,
+    "paths_total": 3591720000,
+    "seconds": 151.9,
+    "master": "local[8]"
   }
 }

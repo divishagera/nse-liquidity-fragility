@@ -165,3 +165,45 @@ def test_event_ratios_by_hand(spark):
     k = 2 * math.sqrt((20 / 19) / (60 / 59))
     assert (r["stocks"], r["k"], r["adv_ratio"]) == (3, pytest.approx(k), pytest.approx(0.5))
     assert r["s"] == pytest.approx(0.5) and r["share_adv_down"] == 1.0
+
+
+def test_event_cost_by_hand_and_sensitivity_table():
+    from lf.stress import sensitivity
+
+    # S = 1%, sigma0 = 2%, 25% of ADV0, k = 2, s = 0.75: 0.005 + 1 * 0.04 * sqrt(0.25 / 0.25)
+    assert sensitivity.event_cost(0.01, 0.02, 0.25, 2.0, 0.75, 1.0) == pytest.approx(0.045)
+    days = pd.DataFrame({"S": [0.01, 0.02, 0.03], "sigma0": [0.02, 0.02, 0.02]})
+    events = pd.DataFrame({"event": ["x"], "k": [2.0], "s": [0.75]})
+    scen = sensitivity.scenario_rows({"k": 1.5, "s": 0.5}, events)
+    assert scen["scenario"].tolist() == [
+        "normal",
+        "vol_shock",
+        "volume_shock",
+        "combined",
+        "event:x",
+    ]
+    t = sensitivity.table(days, scen, [0.25], [0.10], 1.0).set_index("scenario")
+    # normal: median S = 0.02 -> 0.01 + 0.02 * 0.5 = 0.02; event x: 0.01 + 0.04 = 0.05
+    assert t.loc["normal", "cost_median"] == pytest.approx(0.02)
+    assert t.loc["event:x", "cost_median"] == pytest.approx(0.05)
+    # combined: 0.01 + 1.5 * 0.02 * sqrt(0.5) ; days = ceil(0.25 / (0.1 * 0.5)) = 5
+    assert t.loc["combined", "cost_median"] == pytest.approx(0.01 + 0.03 * 0.5**0.5)
+    assert t.loc["combined", "days_p10"] == 5 and t.loc["normal", "days_p10"] == 3
+    assert t.loc["event:x", "days_p10"] == 10 and t.loc["combined", "vs_combined"] == 1.0
+
+
+def test_keyed_grid_equals_the_cross_join_for_both_hints(spark):
+    """E7 (D-039): the replicated-key equi-join is the same grid as the broadcast cross join."""
+    rows = [(f"s{i}", date(2021, 3, 1) + timedelta(days=d), True, 0.01 + i / 1e3, 0.02, 1e8)
+            for i in range(7) for d in range(3)]  # fmt: skip
+    feats = spark.createDataFrame(
+        rows, "security_id string, date date, eligible boolean, cs_20d double, "
+        "sigma_20d double, adv_20d double")  # fmt: skip
+    cells = grid.cells(spark, CFG, 1.5, 0.4)
+    keys = ["security_id", "date", "scenario", "size"]
+    ref = grid.build(feats, cells, CFG).toPandas().sort_values(keys).reset_index(drop=True)
+    assert len(ref) == 7 * 3 * 24
+    for hint in ("broadcast", "merge"):
+        g = grid.build_keyed(feats, cells, CFG, hint, buckets=4)
+        got = g.toPandas().sort_values(keys).reset_index(drop=True)
+        pd.testing.assert_frame_equal(got[ref.columns], ref)

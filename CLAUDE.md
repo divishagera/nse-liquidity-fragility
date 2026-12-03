@@ -36,7 +36,7 @@ make silver START=2019-01-01 END=2020-12-31  # Silver build + QA → reports/tab
 uv run python -m lf.features build    # Phase 5: Silver → gold/features_daily etc. (2005–2025; --sample)
 uv run python -m lf.features intraday # Phase 6: gold/features_intraday, kyle_lambda_monthly
 uv run python -m lf.score build       # Phase 8: gold/fragility_score + reports/tables/score_summary.md
-uv run python -m lf.stress {calibrate,universe,grid,mc --P 1000}  # Phase 9 (one step at a time)
+uv run python -m lf.stress {calibrate,universe,grid,sensitivity,mc --P 1000}  # Phase 9 (one step at a time)
 uv run python -m lf.validate run      # Phase 10: reports/tables/validation_* and figures
 uv run python -m lf.streaming demo    # Phase 12: replay + Structured Streaming, checked against batch
 make bench                            # Phase 11 (~30 min; run detached, plugged in); results in reports/benchmarks/
@@ -61,11 +61,11 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 2 | Ingestion → Bronze | ✅ | 2005–2025 complete: bhavcopy and delivery 5,208/5,208 days; long backfills at 3 s spacing (D-014–D-017, D-035, D-036) |
 | 3 | Silver layer | ✅ | 2005–2025 built: 7.74M rows, 5,208 days, 3,040 equity securities; QA passes (442/7,733,115 ≥ ₹1, 0.0057%) (D-013, D-018–D-024, D-036) |
 | 4 | Single-node baseline | ✅ | pandas/Polars/DuckDB agree to 7.4e-12 on 50 securities × 2019–2020; shared spec in lf/features/spec.py (D-025) |
-| 5 | Daily features (Spark) | ✅ | 2005–2025 in 87 s (local[8]); Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.13) (D-027, D-036) |
+| 5 | Daily features (Spark) | ✅ | 2005–2025 in 77 s (local[8], AC); cluster = local to 1.2e-14; Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.13) (D-027, D-036, D-038) |
 | 6 | Intraday features | ✅ | 56.9M bars → RV, zero-volume, first/last 15 min, monthly Kyle's λ in 33 s; λ vs Amihud ρ 0.53 (D-033) |
 | 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
 | 8 | Fragility score | ✅ | S1–S4: 1,298–1,540 stocks; leakage test passes; supervised R² 0.02–0.16, S4 weights reverse (D-028, D-036) |
-| 9 | Cost model + scenarios + Monte Carlo | ✅ | 7 events 2008–2024: k 1.13, s 0.33 (GFC s 0.74); grid 52.4M rows in 16 s; MC P=1,000 (718M paths) in 32 s, reproducible (D-029, D-036) |
+| 9 | Cost model + scenarios + Monte Carlo | ✅ | 7 events 2008–2024: k 1.13, s 0.33 (GFC s 0.74); grid 52.4M rows in 16 s; MC P=1,000 in 32 s, P=5,000 (3.59B paths) in 152 s, cluster = local row for row; calibrated = typical stress (COVID 1.52x, GFC 1.39x) (D-029, D-036, D-038) |
 | 10 | Validation | ✅ | ρ: S1 −0.15 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; beyond size: equal nothing, PCA negative, supervised positive; rank target ≈ 0 in S2–S4 (D-030, D-036, D-037) |
 | 11 | Benchmarks | ✅ | 7.74M rows: DuckDB 6.7 s, Polars 12.7, Spark 16.4, pandas 25.5 (Spark passes pandas at 2–4M rows); E2 4.6–4.9x on 8 cores; E4 Parquet 4.8x CSV (D-031, D-036) |
 | 12 | Streaming replay (stretch) | ✅ | minute-file replayer + 5-min windows/watermark; stream = batch (256/256 windows on 2020-03-23) (D-034) |

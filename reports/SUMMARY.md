@@ -14,7 +14,7 @@ Full plan scope: data **2005–2025**, all phases (0a–13), including intraday 
 
 ## Features and score (Phases 4–6, 8)
 
-- **Daily liquidity features** for the whole market in Spark: **7.74M rows in 87 s** (local[8]). Spark equals the pandas/Polars/DuckDB baselines to a worst relative difference of **2.5e-13** (limit 1e-9) on 50 securities × 2019–2020 (D-025, D-027).
+- **Daily liquidity features** for the whole market in Spark: **7.74M rows in 77 s** (local[8], on AC power; 87 s on battery in D-036). Spark equals the pandas/Polars/DuckDB baselines to a worst relative difference of **2.5e-13** (limit 1e-9) on 50 securities × 2019–2020 (D-025, D-027).
 - **Liquidity beta** (Appendix A) is **mostly noise**: median |t| 1.13 over 2005–2025, and its size scales with a stock's illiquidity level (D-027, D-036).
 - **Intraday measures** (Phase 6, D-033) from 56.9M one-minute bars in about 29 s:
   - measures: realised volatility, zero-volume share, first/last-15-minute volume shares, and monthly Kyle's λ (7,023 stock-months);
@@ -32,9 +32,28 @@ Full plan scope: data **2005–2025**, all phases (0a–13), including intraday 
   - Volatility rose clearly only in COVID 2020 (k = 2.08) and Aug 2015 (1.40).
   - Adding 2008 and 2015 left k, s and σ_v unchanged, because the new events fall on either side of each median (D-036).
 - **Deterministic grid:** **52,368,816 rows in 16 s** (broadcast cross join). At 25% of ADV the median liquidation cost is 1.57% (normal) to 1.95% (combined stress) of position value; 3–4 days at 10% participation.
+  - **Days to liquidate are the same for every stock.** Appendix A sets the position Q as a share of the stock's own ADV, so days = ⌈size / (p·(1 − s))⌉ depends only on the scenario, the size and the participation rate. The table reports this as a finding; the design is unchanged.
+- **The calibrated scenarios are a typical stress, not a severe one** ([`reports/tables/stress_event_sensitivity.md`](tables/stress_event_sensitivity.md), D-038). Each event's own k and s, put through the same Appendix A formula, give a median cost at 25% of ADV of:
+
+  | Event | k | s | Cost vs calibrated combined | Days at 10% participation |
+  |---|---|---|---|---|
+  | COVID 2020 | 2.08 | 0.27 | **1.52×** (2.97%) | 4 |
+  | GFC 2008 | 1.11 | 0.74 | **1.39×** (2.72%) | **10** |
+  | Aug 2015 | 1.40 | 0.33 | 1.16× | 4 |
+  | IL&FS 2018 | 1.14 | 0.41 | 1.05× | 5 |
+  | 2022 drawdown | 0.95 | 0.44 | 0.94× | 5 |
+  | Small/mid 2024 | 1.13 | 0.14 | 0.91× | 3 |
+  | Adani 2023 | 0.95 | 0.33 | 0.89× | 4 |
+
+  The median-of-events calibration sits in the middle by construction. A COVID-like volatility shock or a GFC-like volume collapse costs 40–50% more, and the GFC case takes 2.5 times as long to sell.
 - **Monte Carlo:** 500 stocks (98 large / 143 mid / 259 small) × 60 month-ends.
   - **P = 1,000 = 718M paths in 32 s**, reproducible row for row.
+  - **P = 5,000 = 3.59B paths in 152 s** (PLAN task 6). Mean cost agrees with P = 1,000 to within 6.5e-5 (relative), and the p99 is 0.2–0.4% higher. So P = 1,000 is enough for means, and the tails gain a little from more paths.
   - Spreading a large sale over days lowers square-root impact, so the MC cost is 0.64–0.74× the one-shot formula at 25% of ADV (1.05× at 0.5%) (D-029).
+- **Cluster checks rerun on 2005–2025** (D-038), 2 workers × 2 cores, 2 GB each:
+  - daily features: the same 7,736,155 rows, and every column sum within 1.2e-14 of local (summation order);
+  - Monte Carlo P = 1,000: identical to the local run row for row (2,155,032 rows, max difference 0);
+  - times: features 179 s and MC 101 s on 4 cores, against 77 s and 32 s in local[8].
 
 ## RQ1 — does a pre-stress fragility score predict liquidity deterioration? (Phase 10)
 

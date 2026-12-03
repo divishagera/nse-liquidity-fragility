@@ -23,13 +23,17 @@ def cells(spark: SparkSession, cfg: dict, k: float, s: float) -> DataFrame:
     )
 
 
-def build(feats: DataFrame, cells_df: DataFrame, cfg: dict) -> DataFrame:
+def stock_days(feats: DataFrame, cfg: dict) -> DataFrame:
+    """Eligible stock-days of the grid window with S (spread), sigma0 and ADV0 > 0."""
     g = cfg["grid"]
-    base = feats.where(
+    return feats.where(
         F.col("eligible") & F.col("date").between(g["start"], g["end"])
         & F.col("cs_20d").isNotNull() & F.col("sigma_20d").isNotNull() & (F.col("adv_20d") > 0)
     ).select("security_id", "date", F.col("cs_20d").alias("spread"), "sigma_20d")  # fmt: skip
-    x = base.crossJoin(F.broadcast(cells_df))
+
+
+def priced(x: DataFrame, cfg: dict) -> DataFrame:
+    """Grid columns from stock-days joined with scenario-size cells."""
     q_over_adv = F.col("size") / (1 - F.col("adv_cut"))  # Q = size * ADV0, ADV = (1 - s) * ADV0
     impact = F.col("k_mult") * F.col("sigma_20d") * F.sqrt(q_over_adv)
     y = float(cfg["impact_y_base"])
@@ -42,3 +46,24 @@ def build(feats: DataFrame, cells_df: DataFrame, cfg: dict) -> DataFrame:
         (0.5 * F.col("spread") + y * impact).cast("float").alias("cost"),
         *[c.alias(n) for n, c in days.items()],
     )  # fmt: skip
+
+
+def build(feats: DataFrame, cells_df: DataFrame, cfg: dict) -> DataFrame:
+    """The production grid: stock-days cross-joined with the broadcast cells."""
+    return priced(stock_days(feats, cfg).crossJoin(F.broadcast(cells_df)), cfg)
+
+
+def build_keyed(
+    feats: DataFrame, cells_df: DataFrame, cfg: dict, hint: str, buckets: int = 64
+) -> DataFrame:
+    """The same grid as an equi-join, so a join strategy can be forced (E7, D-039): each
+    stock-day gets key pmod(hash(security_id), buckets), and the cells are replicated once per
+    key. Every stock-day meets every cell exactly once, as in the cross join. `hint` is a
+    Spark join hint on the cells side: "broadcast" or "merge"."""
+    spark = cells_df.sparkSession
+    keys = spark.range(buckets).withColumnRenamed("id", "jk")
+    cells = cells_df.crossJoin(keys).hint(hint)
+    days = stock_days(feats, cfg).withColumn(
+        "jk", F.pmod(F.hash("security_id"), F.lit(buckets)).cast("long")
+    )
+    return priced(days.join(cells, "jk"), cfg)

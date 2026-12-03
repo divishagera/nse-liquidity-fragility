@@ -44,6 +44,7 @@ all:
 	uv run python -m lf.stress calibrate
 	uv run python -m lf.stress universe
 	uv run python -m lf.stress grid
+	uv run python -m lf.stress sensitivity
 	uv run python -m lf.stress mc --P 1000
 	uv run python -m lf.validate run
 	uv run python -m lf.streaming demo

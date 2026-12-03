@@ -435,3 +435,22 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
   - PCA is significantly negative in S1 (t = −5.56) and S3 (−3.30); on the classified subset in S1 (−4.44) and S4 (−2.11).
   - The validation table holds **120 tests with p-values**, not "about 50" as D-030 and SUMMARY said.
 - **Dashboard input:** `lf.validate run` also writes `gold/validation_frame` (one row per split and scored stock: scores, targets, size, sector, stressed cost).
+
+## D-038 · Stress: per-event sensitivity, P = 5,000, cluster checks on 2005–2025
+- **Date:** 2026-12-03 · **Phase:** 9 · **Status:** Decided; Appendix A unchanged
+- **Why:** a review found three gaps. The calibrated scenarios (median of seven events) were never described as a typical rather than a severe stress. PLAN Phase 9 task 6 (P = 5,000) had not been run. D-036 did not rerun the D-032 cluster checks on the full range. The user chose to keep the four scenarios and add a sensitivity table (2026-12-03).
+- **Per-event sensitivity** (`python -m lf.stress sensitivity`, `lf.stress.sensitivity`):
+  - For each calibration event, its own k_e and s_e from `stress_calibration.csv` go through Appendix A's formula unchanged: 0.5·S + Y·k_e·σ₀·√(size/(1 − s_e)).
+  - The table covers the 2,182,034 eligible stock-days of the grid window, alongside the four calibrated scenarios. It reports median and p90 cost, days at p = 10% and 20%, and the ratio to the calibrated combined scenario.
+  - Output: `reports/tables/stress_event_sensitivity.{csv,md}`, computed in 4.9 s.
+  - **Results:** at 25% of ADV, COVID 2020 costs 1.52× the combined scenario and GFC 2008 1.39× (10 days at 10% participation instead of 4). Aug 2015 costs 1.16×; the other four events cost 0.89–1.05×.
+  - A unit test checks the formula by hand: `event_cost(0.01, 0.02, 0.25, 2, 0.75, 1) = 0.045`.
+- **Days are the same for every stock.** Appendix A sets Q as a share of ADV₀, so days = ⌈size/(p(1 − s))⌉. This is now stated in SUMMARY and the sensitivity table; the design is unchanged.
+- **P = 5,000:** 3,591,720,000 paths in 151.9 s (local[8]).
+  - Mean cost agrees with P = 1,000 to within 6.5e-5 (relative) in every scenario × size, and the p99 is 0.2–0.4% higher. No path is left unfinished.
+  - `gold/mc_summary/P=5000` is kept, and the dashboard uses the largest P present.
+- **Cluster checks rerun on 2005–2025** (2 workers × 2 cores, 2 GB each):
+  - `lf.features build --mode cluster`: the same 7,736,155 rows and 7,522,859 eligible. Every column sum is within 1.2e-14 (relative) of local, and liquidity beta's 373,271 rows likewise. 179.3 s.
+  - `lf.stress mc --P 1000 --mode cluster`: identical to the local output row for row (2,155,032 rows, max difference 0). 101.0 s.
+  - `tests/test_cluster.py` passes with the cluster up.
+  - Gold was then rebuilt locally (features 77.1 s on AC, against 87.4 s on battery in D-036). The deterministic grid was rerun with the refactored `stress.grid` (stock-day, pricing and join steps split out for E7, D-039): the same 52,368,816 rows and day counts, and the cost sum equal to 7e-16.
