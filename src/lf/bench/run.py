@@ -144,10 +144,13 @@ def resume_state() -> set[str]:
 
 
 def git_hash() -> str:
+    """HEAD, with -dirty if tracked files differ from it. The results file itself is left out:
+    it is committed, and the runs append to it."""
     r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                        cwd=repo_root())  # fmt: skip
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
-                           capture_output=True, text=True,
+    own = RESULTS.relative_to(repo_root()).as_posix()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".",
+                            f":(exclude){own}"], capture_output=True, text=True,
                            cwd=repo_root()).stdout.strip()  # fmt: skip
     return r.stdout.strip() + ("-dirty" if dirty else "")
 
