@@ -78,6 +78,26 @@ def test_spark_matches_pandas_on_the_synthetic_market(spark, synth):
 
 
 @pytest.mark.skipif(not SILVER.exists(), reason="needs silver/daily")
+def test_calendar_join_is_broadcast_even_when_the_tables_look_large(spark):
+    """D-041: on the full panel the calendar's size estimate is far above the broadcast
+    threshold, so without the hint the first join is a sort-merge join on date, which shuffles
+    every row. Threshold -1 makes the tiny test data plan like the full panel."""
+    rows, cal = synthetic(spark)
+    old = {k: spark.conf.get(k) for k in ("spark.sql.autoBroadcastJoinThreshold",
+                                          "spark.sql.adaptive.enabled")}  # fmt: skip
+    spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "-1")
+    spark.conf.set("spark.sql.adaptive.enabled", "false")
+    try:
+        hinted = daily.features(spark, rows, cal)._jdf.queryExecution().executedPlan().toString()
+        plain = spark.sql(daily.SQL.replace("/*+ BROADCAST(c) */", ""))
+        plain = plain._jdf.queryExecution().executedPlan().toString()
+    finally:
+        for k, v in old.items():
+            spark.conf.set(k, v)
+    assert "BroadcastHashJoin" in hinted and "SortMergeJoin" not in hinted
+    assert "SortMergeJoin" in plain  # what the hint prevents
+
+
 def test_parity_with_pandas_on_50_securities_over_two_years(spark):
     """PLAN Phase 5 acceptance: Spark matches the Phase 4 baseline within 1e-9 on the parity
     sample (the same rows and the same market calendar as the baselines)."""

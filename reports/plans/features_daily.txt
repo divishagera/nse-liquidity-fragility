@@ -1,111 +1,102 @@
 == Physical Plan ==
-AdaptiveSparkPlan (107)
-+- Project (106)
-   +- SortMergeJoin LeftOuter (105)
-      :- Sort (31)
-      :  +- Exchange (30)
-      :     +- Project (29)
-      :        +- Window (28)
-      :           +- Sort (27)
-      :              +- Project (26)
-      :                 +- Project (25)
-      :                    +- Project (24)
-      :                       +- Project (23)
-      :                          +- Window (22)
-      :                             +- Sort (21)
-      :                                +- Exchange (20)
-      :                                   +- Project (19)
-      :                                      +- SortMergeJoin Inner (18)
-      :                                         :- Sort (5)
-      :                                         :  +- Exchange (4)
-      :                                         :     +- Project (3)
-      :                                         :        +- Filter (2)
-      :                                         :           +- Scan parquet  (1)
-      :                                         +- Sort (17)
-      :                                            +- Exchange (16)
-      :                                               +- Project (15)
-      :                                                  +- Window (14)
-      :                                                     +- Sort (13)
-      :                                                        +- Exchange (12)
-      :                                                           +- HashAggregate (11)
-      :                                                              +- Exchange (10)
-      :                                                                 +- HashAggregate (9)
-      :                                                                    +- Project (8)
-      :                                                                       +- Filter (7)
-      :                                                                          +- Scan parquet  (6)
-      +- Sort (104)
-         +- Exchange (103)
-            +- Project (102)
-               +- Filter (101)
-                  +- Window (100)
-                     +- Project (99)
-                        +- SortMergeJoin Inner (98)
-                           :- Sort (63)
-                           :  +- Exchange (62)
-                           :     +- Project (61)
-                           :        +- Filter (60)
-                           :           +- Window (59)
-                           :              +- Sort (58)
-                           :                 +- Project (57)
-                           :                    +- Project (56)
-                           :                       +- Project (55)
-                           :                          +- Project (54)
-                           :                             +- Window (53)
-                           :                                +- Sort (52)
-                           :                                   +- Exchange (51)
-                           :                                      +- Project (50)
-                           :                                         +- SortMergeJoin Inner (49)
-                           :                                            :- Sort (36)
-                           :                                            :  +- Exchange (35)
-                           :                                            :     +- Project (34)
-                           :                                            :        +- Filter (33)
-                           :                                            :           +- Scan parquet  (32)
-                           :                                            +- Sort (48)
-                           :                                               +- Exchange (47)
-                           :                                                  +- Project (46)
-                           :                                                     +- Window (45)
-                           :                                                        +- Sort (44)
-                           :                                                           +- Exchange (43)
-                           :                                                              +- HashAggregate (42)
-                           :                                                                 +- Exchange (41)
-                           :                                                                    +- HashAggregate (40)
-                           :                                                                       +- Project (39)
-                           :                                                                          +- Filter (38)
-                           :                                                                             +- Scan parquet  (37)
-                           +- Sort (97)
-                              +- ObjectHashAggregate (96)
-                                 +- Exchange (95)
-                                    +- ObjectHashAggregate (94)
-                                       +- Project (93)
-                                          +- Filter (92)
-                                             +- Window (91)
-                                                +- Sort (90)
-                                                   +- Project (89)
-                                                      +- Project (88)
-                                                         +- Project (87)
-                                                            +- Project (86)
-                                                               +- Window (85)
-                                                                  +- Sort (84)
-                                                                     +- Exchange (83)
-                                                                        +- Project (82)
-                                                                           +- SortMergeJoin Inner (81)
-                                                                              :- Sort (68)
-                                                                              :  +- Exchange (67)
-                                                                              :     +- Project (66)
-                                                                              :        +- Filter (65)
-                                                                              :           +- Scan parquet  (64)
-                                                                              +- Sort (80)
-                                                                                 +- Exchange (79)
-                                                                                    +- Project (78)
-                                                                                       +- Window (77)
-                                                                                          +- Sort (76)
-                                                                                             +- Exchange (75)
-                                                                                                +- HashAggregate (74)
-                                                                                                   +- Exchange (73)
-                                                                                                      +- HashAggregate (72)
-                                                                                                         +- Project (71)
-                                                                                                            +- Filter (70)
-                                                                                                               +- Scan parquet  (69)
+AdaptiveSparkPlan (98)
++- Project (97)
+   +- SortMergeJoin LeftOuter (96)
+      :- Sort (28)
+      :  +- Exchange (27)
+      :     +- Project (26)
+      :        +- Window (25)
+      :           +- Sort (24)
+      :              +- Project (23)
+      :                 +- Project (22)
+      :                    +- Project (21)
+      :                       +- Project (20)
+      :                          +- Window (19)
+      :                             +- Sort (18)
+      :                                +- Exchange (17)
+      :                                   +- Project (16)
+      :                                      +- BroadcastHashJoin Inner BuildRight (15)
+      :                                         :- Project (3)
+      :                                         :  +- Filter (2)
+      :                                         :     +- Scan parquet  (1)
+      :                                         +- BroadcastExchange (14)
+      :                                            +- Project (13)
+      :                                               +- Window (12)
+      :                                                  +- Sort (11)
+      :                                                     +- Exchange (10)
+      :                                                        +- HashAggregate (9)
+      :                                                           +- Exchange (8)
+      :                                                              +- HashAggregate (7)
+      :                                                                 +- Project (6)
+      :                                                                    +- Filter (5)
+      :                                                                       +- Scan parquet  (4)
+      +- Sort (95)
+         +- Exchange (94)
+            +- Project (93)
+               +- Filter (92)
+                  +- Window (91)
+                     +- Project (90)
+                        +- SortMergeJoin Inner (89)
+                           :- Sort (57)
+                           :  +- Exchange (56)
+                           :     +- Project (55)
+                           :        +- Filter (54)
+                           :           +- Window (53)
+                           :              +- Sort (52)
+                           :                 +- Project (51)
+                           :                    +- Project (50)
+                           :                       +- Project (49)
+                           :                          +- Project (48)
+                           :                             +- Window (47)
+                           :                                +- Sort (46)
+                           :                                   +- Exchange (45)
+                           :                                      +- Project (44)
+                           :                                         +- BroadcastHashJoin Inner BuildRight (43)
+                           :                                            :- Project (31)
+                           :                                            :  +- Filter (30)
+                           :                                            :     +- Scan parquet  (29)
+                           :                                            +- BroadcastExchange (42)
+                           :                                               +- Project (41)
+                           :                                                  +- Window (40)
+                           :                                                     +- Sort (39)
+                           :                                                        +- Exchange (38)
+                           :                                                           +- HashAggregate (37)
+                           :                                                              +- Exchange (36)
+                           :                                                                 +- HashAggregate (35)
+                           :                                                                    +- Project (34)
+                           :                                                                       +- Filter (33)
+                           :                                                                          +- Scan parquet  (32)
+                           +- Sort (88)
+                              +- ObjectHashAggregate (87)
+                                 +- Exchange (86)
+                                    +- ObjectHashAggregate (85)
+                                       +- Project (84)
+                                          +- Filter (83)
+                                             +- Window (82)
+                                                +- Sort (81)
+                                                   +- Project (80)
+                                                      +- Project (79)
+                                                         +- Project (78)
+                                                            +- Project (77)
+                                                               +- Window (76)
+                                                                  +- Sort (75)
+                                                                     +- Exchange (74)
+                                                                        +- Project (73)
+                                                                           +- BroadcastHashJoin Inner BuildRight (72)
+                                                                              :- Project (60)
+                                                                              :  +- Filter (59)
+                                                                              :     +- Scan parquet  (58)
+                                                                              +- BroadcastExchange (71)
+                                                                                 +- Project (70)
+                                                                                    +- Window (69)
+                                                                                       +- Sort (68)
+                                                                                          +- Exchange (67)
+                                                                                             +- HashAggregate (66)
+                                                                                                +- Exchange (65)
+                                                                                                   +- HashAggregate (64)
+                                                                                                      +- Project (63)
+                                                                                                         +- Filter (62)
+                                                                                                            +- Scan parquet  (61)
 
 
 (1) Scan parquet 
@@ -123,28 +114,31 @@ Condition : ((isnotnull(date#4558) AND (date#4558 >= 2005-01-01)) AND (date#4558
 Output [9]: [security_id#4559, date#4558, volume#4569L, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567]
 Input [10]: [date#4558, security_id#4559, close#4567, volume#4569L, traded_value#4570, delivery_pct#4573, adj_high#4576, adj_low#4577, ret#4579, year#4582]
 
-(4) Exchange
-Input [9]: [security_id#4559, date#4558, volume#4569L, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567]
-Arguments: hashpartitioning(date#4558, 200), ENSURE_REQUIREMENTS, [plan_id=259]
-
-(5) Sort
-Input [9]: [security_id#4559, date#4558, volume#4569L, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567]
-Arguments: [date#4558 ASC NULLS FIRST], false, 0
-
-(6) Scan parquet 
+(4) Scan parquet 
 Output [2]: [date#4583, year#4607]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
 PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date>
 
-(7) Filter
+(5) Filter
 Input [2]: [date#4583, year#4607]
 Condition : ((isnotnull(date#4583) AND (date#4583 >= 2005-01-01)) AND (date#4583 <= 2025-12-31))
 
-(8) Project
+(6) Project
 Output [1]: [date#4583]
 Input [2]: [date#4583, year#4607]
+
+(7) HashAggregate
+Input [1]: [date#4583]
+Keys [1]: [date#4583]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [date#4583]
+
+(8) Exchange
+Input [1]: [date#4583]
+Arguments: hashpartitioning(date#4583, 200), ENSURE_REQUIREMENTS, [plan_id=250]
 
 (9) HashAggregate
 Input [1]: [date#4583]
@@ -155,436 +149,397 @@ Results [1]: [date#4583]
 
 (10) Exchange
 Input [1]: [date#4583]
-Arguments: hashpartitioning(date#4583, 200), ENSURE_REQUIREMENTS, [plan_id=250]
-
-(11) HashAggregate
-Input [1]: [date#4583]
-Keys [1]: [date#4583]
-Functions: []
-Aggregate Attributes: []
-Results [1]: [date#4583]
-
-(12) Exchange
-Input [1]: [date#4583]
 Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=253]
 
-(13) Sort
+(11) Sort
 Input [1]: [date#4583]
 Arguments: [date#4583 ASC NULLS FIRST], false, 0
 
-(14) Window
+(12) Window
 Input [1]: [date#4583]
 Arguments: [row_number() windowspecdefinition(date#4583 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS _we0#114], [date#4583 ASC NULLS FIRST]
 
-(15) Project
+(13) Project
 Output [2]: [date#4583, (_we0#114 - 1) AS pos#283]
 Input [2]: [date#4583, _we0#114]
 
-(16) Exchange
+(14) BroadcastExchange
 Input [2]: [date#4583, pos#283]
-Arguments: hashpartitioning(date#4583, 200), ENSURE_REQUIREMENTS, [plan_id=260]
+Arguments: HashedRelationBroadcastMode(List(input[0, date, true]),false), [plan_id=258]
 
-(17) Sort
-Input [2]: [date#4583, pos#283]
-Arguments: [date#4583 ASC NULLS FIRST], false, 0
-
-(18) SortMergeJoin
+(15) BroadcastHashJoin
 Left keys [1]: [date#4558]
 Right keys [1]: [date#4583]
 Join type: Inner
 Join condition: None
 
-(19) Project
+(16) Project
 Output [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567, CASE WHEN (((volume#4569L > 0) AND isnotnull(ret#4579)) AND (traded_value#4570 > 0.0)) THEN (abs(ret#4579) / (traded_value#4570 / 1.0E7)) END AS illiq#78, CASE WHEN (volume#4569L > 0) THEN 1 END AS traded#79]
 Input [11]: [security_id#4559, date#4558, volume#4569L, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567, date#4583, pos#283]
 
-(20) Exchange
+(17) Exchange
 Input [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567, illiq#78, traded#79]
-Arguments: hashpartitioning(security_id#4559, 200), ENSURE_REQUIREMENTS, [plan_id=266]
+Arguments: hashpartitioning(security_id#4559, 200), ENSURE_REQUIREMENTS, [plan_id=262]
 
-(21) Sort
+(18) Sort
 Input [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567, illiq#78, traded#79]
 Arguments: [security_id#4559 ASC NULLS FIRST, date#4558 ASC NULLS FIRST], false, 0
 
-(22) Window
+(19) Window
 Input [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567, illiq#78, traded#79]
 Arguments: [lag(pos#283, -1, null) windowspecdefinition(security_id#4559, date#4558 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS prev_pos#4452, lag(adj_high#4576, -1, null) windowspecdefinition(security_id#4559, date#4558 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS h0#4453, lag(adj_low#4577, -1, null) windowspecdefinition(security_id#4559, date#4558 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS l0#4454], [security_id#4559], [date#4558 ASC NULLS FIRST]
 
-(23) Project
+(20) Project
 Output [12]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, delivery_pct#4573, close#4567, illiq#78, traded#79, prev_pos#4452, (pow(ln((h0#4453 / l0#4454)), 2.0) + pow(ln((adj_high#4576 / adj_low#4577)), 2.0)) AS beta#314, pow(ln((greatest(h0#4453, adj_high#4576) / least(l0#4454, adj_low#4577))), 2.0) AS gamma#315]
 Input [14]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, adj_high#4576, adj_low#4577, delivery_pct#4573, close#4567, illiq#78, traded#79, prev_pos#4452, h0#4453, l0#4454]
 
-(24) Project
+(21) Project
 Output [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, delivery_pct#4573, close#4567, illiq#78, traded#79, prev_pos#4452, (((SQRT((2.0 * beta#314)) - SQRT(beta#314)) / 0.1715728752538097) - SQRT((gamma#315 / 0.1715728752538097))) AS alpha#333]
 Input [12]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, delivery_pct#4573, close#4567, illiq#78, traded#79, prev_pos#4452, beta#314, gamma#315]
 
-(25) Project
+(22) Project
 Output [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, delivery_pct#4573, close#4567, illiq#78, traded#79, prev_pos#4452, ((2.0 * (EXP(alpha#333) - 1.0)) / (1.0 + EXP(alpha#333))) AS s#86]
 Input [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, delivery_pct#4573, close#4567, illiq#78, traded#79, prev_pos#4452, alpha#333]
 
-(26) Project
+(23) Project
 Output [10]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, CASE WHEN ((pos#283 - prev_pos#4452) = 1) THEN CASE WHEN (s#86 < 0.0) THEN 0.0 ELSE s#86 END END AS cs_spread#87, delivery_pct#4573, traded#79, ret#4579]
 Input [11]: [security_id#4559, date#4558, pos#283, traded_value#4570, ret#4579, delivery_pct#4573, close#4567, illiq#78, traded#79, prev_pos#4452, s#86]
 
-(27) Sort
+(24) Sort
 Input [10]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, cs_spread#87, delivery_pct#4573, traded#79, ret#4579]
 Arguments: [security_id#4559 ASC NULLS FIRST, pos#283 ASC NULLS FIRST], false, 0
 
-(28) Window
+(25) Window
 Input [10]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, cs_spread#87, delivery_pct#4573, traded#79, ret#4579]
 Arguments: [count(illiq#78) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we0#146L, avg(illiq#78) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we1#147, count(cs_spread#87) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we2#148L, avg(cs_spread#87) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we3#149, count(traded_value#4570) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we4#150L, stddev_samp(traded_value#4570) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we5#151, avg(traded_value#4570) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we6#152, count(delivery_pct#4573) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we7#153L, avg(delivery_pct#4573) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we8#154, count(traded#79) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we9#155L, count(traded_value#4570) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we10#156L, avg(traded_value#4570) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we11#157, count(ret#4579) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we12#158L, stddev_samp(ret#4579) windowspecdefinition(security_id#4559, pos#283 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we13#159], [security_id#4559], [pos#283 ASC NULLS FIRST]
 
-(29) Project
+(26) Project
 Output [15]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, CASE WHEN (_we0#146L >= 15) THEN _we1#147 END AS amihud_20d#70, cs_spread#87, CASE WHEN (_we2#148L >= 15) THEN _we3#149 END AS cs_20d#71, CASE WHEN (_we4#150L >= 45) THEN (_we5#151 / _we6#152) END AS cv_60d#72, CASE WHEN (_we7#153L >= 15) THEN _we8#154 END AS delivery_pct_20d#73, _we9#155L AS n_days_20#74L, CASE WHEN (_we10#156L >= 15) THEN _we11#157 END AS adv_20d#75, CASE WHEN (_we12#158L >= 15) THEN _we13#159 END AS sigma_20d#76, coalesce(((_we9#155L >= 15) AND (close#4567 >= 1.0)), false) AS eligible#174]
 Input [24]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, cs_spread#87, delivery_pct#4573, traded#79, ret#4579, _we0#146L, _we1#147, _we2#148L, _we3#149, _we4#150L, _we5#151, _we6#152, _we7#153L, _we8#154, _we9#155L, _we10#156L, _we11#157, _we12#158L, _we13#159]
 
-(30) Exchange
+(27) Exchange
 Input [15]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, amihud_20d#70, cs_spread#87, cs_20d#71, cv_60d#72, delivery_pct_20d#73, n_days_20#74L, adv_20d#75, sigma_20d#76, eligible#174]
-Arguments: hashpartitioning(security_id#4559, date#4558, 200), ENSURE_REQUIREMENTS, [plan_id=349]
+Arguments: hashpartitioning(security_id#4559, date#4558, 200), ENSURE_REQUIREMENTS, [plan_id=337]
 
-(31) Sort
+(28) Sort
 Input [15]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, amihud_20d#70, cs_spread#87, cs_20d#71, cv_60d#72, delivery_pct_20d#73, n_days_20#74L, adv_20d#75, sigma_20d#76, eligible#174]
 Arguments: [security_id#4559 ASC NULLS FIRST, date#4558 ASC NULLS FIRST], false, 0
 
-(32) Scan parquet 
+(29) Scan parquet 
 Output [10]: [date#4609, security_id#4610, close#4618, volume#4620L, traded_value#4621, delivery_pct#4624, adj_high#4627, adj_low#4628, ret#4630, year#4633]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
 PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date,security_id:string,close:double,volume:bigint,traded_value:double,delivery_pct:double,adj_high:double,adj_low:double,ret:double>
 
-(33) Filter
+(30) Filter
 Input [10]: [date#4609, security_id#4610, close#4618, volume#4620L, traded_value#4621, delivery_pct#4624, adj_high#4627, adj_low#4628, ret#4630, year#4633]
 Condition : ((isnotnull(date#4609) AND (date#4609 >= 2005-01-01)) AND (date#4609 <= 2025-12-31))
 
-(34) Project
+(31) Project
 Output [9]: [security_id#4610, date#4609, volume#4620L, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618]
 Input [10]: [date#4609, security_id#4610, close#4618, volume#4620L, traded_value#4621, delivery_pct#4624, adj_high#4627, adj_low#4628, ret#4630, year#4633]
 
-(35) Exchange
-Input [9]: [security_id#4610, date#4609, volume#4620L, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618]
-Arguments: hashpartitioning(date#4609, 200), ENSURE_REQUIREMENTS, [plan_id=286]
-
-(36) Sort
-Input [9]: [security_id#4610, date#4609, volume#4620L, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618]
-Arguments: [date#4609 ASC NULLS FIRST], false, 0
-
-(37) Scan parquet 
+(32) Scan parquet 
 Output [2]: [date#4634, year#4658]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
 PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date>
 
-(38) Filter
+(33) Filter
 Input [2]: [date#4634, year#4658]
 Condition : ((isnotnull(date#4634) AND (date#4634 >= 2005-01-01)) AND (date#4634 <= 2025-12-31))
 
-(39) Project
+(34) Project
 Output [1]: [date#4634]
 Input [2]: [date#4634, year#4658]
 
-(40) HashAggregate
+(35) HashAggregate
 Input [1]: [date#4634]
 Keys [1]: [date#4634]
 Functions: []
 Aggregate Attributes: []
 Results [1]: [date#4634]
 
-(41) Exchange
+(36) Exchange
 Input [1]: [date#4634]
-Arguments: hashpartitioning(date#4634, 200), ENSURE_REQUIREMENTS, [plan_id=277]
+Arguments: hashpartitioning(date#4634, 200), ENSURE_REQUIREMENTS, [plan_id=273]
 
-(42) HashAggregate
+(37) HashAggregate
 Input [1]: [date#4634]
 Keys [1]: [date#4634]
 Functions: []
 Aggregate Attributes: []
 Results [1]: [date#4634]
 
-(43) Exchange
+(38) Exchange
 Input [1]: [date#4634]
-Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=280]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=276]
 
-(44) Sort
+(39) Sort
 Input [1]: [date#4634]
 Arguments: [date#4634 ASC NULLS FIRST], false, 0
 
-(45) Window
+(40) Window
 Input [1]: [date#4634]
 Arguments: [row_number() windowspecdefinition(date#4634 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS _we0#114], [date#4634 ASC NULLS FIRST]
 
-(46) Project
+(41) Project
 Output [2]: [date#4634, (_we0#114 - 1) AS pos#283]
 Input [2]: [date#4634, _we0#114]
 
-(47) Exchange
+(42) BroadcastExchange
 Input [2]: [date#4634, pos#283]
-Arguments: hashpartitioning(date#4634, 200), ENSURE_REQUIREMENTS, [plan_id=287]
+Arguments: HashedRelationBroadcastMode(List(input[0, date, true]),false), [plan_id=281]
 
-(48) Sort
-Input [2]: [date#4634, pos#283]
-Arguments: [date#4634 ASC NULLS FIRST], false, 0
-
-(49) SortMergeJoin
+(43) BroadcastHashJoin
 Left keys [1]: [date#4609]
 Right keys [1]: [date#4634]
 Join type: Inner
 Join condition: None
 
-(50) Project
+(44) Project
 Output [11]: [security_id#4610, date#4609, pos#283, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618, CASE WHEN (((volume#4620L > 0) AND isnotnull(ret#4630)) AND (traded_value#4621 > 0.0)) THEN (abs(ret#4630) / (traded_value#4621 / 1.0E7)) END AS illiq#78, CASE WHEN (volume#4620L > 0) THEN 1 END AS traded#79]
 Input [11]: [security_id#4610, date#4609, volume#4620L, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618, date#4634, pos#283]
 
-(51) Exchange
+(45) Exchange
 Input [11]: [security_id#4610, date#4609, pos#283, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618, illiq#78, traded#79]
-Arguments: hashpartitioning(security_id#4610, 200), ENSURE_REQUIREMENTS, [plan_id=293]
+Arguments: hashpartitioning(security_id#4610, 200), ENSURE_REQUIREMENTS, [plan_id=285]
 
-(52) Sort
+(46) Sort
 Input [11]: [security_id#4610, date#4609, pos#283, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618, illiq#78, traded#79]
 Arguments: [security_id#4610 ASC NULLS FIRST, date#4609 ASC NULLS FIRST], false, 0
 
-(53) Window
+(47) Window
 Input [11]: [security_id#4610, date#4609, pos#283, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618, illiq#78, traded#79]
 Arguments: [lag(pos#283, -1, null) windowspecdefinition(security_id#4610, date#4609 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS prev_pos#4452, lag(adj_high#4627, -1, null) windowspecdefinition(security_id#4610, date#4609 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS h0#4453, lag(adj_low#4628, -1, null) windowspecdefinition(security_id#4610, date#4609 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS l0#4454], [security_id#4610], [date#4609 ASC NULLS FIRST]
 
-(54) Project
+(48) Project
 Output [12]: [security_id#4610, date#4609, pos#283 AS pos#301, traded_value#4621, ret#4630, delivery_pct#4624, close#4618, illiq#78 AS illiq#309, traded#79, prev_pos#4452, (pow(ln((h0#4453 / l0#4454)), 2.0) + pow(ln((adj_high#4627 / adj_low#4628)), 2.0)) AS beta#314, pow(ln((greatest(h0#4453, adj_high#4627) / least(l0#4454, adj_low#4628))), 2.0) AS gamma#315]
 Input [14]: [security_id#4610, date#4609, pos#283, traded_value#4621, ret#4630, adj_high#4627, adj_low#4628, delivery_pct#4624, close#4618, illiq#78, traded#79, prev_pos#4452, h0#4453, l0#4454]
 
-(55) Project
+(49) Project
 Output [11]: [security_id#4610, date#4609, pos#301, traded_value#4621, ret#4630, delivery_pct#4624, close#4618, illiq#309, traded#79, prev_pos#4452, (((SQRT((2.0 * beta#314)) - SQRT(beta#314)) / 0.1715728752538097) - SQRT((gamma#315 / 0.1715728752538097))) AS alpha#333]
 Input [12]: [security_id#4610, date#4609, pos#301, traded_value#4621, ret#4630, delivery_pct#4624, close#4618, illiq#309, traded#79, prev_pos#4452, beta#314, gamma#315]
 
-(56) Project
+(50) Project
 Output [11]: [security_id#4610, date#4609, pos#301, traded_value#4621, ret#4630, delivery_pct#4624, close#4618, illiq#309, traded#79, prev_pos#4452, ((2.0 * (EXP(alpha#333) - 1.0)) / (1.0 + EXP(alpha#333))) AS s#86]
 Input [11]: [security_id#4610, date#4609, pos#301, traded_value#4621, ret#4630, delivery_pct#4624, close#4618, illiq#309, traded#79, prev_pos#4452, alpha#333]
 
-(57) Project
+(51) Project
 Output [10]: [security_id#4610, date#4609, pos#301, close#4618, traded_value#4621, illiq#309, CASE WHEN ((pos#301 - prev_pos#4452) = 1) THEN CASE WHEN (s#86 < 0.0) THEN 0.0 ELSE s#86 END END AS cs_spread#3308, delivery_pct#4624, traded#79, ret#4630]
 Input [11]: [security_id#4610, date#4609, pos#301, traded_value#4621, ret#4630, delivery_pct#4624, close#4618, illiq#309, traded#79, prev_pos#4452, s#86]
 
-(58) Sort
+(52) Sort
 Input [10]: [security_id#4610, date#4609, pos#301, close#4618, traded_value#4621, illiq#309, cs_spread#3308, delivery_pct#4624, traded#79, ret#4630]
 Arguments: [security_id#4610 ASC NULLS FIRST, pos#301 ASC NULLS FIRST], false, 0
 
-(59) Window
+(53) Window
 Input [10]: [security_id#4610, date#4609, pos#301, close#4618, traded_value#4621, illiq#309, cs_spread#3308, delivery_pct#4624, traded#79, ret#4630]
 Arguments: [count(illiq#309) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we0#146L, avg(illiq#309) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we1#147, count(cs_spread#3308) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we2#148L, avg(cs_spread#3308) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we3#149, count(traded_value#4621) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we4#150L, stddev_samp(traded_value#4621) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we5#151, avg(traded_value#4621) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we6#152, count(delivery_pct#4624) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we7#153L, avg(delivery_pct#4624) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we8#154, count(traded#79) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we9#155L, count(traded_value#4621) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we10#156L, avg(traded_value#4621) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we11#157, count(ret#4630) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we12#158L, stddev_samp(ret#4630) windowspecdefinition(security_id#4610, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we13#159], [security_id#4610], [pos#301 ASC NULLS FIRST]
 
-(60) Filter
+(54) Filter
 Input [24]: [security_id#4610, date#4609, pos#301, close#4618, traded_value#4621, illiq#309, cs_spread#3308, delivery_pct#4624, traded#79, ret#4630, _we0#146L, _we1#147, _we2#148L, _we3#149, _we4#150L, _we5#151, _we6#152, _we7#153L, _we8#154, _we9#155L, _we10#156L, _we11#157, _we12#158L, _we13#159]
 Condition : coalesce(((_we9#155L >= 15) AND (close#4618 >= 1.0)), false)
 
-(61) Project
+(55) Project
 Output [8]: [security_id#4610, date#4609, CASE WHEN (_we0#146L >= 15) THEN _we1#147 END AS amihud_20d#70, CASE WHEN (_we2#148L >= 15) THEN _we3#149 END AS cs_20d#71, CASE WHEN (_we4#150L >= 45) THEN (_we5#151 / _we6#152) END AS cv_60d#72, CASE WHEN (_we7#153L >= 15) THEN _we8#154 END AS delivery_pct_20d#73, CASE WHEN (_we10#156L >= 15) THEN _we11#157 END AS adv_20d#75, CASE WHEN (_we12#158L >= 15) THEN _we13#159 END AS sigma_20d#76]
 Input [24]: [security_id#4610, date#4609, pos#301, close#4618, traded_value#4621, illiq#309, cs_spread#3308, delivery_pct#4624, traded#79, ret#4630, _we0#146L, _we1#147, _we2#148L, _we3#149, _we4#150L, _we5#151, _we6#152, _we7#153L, _we8#154, _we9#155L, _we10#156L, _we11#157, _we12#158L, _we13#159]
 
-(62) Exchange
+(56) Exchange
 Input [8]: [security_id#4610, date#4609, amihud_20d#70, cs_20d#71, cv_60d#72, delivery_pct_20d#73, adv_20d#75, sigma_20d#76]
-Arguments: hashpartitioning(date#4609, 200), ENSURE_REQUIREMENTS, [plan_id=339]
+Arguments: hashpartitioning(date#4609, 200), ENSURE_REQUIREMENTS, [plan_id=327]
 
-(63) Sort
+(57) Sort
 Input [8]: [security_id#4610, date#4609, amihud_20d#70, cs_20d#71, cv_60d#72, delivery_pct_20d#73, adv_20d#75, sigma_20d#76]
 Arguments: [date#4609 ASC NULLS FIRST], false, 0
 
-(64) Scan parquet 
+(58) Scan parquet 
 Output [10]: [date#4660, security_id#4661, close#4669, volume#4671L, traded_value#4672, delivery_pct#4675, adj_high#4678, adj_low#4679, ret#4681, year#4684]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
 PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date,security_id:string,close:double,volume:bigint,traded_value:double,delivery_pct:double,adj_high:double,adj_low:double,ret:double>
 
-(65) Filter
+(59) Filter
 Input [10]: [date#4660, security_id#4661, close#4669, volume#4671L, traded_value#4672, delivery_pct#4675, adj_high#4678, adj_low#4679, ret#4681, year#4684]
 Condition : ((isnotnull(date#4660) AND (date#4660 >= 2005-01-01)) AND (date#4660 <= 2025-12-31))
 
-(66) Project
+(60) Project
 Output [9]: [security_id#4661, date#4660, volume#4671L, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669]
 Input [10]: [date#4660, security_id#4661, close#4669, volume#4671L, traded_value#4672, delivery_pct#4675, adj_high#4678, adj_low#4679, ret#4681, year#4684]
 
-(67) Exchange
-Input [9]: [security_id#4661, date#4660, volume#4671L, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669]
-Arguments: hashpartitioning(date#4660, 200), ENSURE_REQUIREMENTS, [plan_id=314]
-
-(68) Sort
-Input [9]: [security_id#4661, date#4660, volume#4671L, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669]
-Arguments: [date#4660 ASC NULLS FIRST], false, 0
-
-(69) Scan parquet 
+(61) Scan parquet 
 Output [2]: [date#4685, year#4709]
 Batched: true
 Location: InMemoryFileIndex [file:/home/dvsha/bdc/data/silver/daily]
 PushedFilters: [IsNotNull(date), GreaterThanOrEqual(date,2005-01-01), LessThanOrEqual(date,2025-12-31)]
 ReadSchema: struct<date:date>
 
-(70) Filter
+(62) Filter
 Input [2]: [date#4685, year#4709]
 Condition : ((isnotnull(date#4685) AND (date#4685 >= 2005-01-01)) AND (date#4685 <= 2025-12-31))
 
-(71) Project
+(63) Project
 Output [1]: [date#4685]
 Input [2]: [date#4685, year#4709]
 
-(72) HashAggregate
+(64) HashAggregate
 Input [1]: [date#4685]
 Keys [1]: [date#4685]
 Functions: []
 Aggregate Attributes: []
 Results [1]: [date#4685]
 
-(73) Exchange
+(65) Exchange
 Input [1]: [date#4685]
-Arguments: hashpartitioning(date#4685, 200), ENSURE_REQUIREMENTS, [plan_id=305]
+Arguments: hashpartitioning(date#4685, 200), ENSURE_REQUIREMENTS, [plan_id=297]
 
-(74) HashAggregate
+(66) HashAggregate
 Input [1]: [date#4685]
 Keys [1]: [date#4685]
 Functions: []
 Aggregate Attributes: []
 Results [1]: [date#4685]
 
-(75) Exchange
+(67) Exchange
 Input [1]: [date#4685]
-Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=308]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=300]
 
-(76) Sort
+(68) Sort
 Input [1]: [date#4685]
 Arguments: [date#4685 ASC NULLS FIRST], false, 0
 
-(77) Window
+(69) Window
 Input [1]: [date#4685]
 Arguments: [row_number() windowspecdefinition(date#4685 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS _we0#114], [date#4685 ASC NULLS FIRST]
 
-(78) Project
+(70) Project
 Output [2]: [date#4685, (_we0#114 - 1) AS pos#283]
 Input [2]: [date#4685, _we0#114]
 
-(79) Exchange
+(71) BroadcastExchange
 Input [2]: [date#4685, pos#283]
-Arguments: hashpartitioning(date#4685, 200), ENSURE_REQUIREMENTS, [plan_id=315]
+Arguments: HashedRelationBroadcastMode(List(input[0, date, true]),false), [plan_id=305]
 
-(80) Sort
-Input [2]: [date#4685, pos#283]
-Arguments: [date#4685 ASC NULLS FIRST], false, 0
-
-(81) SortMergeJoin
+(72) BroadcastHashJoin
 Left keys [1]: [date#4660]
 Right keys [1]: [date#4685]
 Join type: Inner
 Join condition: None
 
-(82) Project
+(73) Project
 Output [11]: [security_id#4661, date#4660, pos#283, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669, CASE WHEN (((volume#4671L > 0) AND isnotnull(ret#4681)) AND (traded_value#4672 > 0.0)) THEN (abs(ret#4681) / (traded_value#4672 / 1.0E7)) END AS illiq#78, CASE WHEN (volume#4671L > 0) THEN 1 END AS traded#79]
 Input [11]: [security_id#4661, date#4660, volume#4671L, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669, date#4685, pos#283]
 
-(83) Exchange
+(74) Exchange
 Input [11]: [security_id#4661, date#4660, pos#283, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669, illiq#78, traded#79]
-Arguments: hashpartitioning(security_id#4661, 200), ENSURE_REQUIREMENTS, [plan_id=321]
+Arguments: hashpartitioning(security_id#4661, 200), ENSURE_REQUIREMENTS, [plan_id=309]
 
-(84) Sort
+(75) Sort
 Input [11]: [security_id#4661, date#4660, pos#283, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669, illiq#78, traded#79]
 Arguments: [security_id#4661 ASC NULLS FIRST, date#4660 ASC NULLS FIRST], false, 0
 
-(85) Window
+(76) Window
 Input [11]: [security_id#4661, date#4660, pos#283, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669, illiq#78, traded#79]
 Arguments: [lag(pos#283, -1, null) windowspecdefinition(security_id#4661, date#4660 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS prev_pos#4452, lag(adj_high#4678, -1, null) windowspecdefinition(security_id#4661, date#4660 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS h0#4453, lag(adj_low#4679, -1, null) windowspecdefinition(security_id#4661, date#4660 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -1, -1)) AS l0#4454], [security_id#4661], [date#4660 ASC NULLS FIRST]
 
-(86) Project
+(77) Project
 Output [12]: [security_id#4661, date#4660, pos#283 AS pos#301, traded_value#4672, ret#4681, delivery_pct#4675, close#4669, illiq#78 AS illiq#309, traded#79, prev_pos#4452, (pow(ln((h0#4453 / l0#4454)), 2.0) + pow(ln((adj_high#4678 / adj_low#4679)), 2.0)) AS beta#314, pow(ln((greatest(h0#4453, adj_high#4678) / least(l0#4454, adj_low#4679))), 2.0) AS gamma#315]
 Input [14]: [security_id#4661, date#4660, pos#283, traded_value#4672, ret#4681, adj_high#4678, adj_low#4679, delivery_pct#4675, close#4669, illiq#78, traded#79, prev_pos#4452, h0#4453, l0#4454]
 
-(87) Project
+(78) Project
 Output [11]: [security_id#4661, date#4660, pos#301, traded_value#4672, ret#4681, delivery_pct#4675, close#4669, illiq#309, traded#79, prev_pos#4452, (((SQRT((2.0 * beta#314)) - SQRT(beta#314)) / 0.1715728752538097) - SQRT((gamma#315 / 0.1715728752538097))) AS alpha#333]
 Input [12]: [security_id#4661, date#4660, pos#301, traded_value#4672, ret#4681, delivery_pct#4675, close#4669, illiq#309, traded#79, prev_pos#4452, beta#314, gamma#315]
 
-(88) Project
+(79) Project
 Output [11]: [security_id#4661, date#4660, pos#301, traded_value#4672, ret#4681, delivery_pct#4675, close#4669, illiq#309, traded#79, prev_pos#4452, ((2.0 * (EXP(alpha#333) - 1.0)) / (1.0 + EXP(alpha#333))) AS s#86]
 Input [11]: [security_id#4661, date#4660, pos#301, traded_value#4672, ret#4681, delivery_pct#4675, close#4669, illiq#309, traded#79, prev_pos#4452, alpha#333]
 
-(89) Project
+(80) Project
 Output [10]: [security_id#4661, date#4660, pos#301, close#4669, traded_value#4672, illiq#309, CASE WHEN ((pos#301 - prev_pos#4452) = 1) THEN CASE WHEN (s#86 < 0.0) THEN 0.0 ELSE s#86 END END AS cs_spread#353, delivery_pct#4675, traded#79, ret#4681]
 Input [11]: [security_id#4661, date#4660, pos#301, traded_value#4672, ret#4681, delivery_pct#4675, close#4669, illiq#309, traded#79, prev_pos#4452, s#86]
 
-(90) Sort
+(81) Sort
 Input [10]: [security_id#4661, date#4660, pos#301, close#4669, traded_value#4672, illiq#309, cs_spread#353, delivery_pct#4675, traded#79, ret#4681]
 Arguments: [security_id#4661 ASC NULLS FIRST, pos#301 ASC NULLS FIRST], false, 0
 
-(91) Window
+(82) Window
 Input [10]: [security_id#4661, date#4660, pos#301, close#4669, traded_value#4672, illiq#309, cs_spread#353, delivery_pct#4675, traded#79, ret#4681]
 Arguments: [count(illiq#309) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we0#146L, avg(illiq#309) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we1#147, count(cs_spread#353) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we2#148L, avg(cs_spread#353) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we3#149, count(traded_value#4672) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we4#150L, stddev_samp(traded_value#4672) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we5#151, avg(traded_value#4672) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -59, currentrow$())) AS _we6#152, count(delivery_pct#4675) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we7#153L, avg(delivery_pct#4675) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we8#154, count(traded#79) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we9#155L, count(traded_value#4672) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we10#156L, avg(traded_value#4672) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we11#157, count(ret#4681) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we12#158L, stddev_samp(ret#4681) windowspecdefinition(security_id#4661, pos#301 ASC NULLS FIRST, specifiedwindowframe(RangeFrame, -19, currentrow$())) AS _we13#159], [security_id#4661], [pos#301 ASC NULLS FIRST]
 
-(92) Filter
+(83) Filter
 Input [24]: [security_id#4661, date#4660, pos#301, close#4669, traded_value#4672, illiq#309, cs_spread#353, delivery_pct#4675, traded#79, ret#4681, _we0#146L, _we1#147, _we2#148L, _we3#149, _we4#150L, _we5#151, _we6#152, _we7#153L, _we8#154, _we9#155L, _we10#156L, _we11#157, _we12#158L, _we13#159]
 Condition : coalesce(((_we9#155L >= 15) AND (close#4669 >= 1.0)), false)
 
-(93) Project
+(84) Project
 Output [7]: [date#4660, CASE WHEN (_we0#146L >= 15) THEN _we1#147 END AS amihud_20d#70, CASE WHEN (_we2#148L >= 15) THEN _we3#149 END AS cs_20d#71, CASE WHEN (_we4#150L >= 45) THEN (_we5#151 / _we6#152) END AS cv_60d#72, CASE WHEN (_we7#153L >= 15) THEN _we8#154 END AS delivery_pct_20d#73, CASE WHEN (_we10#156L >= 15) THEN _we11#157 END AS adv_20d#75, CASE WHEN (_we12#158L >= 15) THEN _we13#159 END AS sigma_20d#76]
 Input [24]: [security_id#4661, date#4660, pos#301, close#4669, traded_value#4672, illiq#309, cs_spread#353, delivery_pct#4675, traded#79, ret#4681, _we0#146L, _we1#147, _we2#148L, _we3#149, _we4#150L, _we5#151, _we6#152, _we7#153L, _we8#154, _we9#155L, _we10#156L, _we11#157, _we12#158L, _we13#159]
 
-(94) ObjectHashAggregate
+(85) ObjectHashAggregate
 Input [7]: [date#4660, amihud_20d#70, cs_20d#71, cv_60d#72, delivery_pct_20d#73, adv_20d#75, sigma_20d#76]
 Keys [1]: [date#4660]
 Functions [6]: [partial_percentile(amihud_20d#70, [0.01,0.99], 1, 0, 0, false), partial_percentile(cs_20d#71, [0.01,0.99], 1, 0, 0, false), partial_percentile(cv_60d#72, [0.01,0.99], 1, 0, 0, false), partial_percentile(delivery_pct_20d#73, [0.01,0.99], 1, 0, 0, false), partial_percentile(adv_20d#75, [0.01,0.99], 1, 0, 0, false), partial_percentile(sigma_20d#76, [0.01,0.99], 1, 0, 0, false)]
 Aggregate Attributes [6]: [buf#4759, buf#4760, buf#4761, buf#4762, buf#4763, buf#4764]
 Results [7]: [date#4660, buf#4765, buf#4766, buf#4767, buf#4768, buf#4769, buf#4770]
 
-(95) Exchange
+(86) Exchange
 Input [7]: [date#4660, buf#4765, buf#4766, buf#4767, buf#4768, buf#4769, buf#4770]
-Arguments: hashpartitioning(date#4660, 200), ENSURE_REQUIREMENTS, [plan_id=335]
+Arguments: hashpartitioning(date#4660, 200), ENSURE_REQUIREMENTS, [plan_id=323]
 
-(96) ObjectHashAggregate
+(87) ObjectHashAggregate
 Input [7]: [date#4660, buf#4765, buf#4766, buf#4767, buf#4768, buf#4769, buf#4770]
 Keys [1]: [date#4660]
 Functions [6]: [percentile(amihud_20d#70, [0.01,0.99], 1, 0, 0, false), percentile(cs_20d#71, [0.01,0.99], 1, 0, 0, false), percentile(cv_60d#72, [0.01,0.99], 1, 0, 0, false), percentile(delivery_pct_20d#73, [0.01,0.99], 1, 0, 0, false), percentile(adv_20d#75, [0.01,0.99], 1, 0, 0, false), percentile(sigma_20d#76, [0.01,0.99], 1, 0, 0, false)]
 Aggregate Attributes [6]: [percentile(amihud_20d#70, [0.01,0.99], 1, 0, 0, false)#211, percentile(cs_20d#71, [0.01,0.99], 1, 0, 0, false)#212, percentile(cv_60d#72, [0.01,0.99], 1, 0, 0, false)#213, percentile(delivery_pct_20d#73, [0.01,0.99], 1, 0, 0, false)#214, percentile(adv_20d#75, [0.01,0.99], 1, 0, 0, false)#215, percentile(sigma_20d#76, [0.01,0.99], 1, 0, 0, false)#216]
 Results [7]: [date#4660, percentile(amihud_20d#70, [0.01,0.99], 1, 0, 0, false)#211 AS q_amihud_20d#205, percentile(cs_20d#71, [0.01,0.99], 1, 0, 0, false)#212 AS q_cs_20d#206, percentile(cv_60d#72, [0.01,0.99], 1, 0, 0, false)#213 AS q_cv_60d#207, percentile(delivery_pct_20d#73, [0.01,0.99], 1, 0, 0, false)#214 AS q_delivery_pct_20d#208, percentile(adv_20d#75, [0.01,0.99], 1, 0, 0, false)#215 AS q_adv_20d#209, percentile(sigma_20d#76, [0.01,0.99], 1, 0, 0, false)#216 AS q_sigma_20d#210]
 
-(97) Sort
+(88) Sort
 Input [7]: [date#4660, q_amihud_20d#205, q_cs_20d#206, q_cv_60d#207, q_delivery_pct_20d#208, q_adv_20d#209, q_sigma_20d#210]
 Arguments: [date#4660 ASC NULLS FIRST], false, 0
 
-(98) SortMergeJoin
+(89) SortMergeJoin
 Left keys [1]: [date#4609]
 Right keys [1]: [date#4660]
 Join type: Inner
 Join condition: None
 
-(99) Project
+(90) Project
 Output [8]: [security_id#4610, date#4609, CASE WHEN isnull(amihud_20d#70) THEN null ELSE least(greatest(amihud_20d#70, q_amihud_20d#205[0]), q_amihud_20d#205[1]) END AS w_amihud_20d#954, CASE WHEN isnull(cs_20d#71) THEN null ELSE least(greatest(cs_20d#71, q_cs_20d#206[0]), q_cs_20d#206[1]) END AS w_cs_20d#1254, CASE WHEN isnull(cv_60d#72) THEN null ELSE least(greatest(cv_60d#72, q_cv_60d#207[0]), q_cv_60d#207[1]) END AS w_cv_60d#1555, CASE WHEN isnull(delivery_pct_20d#73) THEN null ELSE least(greatest(delivery_pct_20d#73, q_delivery_pct_20d#208[0]), q_delivery_pct_20d#208[1]) END AS w_delivery_pct_20d#1857, CASE WHEN isnull(adv_20d#75) THEN null ELSE least(greatest(adv_20d#75, q_adv_20d#209[0]), q_adv_20d#209[1]) END AS w_adv_20d#2160, CASE WHEN isnull(sigma_20d#76) THEN null ELSE least(greatest(sigma_20d#76, q_sigma_20d#210[0]), q_sigma_20d#210[1]) END AS w_sigma_20d#2464]
 Input [15]: [security_id#4610, date#4609, amihud_20d#70, cs_20d#71, cv_60d#72, delivery_pct_20d#73, adv_20d#75, sigma_20d#76, date#4660, q_amihud_20d#205, q_cs_20d#206, q_cv_60d#207, q_delivery_pct_20d#208, q_adv_20d#209, q_sigma_20d#210]
 
-(100) Window
+(91) Window
 Input [8]: [security_id#4610, date#4609, w_amihud_20d#954, w_cs_20d#1254, w_cv_60d#1555, w_delivery_pct_20d#1857, w_adv_20d#2160, w_sigma_20d#2464]
 Arguments: [avg(w_amihud_20d#954) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#2883, stddev_samp(w_amihud_20d#954) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we1#2884, avg(w_cs_20d#1254) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we2#2885, stddev_samp(w_cs_20d#1254) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we3#2886, avg(w_cv_60d#1555) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we4#2887, stddev_samp(w_cv_60d#1555) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we5#2888, avg(w_delivery_pct_20d#1857) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we6#2889, stddev_samp(w_delivery_pct_20d#1857) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we7#2890, avg(w_adv_20d#2160) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we8#2891, stddev_samp(w_adv_20d#2160) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we9#2892, avg(w_sigma_20d#2464) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we10#2893, stddev_samp(w_sigma_20d#2464) windowspecdefinition(date#4609, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we11#2894], [date#4609]
 
-(101) Filter
+(92) Filter
 Input [20]: [security_id#4610, date#4609, w_amihud_20d#954, w_cs_20d#1254, w_cv_60d#1555, w_delivery_pct_20d#1857, w_adv_20d#2160, w_sigma_20d#2464, _we0#2883, _we1#2884, _we2#2885, _we3#2886, _we4#2887, _we5#2888, _we6#2889, _we7#2890, _we8#2891, _we9#2892, _we10#2893, _we11#2894]
 Condition : isnotnull(security_id#4610)
 
-(102) Project
+(93) Project
 Output [8]: [security_id#4610, date#4609, ((w_amihud_20d#954 - _we0#2883) / _we1#2884) AS z_amihud_20d#2779, ((w_cs_20d#1254 - _we2#2885) / _we3#2886) AS z_cs_20d#2790, ((w_cv_60d#1555 - _we4#2887) / _we5#2888) AS z_cv_60d#2801, ((w_delivery_pct_20d#1857 - _we6#2889) / _we7#2890) AS z_delivery_pct_20d#2812, ((w_adv_20d#2160 - _we8#2891) / _we9#2892) AS z_adv_20d#2823, ((w_sigma_20d#2464 - _we10#2893) / _we11#2894) AS z_sigma_20d#2834]
 Input [20]: [security_id#4610, date#4609, w_amihud_20d#954, w_cs_20d#1254, w_cv_60d#1555, w_delivery_pct_20d#1857, w_adv_20d#2160, w_sigma_20d#2464, _we0#2883, _we1#2884, _we2#2885, _we3#2886, _we4#2887, _we5#2888, _we6#2889, _we7#2890, _we8#2891, _we9#2892, _we10#2893, _we11#2894]
 
-(103) Exchange
+(94) Exchange
 Input [8]: [security_id#4610, date#4609, z_amihud_20d#2779, z_cs_20d#2790, z_cv_60d#2801, z_delivery_pct_20d#2812, z_adv_20d#2823, z_sigma_20d#2834]
-Arguments: hashpartitioning(security_id#4610, date#4609, 200), ENSURE_REQUIREMENTS, [plan_id=350]
+Arguments: hashpartitioning(security_id#4610, date#4609, 200), ENSURE_REQUIREMENTS, [plan_id=338]
 
-(104) Sort
+(95) Sort
 Input [8]: [security_id#4610, date#4609, z_amihud_20d#2779, z_cs_20d#2790, z_cv_60d#2801, z_delivery_pct_20d#2812, z_adv_20d#2823, z_sigma_20d#2834]
 Arguments: [security_id#4610 ASC NULLS FIRST, date#4609 ASC NULLS FIRST], false, 0
 
-(105) SortMergeJoin
+(96) SortMergeJoin
 Left keys [2]: [security_id#4559, date#4558]
 Right keys [2]: [security_id#4610, date#4609]
 Join type: LeftOuter
 Join condition: None
 
-(106) Project
+(97) Project
 Output [22]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, amihud_20d#70, cs_spread#87, cs_20d#71, cv_60d#72, delivery_pct_20d#73, n_days_20#74L, adv_20d#75, sigma_20d#76, eligible#174, z_amihud_20d#2779, z_cs_20d#2790, z_cv_60d#2801, z_delivery_pct_20d#2812, z_adv_20d#2823, z_sigma_20d#2834, year(date#4558) AS year#4018]
 Input [23]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, amihud_20d#70, cs_spread#87, cs_20d#71, cv_60d#72, delivery_pct_20d#73, n_days_20#74L, adv_20d#75, sigma_20d#76, eligible#174, security_id#4610, date#4609, z_amihud_20d#2779, z_cs_20d#2790, z_cv_60d#2801, z_delivery_pct_20d#2812, z_adv_20d#2823, z_sigma_20d#2834]
 
-(107) AdaptiveSparkPlan
+(98) AdaptiveSparkPlan
 Output [22]: [security_id#4559, date#4558, pos#283, close#4567, traded_value#4570, illiq#78, amihud_20d#70, cs_spread#87, cs_20d#71, cv_60d#72, delivery_pct_20d#73, n_days_20#74L, adv_20d#75, sigma_20d#76, eligible#174, z_amihud_20d#2779, z_cs_20d#2790, z_cv_60d#2801, z_delivery_pct_20d#2812, z_adv_20d#2823, z_sigma_20d#2834, year#4018]
 Arguments: isFinalPlan=false
 

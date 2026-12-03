@@ -31,7 +31,10 @@ with cal as (
     select date, row_number() over (order by date) - 1 as pos from lf_calendar
 ),
 base as (
-    select t.security_id, t.date, c.pos, t.volume, t.traded_value, t.ret, t.adj_high, t.adj_low,
+    -- the calendar has one row per trading day (<= 5,208): broadcast it, so the big side is not
+    -- shuffled by date and keeps any security_id layout for the windows below (D-041)
+    select /*+ BROADCAST(c) */
+           t.security_id, t.date, c.pos, t.volume, t.traded_value, t.ret, t.adj_high, t.adj_low,
            t.delivery_pct, t.close,
            case when t.volume > 0 and t.ret is not null and t.traded_value > 0
                 then abs(t.ret) / (t.traded_value / {_d(spec.TV_UNIT)}) end as illiq,

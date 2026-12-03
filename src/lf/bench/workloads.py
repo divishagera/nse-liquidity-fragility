@@ -137,9 +137,9 @@ def register_bucketed(spark: SparkSession, path: str, buckets: int) -> None:
     accepts bucketing only with an explicit schema, so it is read from the files first. Size
     statistics (NOSCAN: file sizes only) give the table the same size estimate as a path read;
     without them a partitioned catalog table counts as spark.sql.defaultSizeInBytes. The
-    buckets feed the security_id windows without a shuffle only when the calendar join is a
-    broadcast join (small data, tested). On the full panel it is a sort-merge join on date,
-    which reshuffles the rows first, and Spark does not use the buckets (D-039)."""
+    buckets feed the security_id windows without a shuffle because the features query
+    broadcasts the trading calendar (D-041); before that, on the full panel, the calendar join
+    was a sort-merge join on date that reshuffled the rows and the buckets went unused (D-039)."""
     schema = spark.read.parquet(path).schema
     cols = ", ".join(f"`{f.name}` {f.dataType.simpleString()}" for f in schema.fields)
     spark.sql(f"DROP TABLE IF EXISTS {BUCKETED_TABLE}")
