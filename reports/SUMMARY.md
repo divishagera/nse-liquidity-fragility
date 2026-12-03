@@ -1,6 +1,6 @@
 # Liquidity Fragility — summary of results
 
-Full plan scope: data **2005–2025**, all phases (0a–13), including intraday measures (Phase 6), streaming replay (Phase 12) and a standalone Spark cluster (Phase 0b). The D-026 cut-down was undone in D-035; this summary reports the full 2005–2025 run (D-036). Every number below comes from a committed table or log; decisions are in [`docs/DECISIONS.md`](../docs/DECISIONS.md).
+Full plan scope: data **2005–2025**, all phases (0a–13), including intraday measures (Phase 6), streaming replay (Phase 12) and a standalone Spark cluster (Phase 0b). The D-026 cut-down was undone in D-035, and Phase 11's full E1–E9 scope in D-039; this summary reports the full 2005–2025 run (D-036–D-040). An offline dashboard of all of it is built by `make dashboard` ([`reports/dashboard/index.html`](dashboard/index.html)). Every number below comes from a committed table or log; decisions are in [`docs/DECISIONS.md`](../docs/DECISIONS.md).
 
 ## Data (Phases 1–3)
 
@@ -99,21 +99,26 @@ The 2005–2025 rebuild moved most estimates by ≤ 0.03. The main change is the
 
 ## RQ2 — how do processing choices affect runtime and scalability? (Phase 11)
 
-**Superseded: being rerun.** This section reports the first 2005–2025 run, now archived in [`reports/benchmarks/archive_2005_2025_v1/`](benchmarks/archive_2005_2025_v1/summary.md). In that run, Spark's features workload did more work than the single-node engines, and E2 ran in local mode rather than on the cluster ([archive README](benchmarks/archive_2005_2025_v1/README.md)). The full E1–E9 rerun replaces it. Its E1 part is complete: at 7.74M rows, DuckDB 9.85 s, Polars 12.98 s, Spark 17.50 s, pandas 29.48 s, and Spark passes pandas between 0.8M and 1.9M rows. The archived run's numbers follow: medians, one host, Spark local mode, on battery in the balanced power profile (D-031, D-036).
+The full E1–E9 suite on 2005–2025 (D-039): AC power, median of 3 measured runs after a warm-up, each configuration in a fresh process, one host, local[8] unless stated. Tables: [`reports/benchmarks/summary.md`](benchmarks/summary.md). The first 2005–2025 run, in which Spark's workload did more work than the other engines, is archived in [`archive_2005_2025_v1/`](benchmarks/archive_2005_2025_v1/README.md).
 
 | Experiment | Result |
 |---|---|
-| **E1/E9** daily features, 103k → 7.74M rows ([figure](benchmarks/archive_2005_2025_v1/e1_runtime_vs_size.png)) | At 7.74M rows: DuckDB **6.7 s**, Polars 12.7 s, Spark 16.4 s, pandas 25.5 s. **Spark overtakes pandas between 1.9M and 3.9M rows** (pandas grows superlinearly), but stays 2.4× slower than DuckDB and 1.3× slower than Polars. Its marginal cost per million rows (1.9 s) is above DuckDB's (0.8 s) and Polars' (1.7 s), so no crossover with them on one machine. |
-| **E1** Monte Carlo, P = 10 → 1,000 | 5.9 → 27.3 s; throughput 1.2M → 26.3M paths/s |
-| **E2** strong scaling, 1 → 8 pinned E-cores ([figure](benchmarks/archive_2005_2025_v1/e2_speedup.png)) | Daily features 4.6× (efficiency 0.58); Monte Carlo 4.9× (0.61). Both scale well to 4 cores (3.2×, 3.5×) and flatten at 8. |
-| **E4** file format, read one year from the 2016–2025 copies | CSV 1.72 s / 747 MB read; Parquet 0.40 s / 52 MB; Parquet partitioned by year 0.36 s / 6.2 MB (4.8× faster, 120× fewer bytes than CSV) |
-| **Standalone cluster** (Phase 0b, 2 workers × 2 cores, same host) | Features 98.5 s, MC P = 1,000 95 s on 2016–2025 data, both slower than local[8]; this shows the deployment working, not a speed-up (D-032) |
+| **E1/E9** daily features, 103k → 7.74M rows ([figure](benchmarks/e1_runtime_vs_size.png)) | At 7.74M rows: DuckDB **9.85 s**, Polars 12.98 s, Spark 17.50 s, pandas 29.48 s (Spark start-up 3.8 s excluded). Spark passes pandas between 0.8M and 1.9M rows, narrowly (4.9 vs 5.2 s at 1.9M, 9.4 vs 10.4 s at 3.9M), and clearly only on the full panel, where pandas swaps (4.7 GB of swap traffic over three runs). Spark's marginal cost per million rows (2.1 s) equals Polars'; the gap is fixed overhead. **Peak memory at full size: Spark 2.7 GB, against 5.1–6.3 GB** for the single-node engines. |
+| **E1** Monte Carlo, P = 10 → 5,000 | 6.2 / 7.4 / 26.1 / 183 s; 27.5M paths/s at P = 1,000. P = 5,000 slowed with each consecutive run (136 → 191 s, no swap), consistent with thermal or power limits under sustained load. |
+| **E2** strong scaling, standalone cluster 1×1 → 4×2 ([figure](benchmarks/e2_speedup.png)) | At 8 cores: Monte Carlo **4.9×** (efficiency 0.61), intraday aggregation 4.1× (0.52), daily features 3.5× (0.44). On the same input the 8-core cluster is slower than local[8] (features 6.7 vs 4.9 s): separate executor JVMs, E-cores only, 1 GB per executor. |
+| **E3** weak scaling, P = 100 per core ([figure](benchmarks/e3_weak_scaling.png)) | 53.7, 37.1, 36.5, 36.2 s at 1, 2, 4, 8 cores: flat from 2 to 8 cores while the work quadruples. Efficiency against 1 core is 1.45–1.49, above 1, because the input stage, which does not grow with P, is spread over the cores too. |
+| **E4** file format, read one year (2016–2025 copies) | CSV 1.60 s / 747 MB read; Parquet 0.26 s / 52 MB; Parquet partitioned by year 0.24 s / 6.2 MB: **6.7× faster and 120× fewer bytes than CSV** |
+| **E5** shuffle partitions × layout ([figure](benchmarks/e5_partitioning.png)) | 32 partitions fastest for every layout (18.0–19.9 s), 400 slowest (18–28% slower), the default 200 in between. The layouts are within about 2 s of each other. **The security_id buckets go unused at full size:** the calendar join on `date` is a sort-merge join that reshuffles the rows first, so Spark drops the bucketed scan (D-039). |
+| **E6** caching, Phase 8 scoring ×3 | 45.5 s without, 45.2 s with the features cached: **no gain**. The cache was used (19.1 GB served from memory per run); the time is in ~400 window and aggregation stages, not in the Parquet read. |
+| **E7** join strategy, Phase 9 grid (52.4M rows) | Broadcast hash 2.01 s, sort-merge 2.03 s, broadcast cross join 2.25 s: within run-to-run spread. The small side is 24 cells, so the join is not where the time goes. |
+| **E8** adaptive query execution, intraday aggregation | **9% faster with AQE** (25.2 vs 27.8 s) |
+| **Standalone cluster** (Phase 0b) | Features and Monte Carlo on 2 workers × 2 cores match local mode (1.2e-14, row for row); slower than local[8] on one host (D-032, D-038) |
 | **Streaming** (Phase 12) | Replay of 2020-03-23 into 5-minute windows with a watermark: **256 of 256 windows equal the batch result** (D-034) |
 
 **Answer:**
-- At this project's size (7.7M security-days, 0.55 GB of Parquet), DuckDB and Polars beat Spark on one machine, as hypothesis H6 expected.
-- Spark does overtake pandas once the panel reaches a few million rows.
-- Spark's value shows elsewhere: in parallel compute-heavy work (the 718M-path Monte Carlo), in the same code running on a cluster, and in storage choices. Columnar, partitioned Parquet cuts the bytes read by two orders of magnitude.
+- At this project's size (7.7M security-days, 0.55 GB of Parquet), **DuckDB and Polars beat Spark on one machine**, as hypothesis H6 expected. Spark beats pandas from about 2M rows, clearly once pandas runs out of memory, and needs the least memory on the full panel.
+- Compute-heavy work scales best across cores (Monte Carlo 4.9× on 8), the shuffle-heavy features query least (3.5×).
+- The processing choices that mattered: **file format** (partitioned Parquet 6.7× faster than CSV), **shuffle partitions** (up to 28%) and **AQE** (9%). Storage layout, caching and join strategy made no measurable difference at this size, and the bucketed layout was defeated by the query's first join.
 - A multi-node cluster, or data beyond one machine's memory, was not tested.
 
 ## Limitations
@@ -122,11 +127,11 @@ The 2005–2025 rebuild moved most estimates by ≤ 0.03. The main change is the
 - **Other weak inputs:** sector labels are today's and cover only about half of the scored stocks (D-030); the liquidity beta is noisy (D-027); the delivery-% sign is contested between PCA and the supervised fits (D-028).
 - **Many tests:** 120 tests with p-values are reported in Phase 10 (D-037).
 - **Intraday coverage:** the measures cover only the public dataset (150 stocks, 2017–2020), so they are not part of the score (D-033).
-- **Benchmark conditions:**
-  - one host: the standalone cluster's workers share the laptop;
-  - warm page cache; E2 has 2 measured runs, not 3;
+- **Benchmark conditions** (D-039):
+  - one host: the standalone cluster's workers share the laptop and its memory;
+  - warm OS page cache (dropping it needs root);
   - E4 reads 2016–2025 copies because of disk space;
-  - the run was on battery power (D-031, D-036).
+  - absolute times moved between runs for every engine (DuckDB 6.7 s in the archived run, 9.9 s now, same code), so compare engines within one run only; CPU clocks were not recorded.
 
 ## Reproduce
 
@@ -134,6 +139,6 @@ The 2005–2025 rebuild moved most estimates by ≤ 0.03. The main change is the
 make setup
 make ingest START=2005-01-01 END=2025-12-31   # ~6 h per 10 years at 3 s spacing; plus the manual intraday download (README)
 make all START=2005-01-01 END=2025-12-31      # ~11 min on local[8]
-make bench                                    # ~30 min
-make figures                                  # regenerates reports/figures and the benchmark figures
+make bench                                    # ~2 h on AC power; make bench-resume continues a stopped run
+make figures                                  # regenerates reports/figures, the benchmark figures and the dashboard
 ```

@@ -31,8 +31,8 @@ A PySpark pipeline over 21 years of the whole NSE cash market. It measures stock
 | **77 s** | daily liquidity features for the whole market in Spark (`local[8]`) |
 | **52.4M** rows in 16 s | deterministic stress grid: every eligible stock-day × 4 scenarios × 6 position sizes |
 | **3.59 billion** paths in 152 s | seeded Monte Carlo of a multi-day liquidation (P = 5,000), reproducible row for row |
-| **211** tests | hand-checkable values, a no-look-ahead leakage test, parity across four engines |
-| **38** logged decisions | every assumption, change and correction, in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+| **212** tests | hand-checkable values, a no-look-ahead leakage test, parity across four engines |
+| **40** logged decisions | every assumption, change and correction, in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
 ## Two questions
 
@@ -76,20 +76,26 @@ Selling a position worth 25% of a stock's daily traded value, with Appendix A's 
 
 Spreading the sale over several days (Monte Carlo, at most 10% of each day's volume) cuts square-root impact on large positions to 0.64–0.74× the one-shot cost.
 
-### RQ2: Spark vs single-node engines (benchmark rerun in progress)
+### RQ2: on one machine, DuckDB and Polars win; Spark wins on memory and beats pandas past ~2M rows
 
-The full E1–E9 suite is being rerun after a fairness fix: the Spark workload now does exactly the work the single-node engines do. **E1 is complete** (on AC power, median of 3 runs after a warm-up, 8 cores):
+The full E1–E9 suite, on AC power, median of 3 runs after a warm-up, 8 cores. Daily features (E1/E9):
 
 | Security-days | DuckDB | Polars | Spark | pandas |
 |---|---|---|---|---|
 | 103,400 | 0.17 s | **0.11 s** | 1.56 s | 0.25 s |
 | 1,946,130 | **1.52 s** | 2.19 s | 4.86 s | 5.23 s |
 | 7,736,155 | **9.85 s** | 12.98 s | 17.50 s | 29.48 s |
+| Peak memory at 7.7M | 5.1 GB | 6.1 GB | **2.7 GB** | 6.3 GB |
 
-- **Spark passes pandas between 0.8M and 1.9M rows.** At full size, pandas pushes a 16 GB machine into swap: 4.7 GB of swap traffic across its three measured runs.
+<p align="center"><img src="reports/benchmarks/e1_runtime_vs_size.png" width="75%" alt="Daily-features runtime against data size for DuckDB, Polars, Spark and pandas"></p>
+
 - **DuckDB and Polars win at every size:** this data (0.55 GB of Parquet) fits on one machine. Spark also needs about 3.8 s to start a session, excluded above.
-- **Spark peaks at 2.7 GB** at full size, against 5–6 GB for the single-node engines.
-- E2 (strong scaling on the standalone cluster), E3 (weak scaling), E5 (shuffle partitions × storage layout), E6 (caching), E7 (join strategy) and E8 (AQE) will land in [`reports/benchmarks/`](reports/benchmarks/) and here.
+- **Spark passes pandas between 0.8M and 1.9M rows**, narrowly at first. It is clearly ahead on the full panel, where pandas pushes a 16 GB machine into swap: 4.7 GB of swap traffic across its three measured runs.
+- **Scaling on a standalone cluster (E2):** at 8 cores, Monte Carlo runs 4.9× faster than on 1 core, intraday aggregation 4.1× and daily features 3.5×. Weak scaling (E3) stays flat from 2 to 8 cores.
+- **What mattered:** partitioned Parquet reads 120× fewer bytes than CSV and is 6.7× faster (E4); the shuffle-partition count moves runtime by up to 28% (E5); AQE saves 9% (E8).
+- **What didn't:** storage layout, caching (E6) and join strategy (E7) made no measurable difference at this size. Bucketing by stock was defeated by the query's first join on date, which reshuffles the rows (D-039).
+
+All tables: [`reports/benchmarks/summary.md`](reports/benchmarks/summary.md).
 
 **Correctness across engines and modes:**
 - Spark equals pandas, Polars and DuckDB to **2.5e-13**.
@@ -162,12 +168,12 @@ It has light and dark modes, every chart names its source file, and multi-series
 git clone https://github.com/divishagera/nse-liquidity-fragility.git
 cd nse-liquidity-fragility
 make setup                                    # project-local Java 17 + uv sync (no sudo)
-make test                                     # 211 tests; cluster tests skip without a cluster
+make test                                     # 212 tests; cluster tests skip without a cluster
 
 make ingest START=2005-01-01 END=2025-12-31   # throttled, resumable NSE/AMFI download (~6 h per 10 years)
 # plus the manual 1-minute dataset: see "Data" below
 make all START=2005-01-01 END=2025-12-31      # Silver → Gold → reports → dashboard, ~11 min
-make bench                                    # Phase 11 benchmarks, 2–3 h: plugged in, lid open
+make bench                                    # Phase 11 benchmarks, ~2 h on AC (stops on battery; make bench-resume continues)
 make figures                                  # every figure and the dashboard, from Gold + results.jsonl
 ```
 

@@ -213,15 +213,15 @@ ul.findings li { margin-bottom: 4px; }
       <details><summary>Data table</summary><div class="scroll" id="be-e2-t"></div></details></div>
   </div>
   <div class="grid2">
-    <div class="card"><h3>E3 · Weak scaling (Monte Carlo, P = 100 per core)</h3><p class="note">Ideal = 1: the time stays flat as work and cores grow together.</p><div class="chart short" id="be-e3"></div></div>
-    <div class="card"><h3>E5 · Shuffle partitions × storage layout</h3><p class="note">Daily features, full panel; AQE partition coalescing off.</p><div class="chart short" id="be-e5"></div>
+    <div class="card"><h3>E3 · Weak scaling (Monte Carlo, P = 100 per core)</h3><p class="note">Work grows with the cores, so ideal scaling keeps the 1-core time (dashed). Below it, the fixed input stage is being spread over the cores as well.</p><div class="chart short" id="be-e3"></div></div>
+    <div class="card"><h3>E5 · Shuffle partitions × storage layout</h3><p class="note">Daily features, full panel; AQE partition coalescing off. At this size Spark does not use the buckets: the calendar join on date reshuffles the rows first (D-039).</p><div class="chart short" id="be-e5"></div>
       <details><summary>Data table</summary><div class="scroll" id="be-e5-t"></div></details></div>
   </div>
   <div class="grid3">
     <div class="card"><h3>E4 · File format</h3><div class="chart short" id="be-e4"></div></div>
-    <div class="card"><h3>E6 · Caching</h3><div class="chart short" id="be-e6"></div></div>
-    <div class="card"><h3>E7 · Join strategy</h3><div class="chart short" id="be-e7"></div></div>
-    <div class="card"><h3>E8 · Adaptive query execution</h3><div class="chart short" id="be-e8"></div></div>
+    <div class="card"><h3>E6 · Caching</h3><p class="note">Phase 8 scoring of all four splits, 3 times per run.</p><div class="chart short" id="be-e6"></div></div>
+    <div class="card"><h3>E7 · Join strategy</h3><p class="note">Phase 9 scenario grid, 52M rows.</p><div class="chart short" id="be-e7"></div></div>
+    <div class="card"><h3>E8 · Adaptive query execution</h3><p class="note">Intraday aggregation, 56.9M one-minute bars.</p><div class="chart short" id="be-e8"></div></div>
     <div class="card"><h3>E1 · Monte Carlo throughput</h3><div class="chart short" id="be-mc"></div></div>
   </div>
   </div>
@@ -542,10 +542,11 @@ function renderBench() {
       {h: "Speed-up", k: "speedup", f: x => num(x, 2)}, {h: "Efficiency", k: "efficiency", f: x => num(x, 2)}]));
   } else draw("be-e2", []);
   if (b.e3) {
-    draw("be-e3", [line(0, {name: "Monte Carlo", x: b.e3.map(r => r.cores), y: b.e3.map(r => r.efficiency), customdata: b.e3.map(r => [r.P, r.seconds]),
-      hovertemplate: "%{x} cores, P = %{customdata[0]}: %{customdata[1]:.1f} s, efficiency %{y:.2f}<extra></extra>"})],
-      {showlegend: false, shapes: [{type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1, line: {color: T().text2, width: 1, dash: "dash"}}],
-       xaxis: {title: {text: "total cores"}, tickvals: b.e3.map(r => r.cores)}, yaxis: {title: {text: "T(1)/T(n)"}, range: [0, 1.15]}});
+    const t1 = (b.e3.find(r => r.cores === 1) || b.e3[0]).seconds;
+    draw("be-e3", [line(0, {name: "Monte Carlo", x: b.e3.map(r => r.cores), y: b.e3.map(r => r.seconds), customdata: b.e3.map(r => [r.P, r.efficiency]),
+      hovertemplate: "%{x} cores, P = %{customdata[0]}: %{y:.1f} s, efficiency %{customdata[1]:.2f}<extra></extra>"})],
+      {showlegend: false, shapes: [{type: "line", xref: "paper", x0: 0, x1: 1, y0: t1, y1: t1, line: {color: T().text2, width: 1, dash: "dash"}}],
+       xaxis: {title: {text: "total cores"}, tickvals: b.e3.map(r => r.cores)}, yaxis: {title: {text: "seconds (median)"}, range: [0, t1 * 1.25]}});
   } else draw("be-e3", []);
   if (b.e5) {
     const L = {none: "single file", year: "by year", year_bucket: "by year + 16 buckets"};

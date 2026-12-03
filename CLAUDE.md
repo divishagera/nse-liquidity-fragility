@@ -24,7 +24,9 @@ make test           # pytest
 make lint           # ruff
 make cluster-up N=2 # start Spark standalone with N workers
 make cluster-down
-make bench          # Phase 11 experiments
+make bench          # Phase 11 experiments (~2 h on AC; stops on battery)
+make bench-resume   # continue a stopped bench, keeping configurations finished on AC
+make dashboard      # reports/dashboard/index.html (offline, no Spark)
 make all            # full pipeline
 make figures        # regenerate figures
 uv run python -m lf.ingest.probe all   # Phase 1 feasibility probe (see docs/FEASIBILITY.md)
@@ -39,7 +41,7 @@ uv run python -m lf.score build       # Phase 8: gold/fragility_score + reports/
 uv run python -m lf.stress {calibrate,universe,grid,sensitivity,mc --P 1000}  # Phase 9 (one step at a time)
 uv run python -m lf.validate run      # Phase 10: reports/tables/validation_* and figures
 uv run python -m lf.streaming demo    # Phase 12: replay + Structured Streaming, checked against batch
-make bench                            # Phase 11 (~30 min; run detached, plugged in); results in reports/benchmarks/
+make bench                            # Phase 11 (~2 h; run detached with the lid-switch inhibitor, see Makefile); results in reports/benchmarks/
 uv run python -m lf.silver qa          # QA report from data/silver/ only
 uv run python -m lf.regimes build      # Phase 7: event dates, splits check, gold/regimes, regimes.png
 uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 50 securities × 2019–2020
@@ -67,6 +69,6 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 8 | Fragility score | ✅ | S1–S4: 1,298–1,540 stocks; leakage test passes; supervised R² 0.02–0.16, S4 weights reverse (D-028, D-036) |
 | 9 | Cost model + scenarios + Monte Carlo | ✅ | 7 events 2008–2024: k 1.13, s 0.33 (GFC s 0.74); grid 52.4M rows in 16 s; MC P=1,000 in 32 s, P=5,000 (3.59B paths) in 152 s, cluster = local row for row; calibrated = typical stress (COVID 1.52x, GFC 1.39x) (D-029, D-036, D-038) |
 | 10 | Validation | ✅ | ρ: S1 −0.15 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; beyond size: equal nothing, PCA negative, supervised positive; rank target ≈ 0 in S2–S4 (D-030, D-036, D-037) |
-| 11 | Benchmarks | ✅ | 7.74M rows: DuckDB 6.7 s, Polars 12.7, Spark 16.4, pandas 25.5 (Spark passes pandas at 2–4M rows); E2 4.6–4.9x on 8 cores; E4 Parquet 4.8x CSV (D-031, D-036) |
+| 11 | Benchmarks | ✅ | Full E1–E9 on AC: 7.74M rows DuckDB 9.9 s, Polars 13.0, Spark 17.5, pandas 29.5; Spark passes pandas at ~2M rows and peaks at 2.7 GB vs 5–6 GB; E2 cluster 3.5–4.9x on 8 cores; E4 Parquet 6.7x CSV; E5 partitions up to 28%, buckets unused at full size; E6/E7 no effect; E8 AQE −9% (D-031, D-036, D-039) |
 | 12 | Streaming replay (stretch) | ✅ | minute-file replayer + 5-min windows/watermark; stream = batch (256/256 windows on 2020-03-23) (D-034) |
-| 13 | Report assets | ✅ | make all (~11 min), make figures (all 5 regenerated after deletion), make bench, README, reports/SUMMARY.md on 2005–2025 (D-036) |
+| 13 | Report assets | ✅ | make all (~11 min), make figures (figures + dashboard regenerated after deletion), make bench (~2 h, resumable), README, reports/SUMMARY.md, offline dashboard reports/dashboard/index.html (D-036, D-040) |
