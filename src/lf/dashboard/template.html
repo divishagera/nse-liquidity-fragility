@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquidity Fragility — NSE dashboard</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f7f7f7; --surface-1: #ffffff; --border: #e6e6e6; --grid: #e6e6e6;
+  --text-primary: #191919; --text-secondary: #666666; --neutral-fill: #efefef;
+  --accent: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333; --grid: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --neutral-fill: #383838;
+    --accent: #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #111111; --surface-1: #191919; --border: #333333; --grid: #333333;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --neutral-fill: #383838;
+  --accent: #338ced;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 20px 28px 0; max-width: 1280px; margin: 0 auto; }
+header h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+header p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.bar { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; padding: 16px 28px 0; max-width: 1280px;
+  margin: 0 auto; border-bottom: 1px solid var(--border); }
+nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px;
+  color: var(--text-secondary); font: inherit; cursor: pointer; }
+nav button[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent);
+  font-weight: 600; }
+nav button:focus-visible, select:focus-visible, input:focus-visible, .theme:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 1280px; margin: 0 auto; padding: 20px 28px 48px; }
+section[role="tabpanel"] { display: none; }
+section[role="tabpanel"].active { display: block; }
+h2 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
+h3 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+.lede { color: var(--text-secondary); margin: 0 0 16px; max-width: 900px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 16px; min-width: 0; }
+.card .note { color: var(--text-secondary); font-size: 12px; margin: 2px 0 6px; }
+.chart { width: 100%; height: 340px; }
+.chart.tall { height: 420px; }
+.chart.short { height: 260px; }
+.src { color: var(--text-secondary); font-size: 11px; margin-top: 6px; }
+.src code { font-size: 11px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+  margin-bottom: 16px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 14px; }
+.tile .v { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .k { color: var(--text-secondary); font-size: 12px; }
+.filters { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+.filters label { color: var(--text-secondary); font-size: 12px; display: flex; gap: 6px;
+  align-items: center; }
+select, input[type="search"] { font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+input[type="search"] { width: 260px; }
+.theme { font: inherit; font-size: 12px; color: var(--text-secondary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+details { margin-top: 8px; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 12px; }
+table { border-collapse: collapse; font-size: 12px; margin-top: 6px; width: 100%;
+  font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+th { color: var(--text-secondary); font-weight: 600; }
+.scroll { overflow-x: auto; }
+.empty { color: var(--text-secondary); padding: 24px; text-align: center; }
+.finding { margin: 0 0 6px; }
+ul.findings { margin: 4px 0 0; padding-left: 18px; }
+ul.findings li { margin-bottom: 4px; }
+.muted { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <div class="bar">
+    <div>
+      <h1>Liquidity Fragility — NSE cash market, 2005–2025</h1>
+      <p>Built __BUILT__ by <code>make dashboard</code> from the Gold tables and reports of this repository. Every chart names its source.</p>
+    </div>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  </div>
+</header>
+<nav role="tablist" aria-label="Dashboard sections">
+  <button role="tab" aria-selected="true" aria-controls="t-overview" id="b-overview">Overview</button>
+  <button role="tab" aria-selected="false" aria-controls="t-market" id="b-market">Market &amp; regimes</button>
+  <button role="tab" aria-selected="false" aria-controls="t-score" id="b-score">Fragility score</button>
+  <button role="tab" aria-selected="false" aria-controls="t-validation" id="b-validation">Validation (RQ1)</button>
+  <button role="tab" aria-selected="false" aria-controls="t-stress" id="b-stress">Stress test</button>
+  <button role="tab" aria-selected="false" aria-controls="t-bench" id="b-bench">Benchmarks (RQ2)</button>
+  <button role="tab" aria-selected="false" aria-controls="t-stock" id="b-stock">Stock lookup</button>
+</nav>
+<main>
+
+<section role="tabpanel" id="t-overview" class="active" aria-labelledby="b-overview">
+  <div class="tiles" id="ov-tiles"></div>
+  <div class="grid2">
+    <div class="card"><h2>RQ1 · Does a pre-stress score predict liquidity deterioration?</h2>
+      <p class="note">Spearman ρ between the score (training-window data only) and the change in log mean Amihud from the 60 days before each test event to the event.</p>
+      <div id="ov-rq1"></div>
+      <div class="src">Source: <code>reports/tables/validation_summary.csv</code></div></div>
+    <div class="card"><h2>RQ2 · When does Spark beat single-node tools?</h2>
+      <p class="note">Daily features on the full panel and the Monte Carlo workload, median of 3 runs after a warm-up.</p>
+      <div id="ov-rq2"></div>
+      <div class="src">Source: <code>reports/benchmarks/results.jsonl</code></div></div>
+  </div>
+  <div class="card"><h2>Pipeline</h2>
+    <p class="note">Bronze (raw NSE/AMFI files, read-only) → Silver (clean, adjusted Parquet) → Gold (features, scores, scenarios) → reports. Spark does the market-wide work; pandas, Polars and DuckDB are the single-node baselines. Decisions are logged in <code>docs/DECISIONS.md</code>, results in <code>reports/SUMMARY.md</code>.</p></div>
+</section>
+
+<section role="tabpanel" id="t-market" aria-labelledby="b-market">
+  <h2>NIFTY 50 and the stress events</h2>
+  <p class="lede">Events are dated from the index by rule (more than 10% below the running peak, or a news / small-cap fall rule where the index rule does not fit). Shaded bands are the event windows used for calibration and validation.</p>
+  <div class="card"><h3>NIFTY 50 close</h3><div class="chart" id="mk-nifty"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Drawdown from the running peak</h3><p class="note">Dashed line: the 10% stress threshold.</p><div class="chart short" id="mk-dd"></div></div>
+    <div class="card"><h3>India VIX</h3><p class="note">Published from July 2010.</p><div class="chart short" id="mk-vix"></div></div>
+  </div>
+  <div class="card"><h3>Events and train/test splits</h3><div class="scroll" id="mk-table"></div>
+    <div class="src">Source: <code>gold/regimes</code>, <code>configs/stress_events.yaml</code></div></div>
+</section>
+
+<section role="tabpanel" id="t-score" aria-labelledby="b-score">
+  <h2>Liquidity Fragility Score</h2>
+  <p class="lede">Six components per stock over each split's training window (level, variability, tail, liquidity beta, −delivery %, Corwin–Schultz spread), z-scored and combined three ways: equal weights, the first principal component, and weights fitted on an earlier event (supervised).</p>
+  <div class="filters">
+    <label>Split <select id="sc-split"></select></label>
+    <label>Method <select id="sc-method"><option value="equal">equal</option><option value="pca">pca</option><option value="supervised">supervised</option></select></label>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Score distribution</h3><p class="note" id="sc-note"></p><div class="chart" id="sc-hist"></div></div>
+    <div class="card"><h3>Component weights</h3><p class="note">Equal = 1/6 each. PCA loadings and supervised coefficients apply to z-scored components.</p><div class="chart" id="sc-weights"></div>
+      <details><summary>Data table</summary><div class="scroll" id="sc-weights-t"></div></details></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Most fragile</h3><div class="scroll" id="sc-top"></div></div>
+    <div class="card"><h3>Least fragile</h3><div class="scroll" id="sc-bottom"></div></div>
+  </div>
+  <div class="src">Source: <code>gold/fragility_score</code>, <code>reports/tables/score_weights.csv</code></div>
+</section>
+
+<section role="tabpanel" id="t-validation" aria-labelledby="b-validation">
+  <h2>Out-of-sample validation</h2>
+  <p class="lede">Each split's score uses only its training window. The test event comes after it. The ADV-only baseline (−log mean traded value) shows how much the score adds beyond plain size and trading activity.</p>
+  <div class="filters">
+    <label>Target <select id="va-test">
+      <option value="spearman_amihud">Δ log mean Amihud (main)</option>
+      <option value="spearman_amihud_rank">Δ cross-sectional rank of Amihud (robustness)</option>
+      <option value="spearman_cs">Δ Corwin–Schultz spread</option>
+      <option value="spearman_stressed_cost">stressed cost, Phase 9 (partly mechanical)</option>
+    </select></label>
+    <label>Split <select id="va-split"></select></label>
+  </div>
+  <div class="card"><h3>Rank correlation with the realised deterioration, 95% bootstrap CI</h3><div class="chart" id="va-rho"></div>
+    <details><summary>Data table</summary><div class="scroll" id="va-rho-t"></div></details></div>
+  <div class="grid2">
+    <div class="card"><h3>Mean deterioration by pre-event decile</h3><p class="note">Decile 10 = most fragile (score) or lowest ADV (baseline).</p><div class="chart" id="va-dec"></div>
+      <details><summary>Data table</summary><div class="scroll" id="va-dec-t"></div></details></div>
+    <div class="card"><h3>Score vs deterioration, per stock</h3><p class="note" id="va-sc-note"></p><div class="chart" id="va-scatter"></div></div>
+  </div>
+  <div class="card"><h3>Beyond size and sector: OLS t-statistic of the standardised score (HC3)</h3>
+    <p class="note">Target ~ score + log market cap + sector dummies. |t| &gt; 2 is roughly significant at 5%; 120 tests are reported, so isolated results should not be over-read.</p>
+    <div class="scroll" id="va-ols"></div></div>
+  <div class="src">Source: <code>reports/tables/validation_summary.csv</code>, <code>validation_deciles.csv</code>, <code>gold/validation_frame</code></div>
+</section>
+
+<section role="tabpanel" id="t-stress" aria-labelledby="b-stress">
+  <h2>Liquidation cost under stress</h2>
+  <p class="lede">Appendix A: cost = ½·spread + Y·σ·√(Q/ADV), as a fraction of the position. Q is a share of the stock's 20-day ADV. Volatility is scaled by k, and ADV is cut by s, both calibrated as the median over seven events.</p>
+  <div class="tiles" id="st-tiles"></div>
+  <div class="grid2">
+    <div class="card"><h3>Median cost by position size</h3><p class="note">Every eligible stock-day 2020–2024, deterministic grid, Y = base.</p><div class="chart" id="st-grid"></div>
+      <details><summary>Data table (with days to liquidate)</summary><div class="scroll" id="st-grid-t"></div></details></div>
+    <div class="card"><h3>Sensitivity to the calibration event</h3>
+      <div class="filters"><label>Position <select id="st-size"></select></label></div>
+      <p class="note">Median cost with each event's own k and s, against the calibrated scenarios. The calibrated combined scenario is a typical stress, not a severe one.</p>
+      <div class="chart tall" id="st-sens"></div>
+      <details><summary>Data table</summary><div class="scroll" id="st-sens-t"></div></details></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Monte Carlo: mean cost by AMFI category</h3><p class="note" id="st-mc-note"></p><div class="chart" id="st-mc"></div>
+      <details><summary>Data table</summary><div class="scroll" id="st-mc-t"></div></details></div>
+    <div class="card"><h3>Monte Carlo cost relative to the one-shot formula</h3><p class="note">Selling at most 10% of each day's volume over several days lowers square-root impact on large positions.</p><div class="chart" id="st-ratio"></div>
+      <details><summary>Data table</summary><div class="scroll" id="st-ratio-t"></div></details></div>
+  </div>
+  <div class="src">Source: <code>gold/scenarios</code>, <code>gold/mc_summary</code>, <code>configs/mc_universe.csv</code>, <code>reports/tables/stress_event_sensitivity.csv</code>, <code>stress_calibration.csv</code></div>
+</section>
+
+<section role="tabpanel" id="t-bench" aria-labelledby="b-bench">
+  <h2>Benchmarks: Spark vs single-node engines</h2>
+  <p class="lede" id="be-lede"></p>
+  <div id="be-body">
+  <div class="grid2">
+    <div class="card"><h3>E1/E9 · Daily features: runtime vs data size</h3><p class="note" id="be-e1-note"></p><div class="chart" id="be-e1"></div>
+      <details><summary>Data table</summary><div class="scroll" id="be-e1-t"></div></details></div>
+    <div class="card"><h3>E2 · Strong scaling on the standalone cluster</h3><p class="note">Workers × cores per worker, same total memory. Dashed: ideal.</p><div class="chart" id="be-e2"></div>
+      <details><summary>Data table</summary><div class="scroll" id="be-e2-t"></div></details></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>E3 · Weak scaling (Monte Carlo, P = 100 per core)</h3><p class="note">Ideal = 1: the time stays flat as work and cores grow together.</p><div class="chart short" id="be-e3"></div></div>
+    <div class="card"><h3>E5 · Shuffle partitions × storage layout</h3><p class="note">Daily features, full panel; AQE partition coalescing off.</p><div class="chart short" id="be-e5"></div>
+      <details><summary>Data table</summary><div class="scroll" id="be-e5-t"></div></details></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>E4 · File format</h3><div class="chart short" id="be-e4"></div></div>
+    <div class="card"><h3>E6 · Caching</h3><div class="chart short" id="be-e6"></div></div>
+    <div class="card"><h3>E7 · Join strategy</h3><div class="chart short" id="be-e7"></div></div>
+    <div class="card"><h3>E8 · Adaptive query execution</h3><div class="chart short" id="be-e8"></div></div>
+    <div class="card"><h3>E1 · Monte Carlo throughput</h3><div class="chart short" id="be-mc"></div></div>
+  </div>
+  </div>
+  <div class="src">Source: <code>reports/benchmarks/results.jsonl</code> (tables in <code>reports/benchmarks/summary.md</code>)</div>
+</section>
+
+<section role="tabpanel" id="t-stock" aria-labelledby="b-stock">
+  <h2>Stock lookup</h2>
+  <p class="lede">Type a symbol to see a stock's fragility rank in each split, its realised deterioration in the test event and its stressed cost.</p>
+  <div class="filters"><label>Symbol <input type="search" id="lk-input" list="lk-list" placeholder="e.g. RELIANCE" autocomplete="off"></label><datalist id="lk-list"></datalist><span class="muted" id="lk-status"></span></div>
+  <div class="card" id="lk-card"><div class="empty">No stock selected.</div></div>
+</section>
+
+</main>
+</div>
+<script>/*__PLOTLY__*/</script>
+<script type="application/json" id="lf-data">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("lf-data").textContent);
+const THEMES = {
+  light: {surface: "#ffffff", text: "#191919", text2: "#666666", grid: "#e6e6e6", neutral: "#efefef",
+          event: "rgba(102,102,102,0.12)", series: ["#257de0", "#f47230", "#00b894", "#f2a600"]},
+  dark: {surface: "#191919", text: "#efefef", text2: "#9c9c9c", grid: "#333333", neutral: "#383838",
+         event: "rgba(156,156,156,0.16)", series: ["#338ced", "#e76624", "#00a888", "#d28e05"]},
+};
+// no toolbar (it covered legends); drag to zoom and double-click to reset still work
+const CONFIG = {displaylogo: false, responsive: true, displayModeBar: false};
+const SIZE_TICKS = {tickvals: [0.005, 0.01, 0.02, 0.05, 0.1, 0.25], ticktext: ["0.5%", "1%", "2%", "5%", "10%", "25%"]};
+const SCORES = ["equal", "pca", "supervised", "adv"];
+const SCORE_LABEL = {equal: "Score (equal)", pca: "Score (PCA)", supervised: "Score (supervised)",
+  adv: "ADV-only baseline"};
+const SCEN = ["normal", "vol_shock", "volume_shock", "combined"];
+const SCEN_LABEL = {normal: "normal", vol_shock: "volatility shock", volume_shock: "volume shock",
+  combined: "combined"};
+const ENGINES = ["spark", "pandas", "polars", "duckdb"];
+
+function mode() {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+const T = () => THEMES[mode()];
+const pct = (x, d = 2) => x == null ? "–" : (100 * x).toFixed(d) + "%";
+const num = (x, d = 2) => x == null ? "–" : Number(x).toFixed(d);
+const int = x => x == null ? "–" : Math.round(x).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+function layout(extra = {}) {
+  const t = T();
+  const axis = {gridcolor: t.grid, linecolor: t.grid, zeroline: false, tickfont: {color: t.text2, size: 11},
+                title: {font: {color: t.text2, size: 11}}, automargin: true};
+  const base = {
+    paper_bgcolor: t.surface, plot_bgcolor: t.surface, font: {family: "system-ui, sans-serif", color: t.text, size: 12},
+    margin: {l: 56, r: 16, t: 28, b: 44}, hovermode: "closest", barcornerradius: 4, bargap: 0.25, bargroupgap: 0.08,
+    legend: {orientation: "h", x: 0, y: 1.12, font: {color: t.text, size: 11}},
+    hoverlabel: {bgcolor: t.surface, bordercolor: t.grid, font: {color: t.text, size: 12}},
+    xaxis: {...axis}, yaxis: {...axis},
+  };
+  for (const [k, v] of Object.entries(extra)) {
+    base[k] = (k.startsWith("xaxis") || k.startsWith("yaxis")) ? {...axis, ...v, title: {font: {color: t.text2, size: 11}, ...(v.title || {})}} : v;
+  }
+  return base;
+}
+function draw(id, traces, lay) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!traces || !traces.length) { el.innerHTML = '<div class="empty">Not built yet.</div>'; return; }
+  Plotly.react(el, traces, layout(lay), CONFIG);
+}
+const line = (i, extra = {}) => ({mode: "lines+markers", line: {width: 2, color: T().series[i]},
+  marker: {size: 8, color: T().series[i], line: {width: 2, color: T().surface}}, ...extra});
+const bars = (i, extra = {}) => ({type: "bar", marker: {color: T().series[i], line: {width: 2, color: T().surface}}, ...extra});
+
+function table(rows, cols) {
+  if (!rows || !rows.length) return '<div class="empty">No data.</div>';
+  const head = cols.map(c => `<th class="${c.l ? "l" : ""}">${esc(c.h)}</th>`).join("");
+  const body = rows.map(r => "<tr>" + cols.map(c => `<td class="${c.l ? "l" : ""}">${c.f ? c.f(r[c.k], r) : esc(r[c.k])}</td>`).join("") + "</tr>").join("");
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+const eventLabel = id => ((D.market && D.market.events) || []).find(e => e.id === id)?.label || id;
+const splitIds = () => Object.keys((D.scores && D.scores.splits) || {}).sort();
+const splitTest = sp => ((D.market && D.market.splits) || []).find(s => s.id === sp)?.test;
+
+// ------------------------------------------------------------ overview
+function renderOverview() {
+  const o = D.overview || {};
+  const nSplit = splitIds().map(sp => D.scores.splits[sp].ids.length);
+  const tiles = [
+    [int(o.security_days), "security-days in Silver"],
+    [int(o.equity_securities), "equity securities"],
+    [int(o.trading_days), `trading days, ${o.first ?? "?"} – ${o.last ?? "?"}`],
+    [String(((D.market && D.market.events) || []).length), "stress events"],
+    [nSplit.length ? `${int(Math.min(...nSplit))}–${int(Math.max(...nSplit))}` : "–", "stocks scored per split"],
+  ];
+  setHTML("ov-tiles", tiles.map(([v, k]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join(""));
+
+  const v = D.validation && D.validation.summary;
+  if (v) {
+    const get = (sp, s, test) => v.find(r => r.split === sp && r.score === s && r.test === test);
+    const rows = splitIds().map(sp => ({split: sp, event: eventLabel(splitTest(sp)),
+      equal: get(sp, "equal", "spearman_amihud"), adv: get(sp, "adv", "spearman_amihud"),
+      sup: get(sp, "supervised", "spearman_amihud"), ols: get(sp, "equal", "ols_hc3")}));
+    const ci = r => r ? `${num(r.estimate)} <span class="muted">[${num(r.lo)}, ${num(r.hi)}]</span>` : "–";
+    setHTML("ov-rq1", table(rows, [
+      {h: "Split → test event", k: "split", l: 1, f: (x, r) => `${esc(x)} → ${esc(r.event)}`},
+      {h: "Score (equal)", k: "equal", f: ci}, {h: "ADV baseline", k: "adv", f: ci},
+      {h: "Supervised", k: "sup", f: r => r ? num(r.estimate) : "–"},
+      {h: "t beyond size", k: "ols", f: r => r ? num(r.t) : "–"}]) +
+      '<ul class="findings"><li>The score ranks later deterioration in three of four events, about as well as ADV alone. In COVID 2020 every pre-event measure has the opposite sign.</li>' +
+      '<li>After controlling for market cap and sector, the equal-weight score adds nothing. The supervised score keeps a positive effect, and its weights are specific to the event they were fitted on.</li></ul>');
+  } else setHTML("ov-rq1", '<div class="empty">Validation not built yet.</div>');
+
+  const b = D.benchmarks;
+  if (b && b.e1) {
+    const maxRows = Math.max(...b.e1.map(r => r.rows));
+    const at = b.e1.filter(r => r.rows === maxRows).sort((a, c) => a.seconds - c.seconds);
+    const items = at.map(r => `<li><b>${esc(r.engine)}</b> ${num(r.seconds, 1)} s</li>`).join("");
+    const e2 = (b.e2 || []).filter(r => r.cores === Math.max(...(b.e2 || []).map(x => x.cores)));
+    const sp = e2.map(r => `${esc(r.workload)} ${num(r.speedup, 1)}×`).join(", ");
+    setHTML("ov-rq2", `<p class="finding">At ${int(maxRows)} security-days (the full panel):</p><ul class="findings">${items}</ul>` +
+      (b.spark_startup_s != null ? `<p class="finding muted">Spark also needs about ${num(b.spark_startup_s, 1)} s to start a session, which is not included above.</p>` : "") +
+      (sp ? `<p class="finding">Speed-up at 8 cores (E2): ${sp}.</p>` : ""));
+  } else setHTML("ov-rq2", '<div class="empty">Benchmarks not run yet (<code>make bench</code>).</div>');
+}
+
+// ------------------------------------------------------------ market
+function eventShapes(yref = "paper") {
+  const t = T();
+  return ((D.market && D.market.events) || []).map(e => ({type: "rect", xref: "x", yref, x0: e.start, x1: e.end, y0: 0, y1: 1,
+    fillcolor: t.event, line: {width: 0}, layer: "below"}));
+}
+function renderMarket() {
+  const m = D.market;
+  if (!m) { ["mk-nifty", "mk-dd", "mk-vix"].forEach(id => draw(id, [])); return; }
+  const t = T();
+  // labels on three rows above the plot, so neighbouring events do not overlap
+  const ann = m.events.map((e, i) => ({x: e.start, y: 1, yref: "paper", xref: "x", text: esc(e.label), showarrow: false,
+    xanchor: "left", yanchor: "bottom", font: {size: 10, color: t.text2}, yshift: 2 + 13 * (i % 3)}));
+  draw("mk-nifty", [{x: m.date, y: m.nifty, ...line(0, {mode: "lines"}), name: "NIFTY 50",
+    hovertemplate: "%{x}<br>NIFTY 50 %{y:,.0f}<extra></extra>"}],
+    {shapes: eventShapes(), annotations: ann, showlegend: false, hovermode: "x",
+     yaxis: {title: {text: "index level (log scale)"}, type: "log", tickvals: [2000, 3000, 5000, 10000, 20000, 30000], tickformat: ","},
+     margin: {l: 64, r: 16, t: 52, b: 36}});
+  // gold/regimes stores the drawdown as a negative return from the running peak
+  const dd = m.drawdown.map(v => v == null ? null : -Math.abs(v));
+  draw("mk-dd", [{x: m.date, y: dd, ...line(0, {mode: "lines"}), name: "drawdown",
+    hovertemplate: "%{x}<br>%{y:.1%} from the peak<extra></extra>"}],
+    {shapes: [...eventShapes(), {type: "line", xref: "paper", x0: 0, x1: 1, y0: -m.threshold, y1: -m.threshold,
+      line: {color: t.text2, width: 1, dash: "dash"}}], showlegend: false, hovermode: "x",
+     yaxis: {tickformat: ".0%", title: {text: "from the running peak"}}});
+  draw("mk-vix", [{x: m.date, y: m.vix, ...line(0, {mode: "lines"}), name: "India VIX", connectgaps: false,
+    hovertemplate: "%{x}<br>VIX %{y:.1f}<extra></extra>"}],
+    {shapes: eventShapes(), showlegend: false, hovermode: "x", yaxis: {title: {text: "VIX"}}});
+  const rows = m.events.map(e => {
+    const sp = m.splits.filter(s => s.test === e.id).map(s => `${s.id}: trained ${s.train[0]} → ${s.train[1]}`).join("; ");
+    return {...e, split: sp || "calibration only"};
+  });
+  setHTML("mk-table", table(rows, [{h: "Event", k: "label", l: 1}, {h: "Start", k: "start", l: 1}, {h: "End", k: "end", l: 1},
+    {h: "Dating rule", k: "method", l: 1}, {h: "Test event of", k: "split", l: 1}]));
+}
+
+// ------------------------------------------------------------ score
+function renderScore() {
+  const s = D.scores;
+  if (!s) { draw("sc-hist", []); draw("sc-weights", []); return; }
+  const sp = document.getElementById("sc-split").value, meth = document.getElementById("sc-method").value;
+  const d = s.splits[sp];
+  const sym = D.securities.symbol, cat = D.securities.category;
+  document.getElementById("sc-note").textContent = `${int(d.ids.length)} stocks · ${sp} trained ${(D.market?.splits || []).find(x => x.id === sp)?.train.join(" → ") ?? ""} · test event ${eventLabel(splitTest(sp))}`;
+  draw("sc-hist", [{type: "histogram", x: d[meth], nbinsx: 50, marker: {color: T().series[0], line: {width: 1, color: T().surface}},
+    hovertemplate: "score %{x}<br>%{y} stocks<extra></extra>", name: meth}],
+    {showlegend: false, xaxis: {title: {text: `${meth} score (higher = more fragile)`}}, yaxis: {title: {text: "stocks"}}, bargap: 0.04});
+  const comps = ["level", "variability", "tail", "beta", "delivery", "spread"];
+  const w = s.weights.filter(r => r.split_id === sp);
+  const traces = ["equal", "pca", "supervised"].map((m, i) => bars(i, {name: m, x: comps,
+    y: comps.map(c => (w.find(r => r.method === m && r.component === c) || {}).weight ?? null),
+    hovertemplate: `${m}: %{x} %{y:.3f}<extra></extra>`}));
+  draw("sc-weights", traces, {barmode: "group", yaxis: {title: {text: "weight"}, zeroline: true, zerolinecolor: T().text2}});
+  setHTML("sc-weights-t", table(comps.map(c => ({c, ...Object.fromEntries(["equal", "pca", "supervised"].map(m => [m, (w.find(r => r.method === m && r.component === c) || {}).weight]))})),
+    [{h: "Component", k: "c", l: 1}, {h: "equal", k: "equal", f: x => num(x, 3)}, {h: "pca", k: "pca", f: x => num(x, 3)}, {h: "supervised", k: "supervised", f: x => num(x, 3)}]));
+  const order = d.ids.map((id, i) => ({sym: sym[id], cat: cat[id], score: d[meth][i], rank: d["rank_" + meth][i]}))
+    .filter(r => r.score != null).sort((a, b) => b.score - a.score);
+  const cols = [{h: "Symbol", k: "sym", l: 1}, {h: "AMFI category", k: "cat", l: 1, f: x => esc(x ?? "–")},
+    {h: "Score", k: "score", f: x => num(x, 3)}, {h: "Percentile", k: "rank", f: x => pct(x, 1)}];
+  setHTML("sc-top", table(order.slice(0, 15), cols));
+  setHTML("sc-bottom", table(order.slice(-15).reverse(), cols));
+}
+
+// ------------------------------------------------------------ validation
+function renderValidation() {
+  const v = D.validation;
+  if (!v) { ["va-rho", "va-dec", "va-scatter"].forEach(id => draw(id, [])); return; }
+  const test = document.getElementById("va-test").value, sp = document.getElementById("va-split").value;
+  const splits = splitIds();
+  const xs = splits.map(x => `${x} · ${eventLabel(splitTest(x))}`);
+  const traces = SCORES.map((s, i) => {
+    const rows = splits.map(x => v.summary.find(r => r.split === x && r.score === s && r.test === test));
+    return {type: "scatter", mode: "markers", name: SCORE_LABEL[s], x: xs, y: rows.map(r => r?.estimate ?? null),
+      error_y: {type: "data", symmetric: false, array: rows.map(r => r && r.hi != null ? r.hi - r.estimate : null),
+                arrayminus: rows.map(r => r && r.lo != null ? r.estimate - r.lo : null), color: T().series[i], thickness: 2, width: 0},
+      marker: {size: 10, color: T().series[i], line: {width: 2, color: T().surface}}, offsetgroup: s,
+      customdata: rows.map(r => r ? [r.lo, r.hi, r.n] : [null, null, null]),
+      hovertemplate: `${SCORE_LABEL[s]}<br>%{x}<br>ρ %{y:.3f} [%{customdata[0]:.3f}, %{customdata[1]:.3f}], n %{customdata[2]}<extra></extra>`};
+  });
+  draw("va-rho", traces, {scattermode: "group", scattergap: 0.5, yaxis: {title: {text: "Spearman ρ"}, zeroline: true, zerolinecolor: T().text2, zerolinewidth: 1}});
+  const trows = v.summary.filter(r => r.test === test);
+  setHTML("va-rho-t", table(trows, [{h: "Split", k: "split", l: 1}, {h: "Score", k: "score", l: 1}, {h: "ρ", k: "estimate", f: x => num(x, 3)},
+    {h: "CI low", k: "lo", f: x => num(x, 3)}, {h: "CI high", k: "hi", f: x => num(x, 3)}, {h: "p", k: "p", f: x => x == null ? "–" : Number(x).toPrecision(2)}, {h: "n", k: "n", f: int}]));
+  const dec = (v.deciles || []).filter(r => r.split === sp);
+  draw("va-dec", ["equal", "adv"].map((s, i) => { const r = dec.filter(x => x.score === s);
+    return bars(i === 0 ? 0 : 1, {name: SCORE_LABEL[s], x: r.map(x => x.decile), y: r.map(x => x.mean),
+      hovertemplate: `${SCORE_LABEL[s]}<br>decile %{x}: %{y:.3f}<extra></extra>`}); }),
+    {barmode: "group", xaxis: {title: {text: "pre-event decile (10 = most fragile)"}, dtick: 1}, yaxis: {title: {text: "mean Δ log Amihud"}, zeroline: true, zerolinecolor: T().text2}});
+  const decRows = [...new Set(dec.map(x => x.decile))].sort((a, b) => a - b).map(k => ({decile: k,
+    equal: (dec.find(x => x.decile === k && x.score === "equal") || {}).mean, adv: (dec.find(x => x.decile === k && x.score === "adv") || {}).mean}));
+  setHTML("va-dec-t", table(decRows, [{h: "Decile", k: "decile", l: 1}, {h: "Score (equal)", k: "equal", f: x => num(x, 3)}, {h: "ADV-only baseline", k: "adv", f: x => num(x, 3)}]));
+  const f = v.frame && v.frame[sp];
+  if (f) {
+    const rhoRow = v.summary.find(r => r.split === sp && r.score === "equal" && r.test === "spearman_amihud");
+    document.getElementById("va-sc-note").textContent = `Equal-weight score, ${int(f.ids.length)} stocks${rhoRow ? ` · ρ = ${num(rhoRow.estimate, 3)}` : ""}`;
+    draw("va-scatter", [{type: "scattergl", mode: "markers", x: f.score_equal, y: f.amihud, name: "stocks",
+      text: f.ids.map(i => D.securities.symbol[i]), marker: {size: 6, color: T().series[0], opacity: 0.45},
+      hovertemplate: "%{text}<br>score %{x:.2f}<br>Δ log Amihud %{y:.2f}<extra></extra>"}],
+      {showlegend: false, xaxis: {title: {text: "pre-event fragility score (equal)"}}, yaxis: {title: {text: "Δ log Amihud in the event"}, zeroline: true, zerolinecolor: T().text2}});
+  } else draw("va-scatter", []);
+  const ols = v.summary.filter(r => r.test === "ols_hc3" || r.test === "ols_hc3_classified");
+  const keyed = {};
+  ols.forEach(r => { const k = `${r.split}|${r.test}`; (keyed[k] = keyed[k] || {split: r.split, test: r.test})[r.score] = r.t; });
+  const tcell = x => x == null ? "–" : `<span style="font-weight:${Math.abs(x) >= 2 ? 600 : 400}">${num(x, 2)}</span>`;
+  setHTML("va-ols", table(Object.values(keyed), [{h: "Split", k: "split", l: 1, f: x => `${esc(x)} · ${esc(eventLabel(splitTest(x)))}`},
+    {h: "Sample", k: "test", l: 1, f: x => x === "ols_hc3" ? "all scored stocks" : "sector-classified only"},
+    ...SCORES.map(s => ({h: SCORE_LABEL[s], k: s, f: tcell}))]));
+}
+
+// ------------------------------------------------------------ stress
+function renderStress() {
+  const s = D.stress;
+  if (!s) { ["st-grid", "st-sens", "st-mc", "st-ratio"].forEach(id => draw(id, [])); return; }
+  const c = s.calibrated;
+  setHTML("st-tiles", [[num(c.k, 2), "k · volatility multiplier"], [pct(c.s, 0), "s · ADV cut"],
+    [num(c.sigma_v, 2), "σ_v · volume dispersion (MC)"], [num(c.sigma_s, 2), "σ_s · volatility dispersion (MC)"],
+    [String(s.y), "Y · impact coefficient (base)"]].map(([v, k]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join(""));
+  draw("st-grid", SCEN.map((sc, i) => { const r = s.grid.filter(x => x.scenario === sc).sort((a, b) => a.size - b.size);
+    return line(i, {name: SCEN_LABEL[sc], x: r.map(x => x.size), y: r.map(x => x.cost_median), customdata: r.map(x => [x.cost_p90, x.days_p10]),
+      hovertemplate: `${SCEN_LABEL[sc]}<br>%{x:.1%} of ADV<br>median %{y:.2%} · p90 %{customdata[0]:.2%}<br>%{customdata[1]} days at 10%<extra></extra>`}); }),
+    {xaxis: {type: "log", ...SIZE_TICKS, title: {text: "position, share of 20-day ADV"}}, yaxis: {tickformat: ".1%", title: {text: "median cost, % of position"}}});
+  setHTML("st-grid-t", table(s.grid, [{h: "Scenario", k: "scenario", l: 1}, {h: "Size", k: "size", f: x => pct(x, 1)}, {h: "Median", k: "cost_median", f: x => pct(x)},
+    {h: "p90", k: "cost_p90", f: x => pct(x)}, {h: "Days (p=10%)", k: "days_p10", f: int}, {h: "Days (p=20%)", k: "days_p20", f: int}, {h: "Stock-days", k: "stock_days", f: int}]));
+  const sens = s.sensitivity;
+  if (sens) {
+    const size = +document.getElementById("st-size").value;
+    const r = sens.filter(x => Math.abs(x.size - size) < 1e-9).sort((a, b) => a.cost_median - b.cost_median);
+    const lab = x => x.scenario.startsWith("event:") ? eventLabel(x.scenario.slice(6)) : `calibrated: ${SCEN_LABEL[x.scenario]}`;
+    const grp = [["calibrated scenario", r.filter(x => !x.scenario.startsWith("event:")), 0], ["single event's own k and s", r.filter(x => x.scenario.startsWith("event:")), 1]];
+    draw("st-sens", grp.map(([name, rows, i]) => bars(i, {name, orientation: "h", y: rows.map(lab), x: rows.map(x => x.cost_median),
+      customdata: rows.map(x => [x.k, x.s, x.vs_combined, x.days_p10]),
+      hovertemplate: "%{y}<br>median %{x:.2%} (%{customdata[2]:.2f}× combined)<br>k %{customdata[0]:.2f}, s %{customdata[1]:.0%}, %{customdata[3]} days at 10%<extra></extra>"})),
+      {barmode: "overlay", margin: {l: 170, r: 16, t: 28, b: 44}, xaxis: {tickformat: ".1%", title: {text: "median cost, % of position"}},
+       yaxis: {categoryorder: "array", categoryarray: r.map(lab)}});
+    setHTML("st-sens-t", table(r, [{h: "Scenario", k: "scenario", l: 1, f: (x, row) => esc(lab(row))}, {h: "k", k: "k", f: x => num(x, 2)}, {h: "s", k: "s", f: x => pct(x, 0)},
+      {h: "Median", k: "cost_median", f: x => pct(x)}, {h: "p90", k: "cost_p90", f: x => pct(x)}, {h: "× combined", k: "vs_combined", f: x => num(x, 2)}, {h: "Days (10%)", k: "days_p10", f: int}]));
+  } else { draw("st-sens", []); setHTML("st-sens-t", ""); }
+  if (s.mc) {
+    const size = +document.getElementById("st-size").value;
+    const cats = ["Large Cap", "Mid Cap", "Small Cap"];
+    document.getElementById("st-mc-note").textContent = `P = ${int(s.mc_P)} paths per stock-month, 500 stocks × 60 month-ends, position ${pct(size, 1)} of ADV.`;
+    draw("st-mc", cats.map((ct, i) => { const r = s.mc.filter(x => x.category === ct && Math.abs(x.size - size) < 1e-9);
+      return bars(i, {name: ct, x: SCEN.map(sc => SCEN_LABEL[sc]), y: SCEN.map(sc => (r.find(x => x.scenario === sc) || {}).cost_mean ?? null),
+        hovertemplate: `${ct}<br>%{x}: mean %{y:.2%}<extra></extra>`}); }),
+      {barmode: "group", yaxis: {tickformat: ".1%", title: {text: "mean cost, % of position"}}});
+    setHTML("st-mc-t", table(s.mc.filter(x => Math.abs(x.size - size) < 1e-9), [{h: "Category", k: "category", l: 1}, {h: "Scenario", k: "scenario", l: 1},
+      {h: "Mean cost", k: "cost_mean", f: x => pct(x)}, {h: "Median p95", k: "cost_p95", f: x => pct(x)}, {h: "Mean days", k: "days_mean", f: x => num(x, 1)}, {h: "Stock-months", k: "rows", f: int}]));
+  } else draw("st-mc", []);
+  if (s.mc_ratio) {
+    draw("st-ratio", [...SCEN.map((sc, i) => { const r = s.mc_ratio.filter(x => x.scenario === sc).sort((a, b) => a.size - b.size);
+      return line(i, {name: SCEN_LABEL[sc], x: r.map(x => x.size), y: r.map(x => x.mc_over_deterministic),
+        hovertemplate: `${SCEN_LABEL[sc]}<br>%{x:.1%} of ADV: %{y:.2f}×<extra></extra>`}); })],
+      {shapes: [{type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1, line: {color: T().text2, width: 1, dash: "dash"}}],
+       xaxis: {type: "log", ...SIZE_TICKS, title: {text: "position, share of 20-day ADV"}}, yaxis: {title: {text: "MC mean ÷ deterministic cost"}}});
+    setHTML("st-ratio-t", table(s.mc_ratio, [{h: "Scenario", k: "scenario", l: 1, f: x => esc(SCEN_LABEL[x] ?? x)}, {h: "Size", k: "size", f: x => pct(x, 1)},
+      {h: "MC ÷ deterministic (median)", k: "mc_over_deterministic", f: x => num(x, 3)}, {h: "Stock-months", k: "rows", f: int}]));
+  } else draw("st-ratio", []);
+}
+
+// ------------------------------------------------------------ benchmarks
+function smallBars(id, rows, key, labels) {
+  if (!rows) { draw(id, []); return; }
+  draw(id, [bars(0, {x: rows.map(r => labels ? (labels[String(r[key])] ?? String(r[key])) : String(r[key])), y: rows.map(r => r.seconds),
+    hovertemplate: "%{x}: %{y:.2f} s<extra></extra>", name: "seconds"})],
+    {showlegend: false, yaxis: {title: {text: "seconds (median)"}, rangemode: "tozero"}, margin: {l: 52, r: 12, t: 12, b: 44}});
+}
+function renderBench() {
+  const b = D.benchmarks;
+  const lede = document.getElementById("be-lede");
+  if (!b) { lede.textContent = "Benchmarks have not been run on this machine yet: run make bench on AC power (about 2 hours)."; document.getElementById("be-body").style.display = "none"; return; }
+  lede.textContent = `One host (8 cores used), warm OS page cache, power: ${b.power.join(", ") || "not recorded"}; git ${b.git.join(", ")}.` + (b.failed ? ` ${b.failed} configuration(s) failed and are left out.` : "");
+  if (b.e1) {
+    draw("be-e1", ENGINES.map((e, i) => { const r = b.e1.filter(x => x.engine === e).sort((a, c) => a.rows - c.rows);
+      return line(i, {name: e, x: r.map(x => x.rows), y: r.map(x => x.seconds), hovertemplate: `${e}<br>%{x:,} rows: %{y:.2f} s<extra></extra>`}); }),
+      {xaxis: {type: "log", title: {text: "input rows (security-days)"}, tickvals: [3e4, 1e5, 3e5, 1e6, 3e6, 1e7],
+               ticktext: ["30k", "100k", "300k", "1M", "3M", "10M"]},
+       yaxis: {type: "log", title: {text: "seconds"}, tickvals: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200], tickformat: "~g"}});
+    document.getElementById("be-e1-note").textContent = b.spark_startup_s != null ? `Spark times exclude about ${num(b.spark_startup_s, 1)} s of session start-up per process.` : "";
+    const rows = [...new Set(b.e1.map(r => r.rows))].sort((a, c) => a - c).map(n => ({rows: n, ...Object.fromEntries(ENGINES.map(e => [e, (b.e1.find(r => r.rows === n && r.engine === e) || {}).seconds]))}));
+    setHTML("be-e1-t", table(rows, [{h: "Rows", k: "rows", l: 1, f: int}, ...ENGINES.map(e => ({h: e, k: e, f: x => num(x, 2)}))]));
+  } else draw("be-e1", []);
+  if (b.e2) {
+    const wl = [...new Set(b.e2.map(r => r.workload))];
+    const cores = [...new Set(b.e2.map(r => r.cores))].sort((a, c) => a - c);
+    draw("be-e2", [...wl.map((w, i) => { const r = b.e2.filter(x => x.workload === w).sort((a, c) => a.cores - c.cores);
+      return line(i, {name: w, x: r.map(x => x.cores), y: r.map(x => x.speedup), customdata: r.map(x => [x.efficiency, x.seconds]),
+        hovertemplate: `${w}<br>%{x} cores: %{y:.2f}× (efficiency %{customdata[0]:.2f}, %{customdata[1]:.1f} s)<extra></extra>`}); }),
+      {x: cores, y: cores, mode: "lines", name: "ideal", line: {color: T().text2, width: 1, dash: "dash"}, hoverinfo: "skip"}],
+      {xaxis: {title: {text: "total cores"}, tickvals: cores}, yaxis: {title: {text: "speed-up T(1)/T(n)"}, rangemode: "tozero"}});
+    setHTML("be-e2-t", table(b.e2, [{h: "Workload", k: "workload", l: 1}, {h: "Cores", k: "cores"}, {h: "Seconds", k: "seconds", f: x => num(x, 2)},
+      {h: "Speed-up", k: "speedup", f: x => num(x, 2)}, {h: "Efficiency", k: "efficiency", f: x => num(x, 2)}]));
+  } else draw("be-e2", []);
+  if (b.e3) {
+    draw("be-e3", [line(0, {name: "Monte Carlo", x: b.e3.map(r => r.cores), y: b.e3.map(r => r.efficiency), customdata: b.e3.map(r => [r.P, r.seconds]),
+      hovertemplate: "%{x} cores, P = %{customdata[0]}: %{customdata[1]:.1f} s, efficiency %{y:.2f}<extra></extra>"})],
+      {showlegend: false, shapes: [{type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1, line: {color: T().text2, width: 1, dash: "dash"}}],
+       xaxis: {title: {text: "total cores"}, tickvals: b.e3.map(r => r.cores)}, yaxis: {title: {text: "T(1)/T(n)"}, range: [0, 1.15]}});
+  } else draw("be-e3", []);
+  if (b.e5) {
+    const L = {none: "single file", year: "by year", year_bucket: "by year + 16 buckets"};
+    draw("be-e5", Object.keys(L).map((l, i) => { const r = b.e5.filter(x => x.layout === l).sort((a, c) => a.shuffle_partitions - c.shuffle_partitions);
+      return line(i, {name: L[l], x: r.map(x => x.shuffle_partitions), y: r.map(x => x.seconds), hovertemplate: `${L[l]}<br>%{x} partitions: %{y:.2f} s<extra></extra>`}); }).filter(t => t.x.length),
+      {xaxis: {type: "log", title: {text: "spark.sql.shuffle.partitions"}, tickvals: [8, 32, 64, 200, 400]}, yaxis: {title: {text: "seconds"}, rangemode: "tozero"}});
+    const parts = [...new Set(b.e5.map(r => r.shuffle_partitions))].sort((a, c) => a - c);
+    setHTML("be-e5-t", table(parts.map(n => ({n, ...Object.fromEntries(Object.keys(L).map(l => [l, (b.e5.find(r => r.layout === l && r.shuffle_partitions === n) || {}).seconds]))})),
+      [{h: "Shuffle partitions", k: "n", l: 1}, ...Object.entries(L).map(([l, h]) => ({h, k: l, f: x => num(x, 2)}))]));
+  } else draw("be-e5", []);
+  smallBars("be-e4", b.e4, "fmt", {csv: "CSV", parquet: "Parquet", parquet_partitioned: "Parquet, by year"});
+  smallBars("be-e6", b.e6, "cache", {"false": "no cache", "true": "features cached"});
+  smallBars("be-e7", b.e7, "strategy", {cross_broadcast: "broadcast cross join", broadcast_hash: "broadcast hash", sort_merge: "sort-merge"});
+  smallBars("be-e8", b.e8, "aqe", {"true": "AQE on", "false": "AQE off"});
+  if (b.mc) draw("be-mc", [bars(0, {x: b.mc.map(r => `P = ${int(r.P)}`), y: b.mc.map(r => r.paths_per_s / 1e6), customdata: b.mc.map(r => r.seconds),
+    hovertemplate: "%{x}: %{y:.1f}M paths/s (%{customdata:.1f} s)<extra></extra>"})], {showlegend: false, yaxis: {title: {text: "million paths per second"}}, margin: {l: 52, r: 12, t: 12, b: 44}});
+  else draw("be-mc", []);
+}
+
+// ------------------------------------------------------------ stock lookup
+let LOOK = null;
+function lookupIndex() {
+  if (LOOK) return LOOK;
+  LOOK = {bySymbol: new Map(), pos: {}, vpos: {}};
+  if (!D.securities) return LOOK;
+  D.securities.symbol.forEach((s, i) => LOOK.bySymbol.set(String(s).toUpperCase(), i));
+  for (const sp of splitIds()) { LOOK.pos[sp] = new Map(D.scores.splits[sp].ids.map((id, k) => [id, k])); }
+  const fr = (D.validation && D.validation.frame) || {};
+  for (const sp of Object.keys(fr)) { LOOK.vpos[sp] = new Map(fr[sp].ids.map((id, k) => [id, k])); }
+  return LOOK;
+}
+function renderLookup() {
+  const L = lookupIndex();
+  const q = document.getElementById("lk-input").value.trim().toUpperCase();
+  const status = document.getElementById("lk-status");
+  if (!q) { status.textContent = ""; return; }
+  const i = L.bySymbol.get(q);
+  if (i == null) { status.textContent = "No scored stock with that symbol."; return; }
+  status.textContent = "";
+  const fr = (D.validation && D.validation.frame) || {};
+  const rows = splitIds().map(sp => {
+    const k = L.pos[sp].get(i), d = D.scores.splits[sp];
+    const v = fr[sp] && L.vpos[sp] ? L.vpos[sp].get(i) : undefined;
+    const fv = c => (v == null || !fr[sp][c]) ? null : fr[sp][c][v];
+    return {split: sp, event: eventLabel(splitTest(sp)), scored: k != null,
+      eq: k == null ? null : d.rank_equal[k], pca: k == null ? null : d.rank_pca[k], sup: k == null ? null : d.rank_supervised[k],
+      amihud: fv("amihud"), rank: fv("amihud_rank"), cost: fv("stressed_cost")};
+  });
+  const sec = D.securities;
+  document.getElementById("lk-card").innerHTML = `<h3>${esc(sec.symbol[i])} <span class="muted">· ${esc(sec.id[i])} · ${esc(sec.category[i] ?? "no AMFI category")}</span></h3>` +
+    '<p class="note">Percentiles: 100% = most fragile in the split. Deterioration: change in log mean Amihud, 60 days before the event to the event window. Δ rank: change in the stock’s cross-sectional Amihud percentile, in percentage points (D-037). Stressed cost: Phase 9 combined scenario at 10% of ADV, averaged over the event’s trading days (the grid covers 2020–2024).</p>' +
+    table(rows, [{h: "Split → test event", k: "split", l: 1, f: (x, r) => `${esc(x)} → ${esc(r.event)}`},
+      {h: "Equal pct.", k: "eq", f: x => pct(x, 0)}, {h: "PCA pct.", k: "pca", f: x => pct(x, 0)}, {h: "Supervised pct.", k: "sup", f: x => pct(x, 0)},
+      {h: "Δ log Amihud", k: "amihud", f: x => num(x, 2)}, {h: "Δ rank (pp)", k: "rank", f: x => x == null ? "–" : Math.abs(x) < 5e-4 ? "0.0" : (x > 0 ? "+" : "−") + Math.abs(100 * x).toFixed(1)},
+      {h: "Stressed cost", k: "cost", f: x => pct(x)}]);
+}
+
+// ------------------------------------------------------------ wiring
+function fillSelect(id, values, labels) {
+  const el = document.getElementById(id);
+  el.innerHTML = values.map(v => `<option value="${esc(v)}">${esc(labels ? labels(v) : v)}</option>`).join("");
+}
+function renderAll() { renderOverview(); renderMarket(); renderScore(); renderValidation(); renderStress(); renderBench(); }
+function resizeVisible() {
+  document.querySelectorAll("section.active .chart").forEach(el => { if (el.data) Plotly.Plots.resize(el); });
+}
+function init() {
+  const sp = splitIds();
+  fillSelect("sc-split", sp, x => `${x} · ${eventLabel(splitTest(x))}`);
+  fillSelect("va-split", sp, x => `${x} · ${eventLabel(splitTest(x))}`);
+  const sizes = D.stress ? [...new Set(D.stress.grid.map(r => r.size))].sort((a, b) => a - b) : [];
+  fillSelect("st-size", sizes, x => `${pct(x, 1)} of ADV`);
+  const def = sizes.find(x => Math.abs(x - 0.1) < 1e-9);
+  if (def != null) document.getElementById("st-size").value = String(def);
+  if (D.securities) document.getElementById("lk-list").innerHTML = D.securities.symbol.map(s => `<option value="${esc(s)}">`).join("");
+  document.getElementById("sc-split").onchange = document.getElementById("sc-method").onchange = renderScore;
+  document.getElementById("va-test").onchange = document.getElementById("va-split").onchange = renderValidation;
+  document.getElementById("st-size").onchange = renderStress;
+  document.getElementById("lk-input").oninput = renderLookup;
+  const tabs = [...document.querySelectorAll('nav [role="tab"]')];
+  tabs.forEach((b, k) => {
+    b.onclick = () => {
+      tabs.forEach(x => x.setAttribute("aria-selected", String(x === b)));
+      document.querySelectorAll('section[role="tabpanel"]').forEach(p => p.classList.toggle("active", p.id === b.getAttribute("aria-controls")));
+      resizeVisible();
+    };
+    b.onkeydown = e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = tabs[(k + d + tabs.length) % tabs.length]; n.focus(); n.click(); } };
+  });
+  const themeBtn = document.getElementById("theme");
+  const label = () => { themeBtn.textContent = mode() === "dark" ? "Light mode" : "Dark mode"; };
+  themeBtn.onclick = () => { document.documentElement.dataset.theme = mode() === "dark" ? "light" : "dark"; label(); renderAll(); renderLookup(); };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!document.documentElement.dataset.theme) { label(); renderAll(); } });
+  label();
+  // #tab opens a tab; #stock=SYMBOL opens the lookup for that symbol
+  const [hash, arg] = location.hash.slice(1).split("=");
+  renderAll();
+  const t = tabs.find(x => x.id === "b-" + hash);
+  if (t) t.click();
+  if (hash === "stock" && arg) { document.getElementById("lk-input").value = decodeURIComponent(arg); renderLookup(); }
+}
+init();
+</script>
+</body>
+</html>

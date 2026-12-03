@@ -1,7 +1,7 @@
 # Common commands for the Liquidity Fragility project (see CLAUDE.md).
 # Java 17 is found by lf.spark itself (DECISIONS D-007); `make jdk` provides a project-local copy.
 
-.PHONY: setup jdk test lint format ingest silver regimes all figures bench cluster-up cluster-down cluster-status clean
+.PHONY: setup jdk test lint format ingest silver regimes all figures dashboard bench cluster-up cluster-down cluster-status clean
 
 setup: jdk
 	uv sync
@@ -48,12 +48,18 @@ all:
 	uv run python -m lf.stress mc --P 1000
 	uv run python -m lf.validate run
 	uv run python -m lf.streaming demo
+	uv run python -m lf.dashboard build
 
-# Phase 13: every figure in reports/ from Gold and reports/benchmarks/results.jsonl.
+# Phase 13: every figure in reports/ from Gold and reports/benchmarks/results.jsonl, and the dashboard.
 figures:
 	uv run python -m lf.regimes build
 	uv run python -m lf.validate run
 	uv run python -m lf.bench.analyse
+	uv run python -m lf.dashboard build
+
+# Phase 13: reports/dashboard/index.html, one offline page from Gold and reports (D-040).
+dashboard:
+	uv run python -m lf.dashboard build
 
 # Phase 11: E1-E9 as in PLAN.md (D-031, D-036, D-039), about 2 h on AC power (refused on battery).
 # Start it detached: setsid nohup systemd-inhibit --what=idle:sleep make bench > data/meta/bench.log 2>&1 &
