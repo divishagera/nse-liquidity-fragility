@@ -99,13 +99,13 @@ The 2005–2025 rebuild moved most estimates by ≤ 0.03. The main change is the
 
 ## RQ2 — how do processing choices affect runtime and scalability? (Phase 11)
 
-From [`reports/benchmarks/summary.md`](benchmarks/summary.md): medians, one host, Spark local mode, on battery in the balanced power profile (D-031, D-036). The earlier 2016–2025 run is archived and not comparable, because it ran in low-battery power-saver mode.
+**Superseded: being rerun.** This section reports the first 2005–2025 run, now archived in [`reports/benchmarks/archive_2005_2025_v1/`](benchmarks/archive_2005_2025_v1/summary.md). In that run, Spark's features workload did more work than the single-node engines, and E2 ran in local mode rather than on the cluster ([archive README](benchmarks/archive_2005_2025_v1/README.md)). The full E1–E9 rerun replaces it. Its E1 part is complete: at 7.74M rows, DuckDB 9.85 s, Polars 12.98 s, Spark 17.50 s, pandas 29.48 s, and Spark passes pandas between 0.8M and 1.9M rows. The archived run's numbers follow: medians, one host, Spark local mode, on battery in the balanced power profile (D-031, D-036).
 
 | Experiment | Result |
 |---|---|
-| **E1/E9** daily features, 103k → 7.74M rows ([figure](benchmarks/e1_runtime_vs_size.png)) | At 7.74M rows: DuckDB **6.7 s**, Polars 12.7 s, Spark 16.4 s, pandas 25.5 s. **Spark overtakes pandas between 1.9M and 3.9M rows** (pandas grows superlinearly), but stays 2.4× slower than DuckDB and 1.3× slower than Polars. Its marginal cost per million rows (1.9 s) is above DuckDB's (0.8 s) and Polars' (1.7 s), so no crossover with them on one machine. |
+| **E1/E9** daily features, 103k → 7.74M rows ([figure](benchmarks/archive_2005_2025_v1/e1_runtime_vs_size.png)) | At 7.74M rows: DuckDB **6.7 s**, Polars 12.7 s, Spark 16.4 s, pandas 25.5 s. **Spark overtakes pandas between 1.9M and 3.9M rows** (pandas grows superlinearly), but stays 2.4× slower than DuckDB and 1.3× slower than Polars. Its marginal cost per million rows (1.9 s) is above DuckDB's (0.8 s) and Polars' (1.7 s), so no crossover with them on one machine. |
 | **E1** Monte Carlo, P = 10 → 1,000 | 5.9 → 27.3 s; throughput 1.2M → 26.3M paths/s |
-| **E2** strong scaling, 1 → 8 pinned E-cores ([figure](benchmarks/e2_speedup.png)) | Daily features 4.6× (efficiency 0.58); Monte Carlo 4.9× (0.61). Both scale well to 4 cores (3.2×, 3.5×) and flatten at 8. |
+| **E2** strong scaling, 1 → 8 pinned E-cores ([figure](benchmarks/archive_2005_2025_v1/e2_speedup.png)) | Daily features 4.6× (efficiency 0.58); Monte Carlo 4.9× (0.61). Both scale well to 4 cores (3.2×, 3.5×) and flatten at 8. |
 | **E4** file format, read one year from the 2016–2025 copies | CSV 1.72 s / 747 MB read; Parquet 0.40 s / 52 MB; Parquet partitioned by year 0.36 s / 6.2 MB (4.8× faster, 120× fewer bytes than CSV) |
 | **Standalone cluster** (Phase 0b, 2 workers × 2 cores, same host) | Features 98.5 s, MC P = 1,000 95 s on 2016–2025 data, both slower than local[8]; this shows the deployment working, not a speed-up (D-032) |
 | **Streaming** (Phase 12) | Replay of 2020-03-23 into 5-minute windows with a watermark: **256 of 256 windows equal the batch result** (D-034) |
@@ -120,7 +120,7 @@ From [`reports/benchmarks/summary.md`](benchmarks/summary.md): medians, one host
 
 - **Calibration uses test events:** the scenario constants k and s are calibrated on all seven events, including the test events (D-029).
 - **Other weak inputs:** sector labels are today's and cover only about half of the scored stocks (D-030); the liquidity beta is noisy (D-027); the delivery-% sign is contested between PCA and the supervised fits (D-028).
-- **Many tests:** about 50 tests are reported in Phase 10.
+- **Many tests:** 120 tests with p-values are reported in Phase 10 (D-037).
 - **Intraday coverage:** the measures cover only the public dataset (150 stocks, 2017–2020), so they are not part of the score (D-033).
 - **Benchmark conditions:**
   - one host: the standalone cluster's workers share the laptop;
