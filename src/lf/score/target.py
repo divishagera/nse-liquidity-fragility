@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import date
 
+import numpy as np
+import pandas as pd
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
@@ -56,3 +58,14 @@ def deterioration(
     else:
         change = F.col("event_mean") - F.col("pre_mean")
     return j.withColumn("deterioration", change)
+
+
+def rank_change(pre: pd.Series, event: pd.Series) -> pd.Series:
+    """Robustness target (D-037): the change in a stock's cross-sectional percentile rank of the
+    measure, event window minus pre-event window, among the rows that have both values. Ranks
+    run from 1/n to 1 (1 = most illiquid), so the change lies in (-1, 1). Unlike the log
+    change, it does not grow when a measure starts near zero."""
+    ok = pre.notna() & event.notna()
+    out = pd.Series(np.nan, index=pre.index, dtype=float)
+    out[ok] = event[ok].rank(pct=True) - pre[ok].rank(pct=True)
+    return out

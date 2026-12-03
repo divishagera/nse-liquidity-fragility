@@ -61,3 +61,24 @@ def test_amfi_period_and_log():
     assert oos.amfi_period(date(2023, 6, 30)) == "2023H1"
     assert oos._log(np.e) == pytest.approx(1.0)
     assert np.isnan(oos._log(0.0)) and np.isnan(oos._log(None)) and np.isnan(oos._log(np.nan))
+
+
+def test_rank_change_by_hand():
+    from lf.score.target import rank_change
+
+    pre = pd.Series([1.0, 2.0, 3.0, 4.0, np.nan])
+    event = pd.Series([4.0, 3.0, 2.0, 1.0, 9.0])
+    # pre ranks .25 .5 .75 1, event ranks 1 .75 .5 .25 among the four rows with both values
+    assert rank_change(pre, event).tolist()[:4] == pytest.approx([0.75, 0.25, -0.25, -0.75])
+    assert np.isnan(rank_change(pre, event).iloc[4])
+    # a stock whose measure rises 10x while keeping its place has no rank change
+    assert rank_change(pd.Series([1e-6, 1.0]), pd.Series([1e-5, 2.0])).tolist() == [0.0, 0.0]
+
+
+def test_size_control_falls_back_to_traded_value_on_the_mcap_scale():
+    # stocks with both: log mcap = 3 + 2 * log tv exactly, so the missing one gets 3 + 2 * 4
+    mcap = pd.Series([5.0, 7.0, 9.0, np.nan, np.nan])
+    tv = pd.Series([1.0, 2.0, 3.0, 4.0, np.nan])
+    size, source = oos.size_control(mcap, tv)
+    assert size.tolist()[:4] == pytest.approx([5.0, 7.0, 9.0, 11.0]) and np.isnan(size.iloc[4])
+    assert source.tolist()[:4] == ["amfi"] * 3 + ["traded_value"] and pd.isna(source.iloc[4])

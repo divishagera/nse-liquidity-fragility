@@ -66,7 +66,7 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
 | 8 | Fragility score | ✅ | S1–S4: 1,298–1,540 stocks; leakage test passes; supervised R² 0.02–0.16, S4 weights reverse (D-028, D-036) |
 | 9 | Cost model + scenarios + Monte Carlo | ✅ | 7 events 2008–2024: k 1.13, s 0.33 (GFC s 0.74); grid 52.4M rows in 16 s; MC P=1,000 (718M paths) in 32 s, reproducible (D-029, D-036) |
-| 10 | Validation | ✅ | ρ: S1 −0.15 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; no effect beyond size except supervised (D-030, D-036) |
+| 10 | Validation | ✅ | ρ: S1 −0.15 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; beyond size: equal nothing, PCA negative, supervised positive; rank target ≈ 0 in S2–S4 (D-030, D-036, D-037) |
 | 11 | Benchmarks | ✅ | 7.74M rows: DuckDB 6.7 s, Polars 12.7, Spark 16.4, pandas 25.5 (Spark passes pandas at 2–4M rows); E2 4.6–4.9x on 8 cores; E4 Parquet 4.8x CSV (D-031, D-036) |
 | 12 | Streaming replay (stretch) | ✅ | minute-file replayer + 5-min windows/watermark; stream = batch (256/256 windows on 2020-03-23) (D-034) |
 | 13 | Report assets | ✅ | make all (~11 min), make figures (all 5 regenerated after deletion), make bench, README, reports/SUMMARY.md on 2005–2025 (D-036) |

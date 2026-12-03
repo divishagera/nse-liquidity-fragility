@@ -18,6 +18,7 @@ import pandas as pd  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
 from lf.config import load_yaml, paths  # noqa: E402
+from lf.silver.build import write_table  # noqa: E402
 from lf.silver.quality import _md as md_table  # noqa: E402
 from lf.spark import get_spark  # noqa: E402
 from lf.validate import oos, regress, stats  # noqa: E402
@@ -37,6 +38,9 @@ def run_split(df: pd.DataFrame, split_id: str) -> tuple[list[dict], pd.DataFrame
                      **stats.spearman_ci(d[col], d["amihud"])})  # fmt: skip
         if s in ROBUST:
             continue
+        r = df.dropna(subset=[col, "amihud_rank"])
+        rows.append({"split": split_id, "score": s, "test": "spearman_amihud_rank",
+                     **stats.spearman_ci(r[col], r["amihud_rank"])})  # fmt: skip
         rows.append({"split": split_id, "score": s, "test": "top_minus_bottom_decile",
                      **stats.top_bottom(d[col], d["amihud"])})  # fmt: skip
         dec.append(stats.deciles(d[col], d["amihud"]).assign(split=split_id, score=s))
@@ -47,6 +51,12 @@ def run_split(df: pd.DataFrame, split_id: str) -> tuple[list[dict], pd.DataFrame
             e = df.dropna(subset=[col, tgt])
             rows.append({"split": split_id, "score": s, "test": test,
                          **stats.spearman_ci(e[col], e[tgt], n_boot=200)})  # fmt: skip
+    c = df.dropna(subset=["score_adv", "log_mcap"])
+    rows.append({"split": split_id, "score": "adv", "test": "collinearity_adv_mcap",
+                 **stats.spearman_ci(c["score_adv"], c["log_mcap"], n_boot=200)})  # fmt: skip
+    rows.append({"split": split_id, "score": "-", "test": "size_fallback_traded_value",
+                 "estimate": float((df["size_source"] == "traded_value").sum()),
+                 "n": int(df["size_source"].notna().sum())})  # fmt: skip
     return rows, pd.concat(dec, ignore_index=True)
 
 
@@ -134,6 +144,9 @@ def main(argv: list[str] | None = None) -> int:
     tables, figs = rep / "tables", rep / "figures"
     figs.mkdir(parents=True, exist_ok=True)
     res = pd.DataFrame(rows)
+    frame = pd.concat([f.reset_index().assign(split=sp) for sp, f in frames.items()],
+                      ignore_index=True)  # fmt: skip
+    write_table(frame, gold / "validation_frame")  # per-stock rows for the dashboard (D-037)
     res.to_csv(tables / "validation_summary.csv", index=False)
     dec = pd.concat(decs, ignore_index=True)
     dec.to_csv(tables / "validation_deciles.csv", index=False)

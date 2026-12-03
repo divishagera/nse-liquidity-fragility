@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 from datetime import date
 
+import numpy as np
 import pandas as pd
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
@@ -38,7 +39,8 @@ def split_frame(
     event: dict,
 ) -> pd.DataFrame:
     """One row per scored stock with a target: score_<method>, score_adv, the robustness
-    scores, amihud and cs targets, log_mcap, sector and the stressed cost."""
+    scores, the amihud, amihud_rank and cs targets, log_mcap (with size_source), sector and
+    the stressed cost."""
     mine = scores[scores["split_id"] == split_id]
     df = mine.pivot(index="security_id", columns="method", values="score").add_prefix("score_")
 
@@ -62,12 +64,17 @@ def split_frame(
     am = target.deterioration(feats, calendar, event["start"], event["end"]).toPandas()
     cs = target.deterioration(feats, calendar, event["start"], event["end"],
                               column="cs_spread", log=False).toPandas()  # fmt: skip
-    df = df.join(am.set_index("security_id")["deterioration"].rename("amihud"), how="inner")
+    am = am.set_index("security_id")
+    df = df.join(am["deterioration"].rename("amihud"), how="inner")
+    df["amihud_rank"] = target.rank_change(am["pre_mean"].reindex(df.index),
+                                           am["event_mean"].reindex(df.index))  # fmt: skip
     df = df.join(cs.set_index("security_id")["deterioration"].rename("cs"), how="left")
 
     a = amfi[amfi["period"] == amfi_period(train[1])].dropna(subset=["security_id"])
     a = a.drop_duplicates("security_id").set_index("security_id")
-    df["log_mcap"] = a["avg_mcap_cr"].reindex(df.index).map(_log)
+    df["log_mcap"], df["size_source"] = size_control(
+        a["avg_mcap_cr"].reindex(df.index).map(_log), adv.reindex(df.index).map(_log)
+    )
     df["sector"] = sector.dropna(subset=["security_id"]).drop_duplicates("security_id") \
         .set_index("security_id")["industry"].reindex(df.index)  # fmt: skip
 
@@ -78,6 +85,22 @@ def split_frame(
             .set_index("security_id")["cost"])  # fmt: skip
     df["stressed_cost"] = cost.reindex(df.index)
     return df
+
+
+def size_control(log_mcap: pd.Series, log_traded_value: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """PLAN Phase 10 test 4: log AMFI market cap where available, traded value otherwise.
+    The two are on different scales (log Rs crore vs log Rs), so a missing market cap is filled
+    with a + b * log traded value, the OLS fit of log market cap on log traded value among the
+    split's stocks that have both (D-037). Returns (size, source 'amfi' / 'traded_value')."""
+    both = log_mcap.notna() & log_traded_value.notna()
+    fill = log_mcap.isna() & log_traded_value.notna()
+    size = log_mcap.copy()
+    if fill.any() and both.sum() >= 3:
+        b, a = np.polyfit(log_traded_value[both], log_mcap[both], 1)
+        size[fill] = a + b * log_traded_value[fill]
+    source = pd.Series("amfi", index=log_mcap.index, dtype=object)
+    source[fill & size.notna()] = "traded_value"
+    return size, source.where(size.notna())
 
 
 def _log(v) -> float:

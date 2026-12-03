@@ -40,26 +40,43 @@ Full plan scope: data **2005–2025**, all phases (0a–13), including intraday 
 
 Target: change in log mean Amihud from the 60 days before each test event to the event window. Spearman ρ with 95% bootstrap CI ([`reports/tables/validation_summary.md`](tables/validation_summary.md), figures [`validation_deciles.png`](figures/validation_deciles.png), [`validation_scatter.png`](figures/validation_scatter.png)):
 
-| Split → test event | Equal-weight score | Supervised | ADV-only baseline | Score beyond size + sector (OLS HC3, equal) |
+| Split → test event | Equal-weight score | Supervised | ADV-only baseline | Equal score, rank-change target (D-037) |
 |---|---|---|---|---|
-| S1 → COVID 2020 | **−0.15** [−0.21, −0.09] | 0.10 | −0.34 | t = −0.15 |
-| S2 → Adani 2023 | 0.23 [0.17, 0.28] | 0.23 | 0.22 | t = 0.55 |
-| S3 → Small/mid 2024 | 0.19 [0.14, 0.24] | 0.21 | 0.09 | t = −0.34 |
-| S4 → 2022 | 0.25 [0.20, 0.30] | −0.14 | 0.23 | t = 0.78 |
+| S1 → COVID 2020 | **−0.15** [−0.21, −0.09] | 0.10 | −0.34 | 0.09 [0.05, 0.14] |
+| S2 → Adani 2023 | 0.23 [0.17, 0.28] | 0.23 | 0.22 | −0.01 [−0.06, 0.04] |
+| S3 → Small/mid 2024 | 0.19 [0.14, 0.24] | 0.21 | 0.09 | 0.04 [−0.00, 0.09] |
+| S4 → 2022 | 0.25 [0.20, 0.30] | −0.14 | 0.23 | 0.01 [−0.04, 0.06] |
+
+OLS HC3 t-statistic of each standardised score, controlling for log market cap and sector (all scored stocks):
+
+| Split | Equal | PCA | Supervised | ADV-only |
+|---|---|---|---|---|
+| S1 | −0.15 | **−5.56** | **7.47** | **−12.5** |
+| S2 | 0.64 | −1.12 | 1.49 | **−3.99** |
+| S3 | −0.36 | **−3.30** | 0.79 | **−11.2** |
+| S4 | 0.76 | −0.54 | **2.30** | −1.53 |
 
 **Answer: weak and inconsistent support.**
 - **Where the score works:** it ranks later deterioration in three of four events (top-minus-bottom decile 0.32–0.41 log points), but about as well as ADV alone, except in the small/mid-cap event.
-- **COVID 2020 reverses:** every pre-event measure, ADV included, has the opposite sign; the most liquid stocks deteriorated most in relative terms.
-- **Nothing beyond size and sector:** after controlling for market cap and sector, the equal and PCA scores add nothing.
+- **COVID 2020 reverses:** every pre-event measure, ADV included, has the opposite sign, because the most liquid stocks deteriorated most in relative terms.
+- **Beyond size and sector, the scores do not add what they should:**
+  - the equal-weight score adds nothing (|t| ≤ 0.76);
+  - the **PCA score is significantly negative** in S1 (t = −5.56) and S3 (−3.30), and on the sector-classified subset also in S1 (−4.44) and S4 (−2.11): at a given market cap, stocks it rates more fragile deteriorated *less*;
+  - the ADV baseline flips sign the same way (t = −12.5, −4.0, −11.2 in S1–S3). Low turnover at a given size went with less deterioration. Read this with care: −log ADV and log market cap are correlated at ρ = −0.90 to −0.92 in every split, so the two coefficients are hard to separate.
 - **The supervised score is the exception:**
   - it keeps a positive conditional effect in S1 (t = 7.5) and S4 (2.3);
   - on the sector-classified subset it is significant in S1, S2 and S4, while S3 has t = 1.8;
   - its weights are event-specific.
+- **Rank-change robustness target (D-037):** the change in each stock's cross-sectional Amihud percentile, which does not grow when Amihud starts near zero.
+  - The equal score's correlation is about zero in S2–S4 (−0.01 to 0.04) and positive in S1 (0.09; supervised 0.23).
+  - So the positive S2–S4 results come from illiquid stocks' Amihud rising more in log terms *without changing their rank*, and the COVID reversal is partly a scale effect of the log ratio.
+  - The rank target is bounded, so the least liquid stocks can only fall in rank; the ADV baseline is −0.06 to −0.10 under it for that reason.
+  - Neither target gives consistent support.
 - **Robustness:** dropping the beta component changes nothing.
 - **Other checks:** the equal and PCA scores correlate with the stressed costs of Phase 9 (ρ 0.24–0.57, partly mechanical), but not with spread widening.
-- **Caveat:** about 50 tests are reported, so isolated p < 0.05 results should not be over-read.
+- **Caveat:** 120 tests with p-values are reported (4 splits × 6 scores × several tests), so at the 5% level about six would come out significant by chance alone, and isolated p < 0.05 results should not be over-read. Earlier versions said "about 50", which undercounted.
 
-The 2005–2025 rebuild moved most estimates by ≤ 0.03. The main change is the supervised score in S1 (ρ 0.05 → 0.10), now that 2016 has full lookbacks (D-030, D-036).
+The 2005–2025 rebuild moved most estimates by ≤ 0.03. The main change is the supervised score in S1 (ρ 0.05 → 0.10), now that 2016 has full lookbacks (D-030, D-036). An earlier version of this summary said the PCA score "adds nothing" beyond size and sector; that was wrong, and D-037 corrects it.
 
 ## RQ2 — how do processing choices affect runtime and scalability? (Phase 11)
 

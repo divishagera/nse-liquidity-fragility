@@ -415,3 +415,23 @@ Status: **Decided** = agreed and applied to PLAN.md; **Open** = must be settled 
 - **Unchanged by the full range:**
   - The Phase 4/5 parity check (50 securities × 2019–2020, by design) and the D-032 cluster checks (recorded on 2016–2025) were not rerun.
   - The intraday measures were rerun, but the dataset only covers 2017–2020, so they are the same.
+
+## D-037 · Validation: rank-change robustness target, collinearity, size fallback, corrected claims
+- **Date:** 2026-12-03 · **Phase:** 10 · **Status:** Decided; results reported as found
+- **Why:** a review of the finished project (2026-12-03) found that SUMMARY said the equal and PCA scores "add nothing" beyond size and sector. The PCA score in fact has a significant *negative* conditional effect. It also found that the log-ratio target might drive the COVID reversal.
+- **Rank-change robustness target** (`lf.score.target.rank_change`, test `spearman_amihud_rank`):
+  - Definition: event-window minus pre-event-window cross-sectional percentile rank of mean `illiq`, among the split's scored stocks that have both values.
+  - Unlike the log change, it does not grow when a stock's Amihud starts near zero. The PLAN target (Δ log mean Amihud) stays the main one.
+  - The rank is bounded: stocks at the top can only fall, which biases it against the least liquid stocks.
+  - **Results (equal score):** S1 0.09 [0.05, 0.14], S2 −0.01, S3 0.04, S4 0.01. Supervised: S1 0.23. ADV baseline: −0.06 to −0.10 in every split.
+  - The positive log-change results in S2–S4 therefore come from illiquid stocks' Amihud rising more in log terms without changing rank. The S1 reversal is partly a scale effect of the log ratio.
+- **Collinearity** (`collinearity_adv_mcap`): Spearman(−log ADV, log market cap) = −0.92, −0.91, −0.90, −0.91 (S1–S4). The ADV baseline's conditional coefficient, given market cap, is therefore poorly identified. Its sign flip (t = −12.5, −4.0, −11.2, −1.5) is reported with that caveat.
+- **Size fallback** (PLAN Phase 10 test 4, `oos.size_control`):
+  - Log AMFI market cap is used where available. Otherwise the gap is filled with a + b·log mean traded value, fitted by OLS among the split's stocks that have both.
+  - A first version filled in raw log traded value (log ₹ ≈ 17–20 against log ₹ crore ≈ 5–12). That made one stock an extreme leverage point and moved S2's ADV t from −4.0 to −2.8, so the fallback maps onto the market-cap scale.
+  - Fallbacks: 0 (S1), 1 (S2), 1 (S3), 1 (S4).
+- **Corrected claims** (SUMMARY RQ1):
+  - Equal adds nothing beyond size and sector (|t| ≤ 0.76).
+  - PCA is significantly negative in S1 (t = −5.56) and S3 (−3.30); on the classified subset in S1 (−4.44) and S4 (−2.11).
+  - The validation table holds **120 tests with p-values**, not "about 50" as D-030 and SUMMARY said.
+- **Dashboard input:** `lf.validate run` also writes `gold/validation_frame` (one row per split and scored stock: scores, targets, size, sector, stressed cost).
