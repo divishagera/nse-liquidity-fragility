@@ -165,14 +165,24 @@ def fig_e2(e2: pd.DataFrame, out: Path) -> None:
 
 
 def fig_e3(e3: pd.DataFrame, out: Path) -> None:
+    """Seconds against cores: with the work growing in step with the cores, ideal weak scaling
+    keeps the 1-core time (dashed). Points below it mean efficiency above 1."""
+    e3 = e3.sort_values("cores")
     fig, ax = plt.subplots(figsize=(5.2, 3.6))
-    ax.plot(e3["cores"], e3["efficiency"], marker="o", markersize=5, linewidth=2,
+    ax.plot(e3["cores"], e3["seconds"], marker="o", markersize=5, linewidth=2,
             color=SLOTS[0], label="Monte Carlo, P = 100 x cores")  # fmt: skip
-    ax.axhline(1.0, linestyle="--", linewidth=1, color=INK2, label="ideal")
-    _style(ax, "E3: weak scaling", "total cores (work grows with them)", "T(1) / T(n)")
+    t1 = e3.loc[e3["cores"] == 1, "seconds"].iloc[0]
+    ax.axhline(t1, linestyle="--", linewidth=1, color=INK2, label="ideal: the 1-core time")
+    last = len(e3) - 1
+    for i, (c, s, P) in enumerate(zip(e3["cores"], e3["seconds"], e3["P"], strict=True)):
+        ha, dx, dy = (("left", 6, 5) if i == 0 else ("right", -2, -15) if i == last
+                      else ("center", 0, -15))  # fmt: skip
+        ax.annotate(f"P = {int(P):,}", (c, s), textcoords="offset points", xytext=(dx, dy),
+                    ha=ha, fontsize=7, color=INK2)  # fmt: skip
+    _style(ax, "E3: weak scaling", "total cores (work grows with them)", "seconds (median of 3)")
     ax.set_xticks(sorted(e3["cores"].unique()))
-    ax.set_ylim(0, 1.15)
-    ax.legend(frameon=False, fontsize=8)
+    ax.set_ylim(0, t1 * 1.25)
+    ax.legend(frameon=False, fontsize=8, loc="lower left")
     fig.tight_layout()
     fig.savefig(out / "e3_weak_scaling.png", dpi=150)
     plt.close(fig)
@@ -189,9 +199,11 @@ def fig_e5(e5: pd.DataFrame, out: Path) -> None:
     ax.set_xscale("log")
     ax.set_xticks(sorted(e5["shuffle_partitions"].unique()))
     ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.set_ylim(0, e5["seconds"].max() * 1.15)
     _style(ax, "E5: daily features by shuffle partitions and storage layout",
            "spark.sql.shuffle.partitions", "seconds (median of 3)")  # fmt: skip
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(frameon=False, fontsize=8, loc="lower right")
     fig.tight_layout()
     fig.savefig(out / "e5_partitioning.png", dpi=150)
     plt.close(fig)
@@ -264,7 +276,8 @@ def analyse(df: pd.DataFrame, out: Path, failed: list[dict] | None = None) -> st
         fig_e2(e2, out)
         where = ("local[n], pinned E-cores" if local else
                  "standalone cluster, workers x cores per worker, 4 GB in total")  # fmt: skip
-        sections += [f"## E2: strong scaling ({where})", "", md_table(e2.round(3)), ""]
+        table = md_table(_int_cols(e2.round(3), ["workers", "cores_per_worker"]))
+        sections += [f"## E2: strong scaling ({where})", "", table, ""]
 
     e3_df = df[df.exp == "E3"]
     if len(e3_df):
@@ -272,7 +285,11 @@ def analyse(df: pd.DataFrame, out: Path, failed: list[dict] | None = None) -> st
                              .sort_values("cores"))  # fmt: skip
         fig_e3(e3, out)
         sections += ["## E3: weak scaling (Monte Carlo, P = 100 per core, cluster)", "",
-                     md_table(e3.round(3)), ""]  # fmt: skip
+                     md_table(_int_cols(e3.round(3), ["workers", "cores_per_worker", "P"])), "",
+                     "Efficiency is T(1) / T(n). Above 1 means the part of the job that does "
+                     "not grow with P (reading and filtering the inputs) is spread over the "
+                     "cores too, so it shrinks while the per-core path work stays the same.",
+                     ""]  # fmt: skip
 
     e4_df = df[df.exp == "E4"]
     if len(e4_df):
@@ -291,7 +308,7 @@ def analyse(df: pd.DataFrame, out: Path, failed: list[dict] | None = None) -> st
         stages = metric(e5_df, ["layout"], "spark_stages")
         lay = pd.DataFrame({"shuffle_write_mb": shuffle, "stages": stages}).reset_index()
         sections += ["## E5: shuffle partitions x storage layout (daily features, seconds)", "",
-                     md_table(piv.round(2).reset_index()), "",
+                     md_table(_int_cols(piv.round(2).reset_index(), ["shuffle_partitions"])), "",
                      "Median shuffle write and stage count per layout (all partition settings):",
                      "", md_table(lay), ""]  # fmt: skip
 

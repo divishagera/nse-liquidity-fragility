@@ -201,7 +201,9 @@ def test_analyse_writes_every_section_from_results_alone(tmp_path):
 
 def test_bucketed_layout_drops_the_security_shuffle_and_matches_a_path_read(spark, tmp_path):
     """E5 year_bucket (D-039): registered in a session the way lf.bench.worker does it, the
-    bucketed table feeds the security_id windows without a shuffle, and gives the same rows."""
+    bucketed table feeds the security_id windows without a shuffle, and gives the same rows.
+    That needs the calendar join to be a broadcast join, as it is on data this small; on the
+    full panel it is a sort-merge join on date and the buckets go unused (D-039)."""
     from pandas.testing import assert_frame_equal
     from pyspark.sql import functions as F
     from test_features_spark import synthetic
