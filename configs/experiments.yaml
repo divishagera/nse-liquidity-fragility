@@ -1,4 +1,6 @@
-# Phase 11 benchmarks (D-026: E1, E2, E4, E9 only; DECISIONS D-031).
+# Phase 11 benchmarks E1-E9 as specified in PLAN.md Phase 11 (DECISIONS D-031, D-036, D-039).
+# `make bench` runs them in parts so the temporary copies fit on disk; each configuration runs in a
+# fresh process: 1 warm-up + 3 measured runs, median reported.
 start: 2005-01-01  # full range (D-035)
 end: 2025-12-31
 reps: {warmup: 1, measured: 3}
@@ -7,18 +9,41 @@ e1:  # data size; with E9 = every engine at every size
   fractions: [0.01, 0.10, 0.25, 0.50, 1.00]
   engines: [spark, pandas, polars, duckdb]
   cores: 8
-mc:  # synthetic scale factor P (Phase 9 Monte Carlo)
-  P: [10, 100, 1000]
+mc:  # synthetic scale factor P (Phase 9 Monte Carlo), E1
+  P: [10, 100, 1000, 5000]
   cores: 8
-e2:  # strong scaling, pinned to 8 identical E-cores (D-003)
-  cores: [1, 2, 4, 8]
-  cpus: "8-15"
-  fraction: 0.25
-  P: 100
-  measured: 2  # time box (D-031)
+
+cluster:  # E2/E3 on the standalone cluster (scripts/cluster.sh; D-003, D-032, D-039)
+  shapes: [[1, 1], [1, 2], [2, 2], [4, 2]]  # workers x cores per worker = 1, 2, 4, 8 cores
+  total_memory_mb: 4096  # split evenly across workers, so every shape has the same memory
+  driver_cpus: "0-7"     # driver on the P-cores; workers are pinned to E-cores 8-15
+e2:  # strong scaling: fixed data, more cores
+  workloads: [features, intraday, mc]
+  fraction: 0.25  # features input
+  P: 100          # Monte Carlo paths
+e3:  # weak scaling: Monte Carlo paths grow with the cores
+  P_per_core: 100
+
 e4:  # file format and partition pruning: load, filter one year, aggregate
   start: 2016-01-01  # copies of this window only: disk (D-036)
   end: 2025-12-31
   formats: [csv, parquet, parquet_partitioned]
   year: 2020
+  cores: 8
+e5:  # partitioning: shuffle partitions x storage layout (D-004)
+  shuffle_partitions: [8, 32, 64, 200, 400]
+  layouts: [none, year, year_bucket]  # single file / by year (silver/daily) / by year + buckets
+  buckets: 16
+  cores: 8
+  conf: {spark.sql.adaptive.coalescePartitions.enabled: false}  # let the setting take effect
+e6:  # caching: Phase 8 scoring of every split, rerun 3 times per run (PLAN)
+  cache: [false, true]
+  repeat: 3
+  cores: 8
+e7:  # join strategy: Phase 9 scenario grid
+  strategies: [cross_broadcast, broadcast_hash, sort_merge]
+  buckets: 64
+  cores: 8
+e8:  # adaptive query execution: Phase 6 intraday aggregation
+  aqe: [true, false]
   cores: 8

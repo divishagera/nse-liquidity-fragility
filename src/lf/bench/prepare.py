@@ -1,6 +1,7 @@
-"""Untimed benchmark inputs in data/bench/: security subsets for E1/E9 and E4 file copies.
+"""Untimed benchmark inputs in data/bench/: security subsets for E1/E9 (and E2), E4 file copies
+and E5 storage layouts.
 
-python -m lf.bench.prepare [--cleanup]   # --cleanup deletes the E4 copies afterwards
+python -m lf.bench.prepare [--only subsets|e4|e5] [--cleanup]   # --cleanup deletes e4/ and e5/
 """
 
 from __future__ import annotations
@@ -70,13 +71,43 @@ def prepare_e4(silver: Path, start, end) -> dict:
     }  # fmt: skip
 
 
+def prepare_e5(silver: Path, buckets: int) -> dict:
+    """E5 layouts of silver/daily (2005-2025): one unpartitioned Parquet file, the year-
+    partitioned Silver table itself, and a Spark bucketed table partitioned by year with
+    `buckets` hash buckets of security_id (D-004, D-039). The bucketed copy is written with one
+    task per bucket, so each year holds `buckets` files."""
+    from lf.bench.workloads import BUCKETED_TABLE, WAREHOUSE
+    from lf.spark import get_spark
+
+    e5 = BENCH / "e5"
+    e5.mkdir(parents=True, exist_ok=True)
+    single = e5 / "daily.parquet"
+    duckdb.connect().sql(
+        f"COPY (SELECT * EXCLUDE (year) FROM read_parquet('{silver}/*/*.parquet', "
+        f"hive_partitioning = true) ORDER BY date, security_id) TO '{single}' (FORMAT parquet)"
+    )
+    bucketed = e5 / "bucketed"
+    spark = get_spark("local", app="bench-prepare-e5", conf_overrides=WAREHOUSE)
+    (spark.read.parquet(str(silver)).repartition(buckets, "security_id").write
+     .mode("overwrite").partitionBy("year").bucketBy(buckets, "security_id")
+     .sortBy("security_id", "date").option("path", str(bucketed))
+     .saveAsTable(BUCKETED_TABLE))  # fmt: skip
+    spark.stop()
+    return {
+        "none": {"path": str(single), "mb": round(single.stat().st_size / 2**20, 1)},
+        "year": {"path": str(silver), "mb": dir_mb(silver)},
+        "year_bucket": {"path": str(bucketed), "mb": dir_mb(bucketed)},
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lf.bench.prepare")
-    parser.add_argument("--cleanup", action="store_true", help="delete the E4 copies")
-    parser.add_argument("--only", choices=["subsets", "e4"], help="prepare one part (disk)")
+    parser.add_argument("--cleanup", action="store_true", help="delete the E4 and E5 copies")
+    parser.add_argument("--only", choices=["subsets", "e4", "e5"], help="prepare one part (disk)")
     args = parser.parse_args(argv)
     if args.cleanup:
-        shutil.rmtree(BENCH / "e4", ignore_errors=True)
+        for part in ("e4", "e5", "warehouse"):
+            shutil.rmtree(BENCH / part, ignore_errors=True)
         return 0
     cfg = load_yaml("experiments.yaml")
     silver = paths()["silver"] / "daily"
@@ -86,6 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         meta["subsets"] = prepare_subsets(silver, cfg["e1"]["fractions"], cfg["start"], cfg["end"])
     if args.only in (None, "e4"):
         meta["e4"] = prepare_e4(silver, cfg["e4"]["start"], cfg["e4"]["end"])
+    if args.only in (None, "e5"):
+        meta["e5"] = prepare_e5(silver, cfg["e5"]["buckets"])
     BENCH.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(meta, indent=2) + "\n")
     print(json.dumps(meta, indent=1))

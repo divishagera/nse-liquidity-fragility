@@ -55,16 +55,21 @@ figures:
 	uv run python -m lf.validate run
 	uv run python -m lf.bench.analyse
 
-# Phase 11: E1/E9, E2, E4 (D-031, D-036), ~30 min: start it detached (setsid nohup make bench ...).
-# A fresh results.jsonl (the committed one stays in git), and two parts so the inputs fit on disk.
+# Phase 11: E1-E9 as in PLAN.md (D-031, D-036, D-039), about 2 h on AC power (refused on battery).
+# Start it detached: setsid nohup systemd-inhibit --what=idle:sleep make bench > data/meta/bench.log 2>&1 &
+# A fresh results.jsonl (the committed one stays in git); parts, so the input copies fit on disk.
 bench:
 	rm -f reports/benchmarks/results.jsonl data/bench/meta.json
 	uv run python -m lf.bench.prepare --only subsets
-	uv run python -m lf.bench.run --only E1,E2
+	uv run python -m lf.bench.run --only E1,E2,E3
 	rm -rf data/bench/subsets
 	uv run python -m lf.bench.prepare --only e4
 	uv run python -m lf.bench.run --only E4
 	uv run python -m lf.bench.prepare --cleanup
+	uv run python -m lf.bench.prepare --only e5
+	uv run python -m lf.bench.run --only E5
+	uv run python -m lf.bench.prepare --cleanup
+	uv run python -m lf.bench.run --only E6,E7,E8
 	uv run python -m lf.bench.analyse
 
 # Phase 0b: Spark standalone cluster without containers (D-032); workers pinned to E-cores 8-15.

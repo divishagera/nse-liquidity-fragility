@@ -36,18 +36,15 @@ def main(argv: list[str] | None = None) -> int:
     gold, tables = p["gold"], p["reports"] / "tables"
     cfg = load_yaml("stress_events.yaml")
     spark = get_spark("local", app="lf-score")
-    feats = spark.read.parquet(str(gold / "features_daily")).select(
-        "security_id", "date", "eligible", "illiq", "cv_60d", "delivery_pct_20d", "cs_spread"
-    )
+    feats = spark.read.parquet(str(gold / "features_daily")).select(*build.FEATURE_COLUMNS)
     feats.cache()
     deltas = spark.read.parquet(str(gold / "illiq_deltas"))
     calendar = sorted(r.date for r in feats.select("date").distinct().collect())
 
     labels = security_labels(p["silver"])
     comps, scores, wts, infos = [], [], [], {}
-    for split_id, s in cfg["splits"].items():
-        r = build.score_split(feats, deltas, calendar, tuple(s["train"]), cfg["events"])
-        infos[split_id] = {"test_event": s["test"], **r.info}
+    for split_id, r in build.score_all(feats, deltas, calendar, cfg).items():
+        infos[split_id] = {"test_event": cfg["splits"][split_id]["test"], **r.info}
         comps.append(r.components.assign(split_id=split_id))
         scores.append(r.scores.assign(split_id=split_id))
         wts.append(r.weights.assign(split_id=split_id))

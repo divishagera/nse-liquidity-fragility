@@ -56,10 +56,19 @@ up() {
 }
 
 down() {
+    local pids=()
     for f in "$RUN"/worker-*.pid "$RUN"/master.pid; do
         [[ -e "$f" ]] || continue
-        kill "$(cat "$f")" 2>/dev/null || true
+        pids+=("$(cat "$f")")
+        kill "${pids[-1]}" 2>/dev/null || true
         rm -f "$f"
+    done
+    # wait until every process has exited, so ports are free for the next `up` (bench, D-039)
+    for _ in $(seq 30); do
+        local alive=0
+        for p in "${pids[@]}"; do kill -0 "$p" 2>/dev/null && alive=1; done
+        ((alive)) || break
+        sleep 1
     done
     echo "cluster stopped"
 }

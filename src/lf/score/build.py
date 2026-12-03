@@ -17,6 +17,8 @@ from lf.score import components as comp
 from lf.score import target, weights
 
 METHODS = ("equal", "pca", "supervised")
+FEATURE_COLUMNS = ["security_id", "date", "eligible", "illiq", "cv_60d", "delivery_pct_20d",
+                   "cs_spread"]  # fmt: skip
 FIT_MIN_LEAD = 250  # the fit event must start >= 250 trading days after the window opens
 FIT_GAP = 61  # fit components end 61 trading days before the fit event (before its pre-window)
 
@@ -101,3 +103,11 @@ def score_split(
         "score_corr": pd.DataFrame(raw).corr(method="spearman").round(3).to_dict(),
     }
     return SplitResult(components, scores, w, info)
+
+
+def score_all(feats: DataFrame, deltas: DataFrame, calendar: list[date], cfg: dict) -> dict:
+    """{split_id: SplitResult} for every split in stress_events.yaml (CLI and benchmark E6)."""
+    return {
+        split_id: score_split(feats, deltas, calendar, tuple(s["train"]), cfg["events"])
+        for split_id, s in cfg["splits"].items()
+    }
