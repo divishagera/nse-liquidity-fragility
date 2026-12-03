@@ -6,6 +6,11 @@ process; results appended to reports/benchmarks/results.jsonl (one line per run)
 E2 and E3 run on the standalone cluster (scripts/cluster.sh), started once per shape
 (workers x cores per worker) with the same total memory, and stopped afterwards (D-039). Runs on
 battery are refused unless --allow-battery: power saving slowed earlier runs 1.6-3x (D-036).
+If the power goes to battery during a run, the driver stops after that configuration (exit 3).
+
+--resume keeps every configuration that already finished on AC power, moves the records of
+unfinished ones (interrupted, failed or partly on battery) to data/meta/bench_discarded.jsonl,
+and runs only what is left.
 """
 
 from __future__ import annotations
@@ -22,6 +27,10 @@ from lf.bench.workloads import power_state
 from lf.config import load_yaml, paths, repo_root
 
 RESULTS = paths()["reports"] / "benchmarks" / "results.jsonl"
+DISCARDED = paths()["meta"] / "bench_discarded.jsonl"
+# config keys that describe the input copy rather than the experiment: they may differ when a
+# copy is prepared again, so they are left out when matching a configuration on --resume
+COPY_KEYS = ("path", "size_mb")
 CLUSTER = repo_root() / "scripts" / "cluster.sh"
 
 
@@ -97,6 +106,43 @@ def configs(cfg: dict, meta: dict) -> list[dict]:
     return out
 
 
+def config_key(c: dict) -> str:
+    return json.dumps({k: v for k, v in c.items() if k not in COPY_KEYS}, sort_keys=True)
+
+
+def finished(records: list[dict]) -> tuple[set[str], list[dict]]:
+    """Split earlier result lines into configurations that are done (no failure, every run on
+    AC power, at least the configured warm-up and measured runs) and the lines of the rest."""
+    by: dict[str, list[dict]] = {}
+    for r in records:
+        by.setdefault(config_key(r["config"]), []).append(r)
+    done = set()
+    for key, rs in by.items():
+        c = rs[0]["config"]
+        ok = not any(r.get("failed") for r in rs) and all(r.get("power") == "ac" for r in rs)
+        warm = sum(bool(r.get("warmup")) for r in rs)
+        measured = sum(not r.get("warmup") for r in rs)
+        if ok and warm >= c.get("warmup", 1) and measured >= c.get("measured", 3):
+            done.add(key)
+    rest = [r for r in records if config_key(r["config"]) not in done]
+    return done, rest
+
+
+def resume_state() -> set[str]:
+    """Keep the finished configurations in RESULTS, move the other lines to DISCARDED."""
+    if not RESULTS.exists():
+        return set()
+    records = [json.loads(x) for x in RESULTS.read_text().splitlines() if x.strip()]
+    done, rest = finished(records)
+    if rest:
+        with DISCARDED.open("a") as fh:
+            fh.writelines(json.dumps(r) + "\n" for r in rest)
+        keep = [r for r in records if config_key(r["config"]) in done]
+        RESULTS.write_text("".join(json.dumps(r) + "\n" for r in keep))
+    print(f"resume: {len(done)} configurations done, {len(rest)} lines set aside", flush=True)
+    return done
+
+
 def git_hash() -> str:
     r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                        cwd=repo_root())  # fmt: skip
@@ -122,6 +168,8 @@ def shape_key(c: dict) -> tuple | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lf.bench.run")
     parser.add_argument("--only", default="", help="comma list of experiment ids, e.g. E1,E4")
+    parser.add_argument("--resume", action="store_true",
+                        help="skip configurations already finished on AC power")  # fmt: skip
     parser.add_argument(
         "--allow-battery",
         action="store_true",
@@ -136,10 +184,15 @@ def main(argv: list[str] | None = None) -> int:
     meta = json.loads((BENCH / "meta.json").read_text())
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     host = {"nproc": os.cpu_count(), "git": git_hash()}
-    todo = [c for c in configs(cfg, meta) if not only or c["exp"] in only]
+    done = resume_state() if args.resume else set()
+    todo = [c for c in configs(cfg, meta)
+            if (not only or c["exp"] in only) and config_key(c) not in done]  # fmt: skip
     running = None  # shape of the cluster that is up
     try:
         for k, c in enumerate(todo, 1):
+            if power_state() == "battery" and not args.allow_battery:
+                print("power went to battery: stopping; rerun with --resume on AC", flush=True)
+                return 3
             want = shape_key(c)
             if want != running:
                 if running:
@@ -165,6 +218,9 @@ def main(argv: list[str] | None = None) -> int:
                     "shuffle_partitions", "cache", "strategy", "aqe")  # fmt: skip
             label = {k2: c[k2] for k2 in keys if k2 in c}
             print(f"[{k}/{len(todo)}] {label} -> {med} rc={p.returncode}", flush=True)
+            if any(r.get("power") == "battery" for r in runs) and not args.allow_battery:
+                print("a run was on battery: stopping; rerun with --resume on AC", flush=True)
+                return 3
     finally:
         if running:
             print(cluster("down"), flush=True)

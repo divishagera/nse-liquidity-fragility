@@ -241,7 +241,8 @@ def analyse(df: pd.DataFrame, out: Path, failed: list[dict] | None = None) -> st
                       "executors in local mode (sum of the two peaks, an upper bound):", "",
                       md_table(_int_cols(mem.round(0).reset_index(), ["rows"])), ""]  # fmt: skip
         if sw.notna().any().any():
-            lines += ["Swap traffic during the measured runs (in + out, MB, system-wide):", "",
+            lines += ["Swap traffic, summed over the measured runs (in + out, MB, "
+                      "system-wide):", "",
                       md_table(_int_cols(sw.round(1).reset_index(), ["rows"])), ""]  # fmt: skip
         sections += lines
 

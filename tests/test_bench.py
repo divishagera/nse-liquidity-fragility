@@ -236,3 +236,30 @@ def test_bucketed_layout_drops_the_security_shuffle_and_matches_a_path_read(spar
     finally:
         spark.conf.set("spark.sql.adaptive.enabled", aqe)
         spark.sql(f"DROP TABLE IF EXISTS {w.BUCKETED_TABLE}")
+
+
+def test_resume_keeps_only_configurations_finished_on_ac():
+    from lf.bench import run
+
+    def rec(cfg, warm, power="ac", **kw):
+        return {"config": {**cfg, "warmup": 1, "measured": 3}, "warmup": warm, "power": power,
+                "seconds": 1.0, **kw}  # fmt: skip
+
+    a = {"exp": "E1", "workload": "mc", "P": 10, "path": "/old/copy"}
+    b = {"exp": "E1", "workload": "mc", "P": 5000}
+    c = {"exp": "E4", "workload": "e4", "fmt": "csv", "size_mb": 700.0}
+    rows = (
+        [rec(a, True)]
+        + [rec(a, False)] * 3  # done: warm-up + 3 measured on AC
+        + [rec(b, True)]
+        + [rec(b, False)] * 2
+        + [rec(b, False, "battery")]  # one on battery
+        + [rec(c, True)]
+        + [rec(c, False)] * 2
+    )  # interrupted after 2 measured runs
+    done, rest = run.finished(rows)
+    assert done == {run.config_key(rows[0]["config"])}
+    assert len(rest) == 4 + 3
+    # the input copy's path and size do not decide whether a configuration matches
+    moved = {**a, "path": "/new/copy", "warmup": 1, "measured": 3}
+    assert run.config_key(moved) in done

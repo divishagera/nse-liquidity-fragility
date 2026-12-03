@@ -1,7 +1,7 @@
 # Common commands for the Liquidity Fragility project (see CLAUDE.md).
 # Java 17 is found by lf.spark itself (DECISIONS D-007); `make jdk` provides a project-local copy.
 
-.PHONY: setup jdk test lint format ingest silver regimes all figures dashboard bench cluster-up cluster-down cluster-status clean
+.PHONY: setup jdk test lint format ingest silver regimes all figures dashboard bench bench-resume cluster-up cluster-down cluster-status clean
 
 setup: jdk
 	uv sync
@@ -61,21 +61,26 @@ figures:
 dashboard:
 	uv run python -m lf.dashboard build
 
-# Phase 11: E1-E9 as in PLAN.md (D-031, D-036, D-039), about 2 h on AC power (refused on battery).
-# Start it detached: setsid nohup systemd-inhibit --what=idle:sleep make bench > data/meta/bench.log 2>&1 &
-# A fresh results.jsonl (the committed one stays in git); parts, so the input copies fit on disk.
+# Phase 11: E1-E9 as in PLAN.md (D-031, D-036, D-039), 2-3 h on AC power (refused on battery).
+# Start it detached, plugged in, with suspend and lid-close suspend blocked:
+#   setsid nohup systemd-inhibit --what=idle:sleep:handle-lid-switch make bench > data/meta/bench.log 2>&1 &
+# bench starts a fresh results.jsonl (the committed one stays in git); bench-resume continues an
+# interrupted run, keeping configurations already finished on AC. Parts, so the copies fit on disk.
 bench:
 	rm -f reports/benchmarks/results.jsonl data/bench/meta.json
+	$(MAKE) bench-resume
+
+bench-resume:
 	uv run python -m lf.bench.prepare --only subsets
-	uv run python -m lf.bench.run --only E1,E2,E3
+	uv run python -m lf.bench.run --only E1,E2,E3 --resume
 	rm -rf data/bench/subsets
 	uv run python -m lf.bench.prepare --only e4
-	uv run python -m lf.bench.run --only E4
+	uv run python -m lf.bench.run --only E4 --resume
 	uv run python -m lf.bench.prepare --cleanup
 	uv run python -m lf.bench.prepare --only e5
-	uv run python -m lf.bench.run --only E5
+	uv run python -m lf.bench.run --only E5 --resume
 	uv run python -m lf.bench.prepare --cleanup
-	uv run python -m lf.bench.run --only E6,E7,E8
+	uv run python -m lf.bench.run --only E6,E7,E8 --resume
 	uv run python -m lf.bench.analyse
 
 # Phase 0b: Spark standalone cluster without containers (D-032); workers pinned to E-cores 8-15.
