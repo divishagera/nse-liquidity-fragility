@@ -31,8 +31,8 @@ A PySpark pipeline over 21 years of the whole NSE cash market. It measures stock
 | **77 s** | daily liquidity features for the whole market in Spark (`local[8]`) |
 | **52.4M** rows in 16 s | deterministic stress grid: every eligible stock-day × 4 scenarios × 6 position sizes |
 | **3.59 billion** paths in 152 s | seeded Monte Carlo of a multi-day liquidation (P = 5,000), reproducible row for row |
-| **212** tests | hand-checkable values, a no-look-ahead leakage test, parity across four engines |
-| **40** logged decisions | every assumption, change and correction, in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+| **213** tests | hand-checkable values, a no-look-ahead leakage test, parity across four engines |
+| **41** logged decisions | every assumption, change and correction, in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
 ## Two questions
 
@@ -169,7 +169,7 @@ It has light and dark modes, every chart names its source file, and multi-series
 git clone https://github.com/divishagera/nse-liquidity-fragility.git
 cd nse-liquidity-fragility
 make setup                                    # project-local Java 17 + uv sync (no sudo)
-make test                                     # 212 tests; cluster tests skip without a cluster
+make test                                     # 213 tests; cluster tests skip without a cluster
 
 make ingest START=2005-01-01 END=2025-12-31   # throttled, resumable NSE/AMFI download (~6 h per 10 years)
 # plus the manual 1-minute dataset: see "Data" below
