@@ -214,7 +214,7 @@ ul.findings li { margin-bottom: 4px; }
   </div>
   <div class="grid2">
     <div class="card"><h3>E3 · Weak scaling (Monte Carlo, P = 100 per core)</h3><p class="note">Work grows with the cores, so ideal scaling keeps the 1-core time (dashed). Below it, the fixed input stage is being spread over the cores as well.</p><div class="chart short" id="be-e3"></div></div>
-    <div class="card"><h3>E5 · Shuffle partitions × storage layout</h3><p class="note">Daily features, full panel; AQE partition coalescing off. At this size Spark does not use the buckets: the calendar join on date reshuffles the rows first (D-039).</p><div class="chart short" id="be-e5"></div>
+    <div class="card"><h3>E5 · Shuffle partitions × storage layout</h3><p class="note">Daily features, full panel; AQE partition coalescing off. With the trading calendar broadcast, the bucketed layout runs with no shuffle at all (D-041). The time differences here are within the laptop's thermal drift over the 22-minute sweep.</p><div class="chart short" id="be-e5"></div>
       <details><summary>Data table</summary><div class="scroll" id="be-e5-t"></div></details></div>
   </div>
   <div class="grid3">

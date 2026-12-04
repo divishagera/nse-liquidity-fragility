@@ -63,12 +63,12 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 2 | Ingestion → Bronze | ✅ | 2005–2025 complete: bhavcopy and delivery 5,208/5,208 days; long backfills at 3 s spacing (D-014–D-017, D-035, D-036) |
 | 3 | Silver layer | ✅ | 2005–2025 built: 7.74M rows, 5,208 days, 3,040 equity securities; QA passes (442/7,733,115 ≥ ₹1, 0.0057%) (D-013, D-018–D-024, D-036) |
 | 4 | Single-node baseline | ✅ | pandas/Polars/DuckDB agree to 7.4e-12 on 50 securities × 2019–2020; shared spec in lf/features/spec.py (D-025) |
-| 5 | Daily features (Spark) | ✅ | 2005–2025 in 77 s (local[8], AC); cluster = local to 1.2e-14; Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.13) (D-027, D-036, D-038) |
+| 5 | Daily features (Spark) | ✅ | 2005–2025 in 77 s (local[8], AC); cluster = local to 1.2e-14; Spark = pandas to 2.5e-13; beta weak (median abs. t-stat 1.13) (D-027, D-036, D-038); calendar join broadcast (D-041) |
 | 6 | Intraday features | ✅ | 56.9M bars → RV, zero-volume, first/last 15 min, monthly Kyle's λ in 33 s; λ vs Amihud ρ 0.53 (D-033) |
 | 7 | Stress regimes | ✅ | 7 events, S1–S4 non-overlapping; Adani (news) and small/mid 2024 (fall) are not NIFTY-rule events (D-006, D-023) |
 | 8 | Fragility score | ✅ | S1–S4: 1,298–1,540 stocks; leakage test passes; supervised R² 0.02–0.16, S4 weights reverse (D-028, D-036) |
 | 9 | Cost model + scenarios + Monte Carlo | ✅ | 7 events 2008–2024: k 1.13, s 0.33 (GFC s 0.74); grid 52.4M rows in 16 s; MC P=1,000 in 32 s, P=5,000 (3.59B paths) in 152 s, cluster = local row for row; calibrated = typical stress (COVID 1.52x, GFC 1.39x) (D-029, D-036, D-038) |
 | 10 | Validation | ✅ | ρ: S1 −0.15 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; beyond size: equal nothing, PCA negative, supervised positive; rank target ≈ 0 in S2–S4 (D-030, D-036, D-037) |
-| 11 | Benchmarks | ✅ | Full E1–E9 on AC: 7.74M rows DuckDB 9.9 s, Polars 13.0, Spark 17.5, pandas 29.5; Spark passes pandas at ~2M rows and peaks at 2.7 GB vs 5–6 GB; E2 cluster 3.5–4.9x on 8 cores; E4 Parquet 6.7x CSV; E5 partitions up to 28%, buckets unused at full size; E6/E7 no effect; E8 AQE −9% (D-031, D-036, D-039) |
+| 11 | Benchmarks | ✅ | Full E1–E9 on AC: 7.74M rows DuckDB 11.2 s, Polars 12.9, Spark 19.9, pandas 27.9; Spark level with pandas at ~2M rows, ahead from 3.9M; peaks at 2.7 GB vs 5–6 GB; E2 cluster 3.9–4.9x on 8 cores; E4 Parquet 6.7x CSV; E5 buckets now shuffle-free (broadcast calendar) but E5/E6/E7 times within thermal drift; E8 AQE −9% (D-031, D-036, D-039, D-041) |
 | 12 | Streaming replay (stretch) | ✅ | minute-file replayer + 5-min windows/watermark; stream = batch (256/256 windows on 2020-03-23) (D-034) |
 | 13 | Report assets | ✅ | make all (~11 min), make figures (figures + dashboard regenerated after deletion), make bench (~2 h, resumable), README, reports/SUMMARY.md, offline dashboard reports/dashboard/index.html (D-036, D-040) |

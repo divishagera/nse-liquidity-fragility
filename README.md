@@ -76,24 +76,25 @@ Selling a position worth 25% of a stock's daily traded value, with Appendix A's 
 
 Spreading the sale over several days (Monte Carlo, at most 10% of each day's volume) cuts square-root impact on large positions to 0.64–0.74× the one-shot cost.
 
-### RQ2: on one machine, DuckDB and Polars win; Spark wins on memory and beats pandas past ~2M rows
+### RQ2: on one machine, DuckDB and Polars win; Spark wins on memory and beats pandas from a few million rows
 
 The full E1–E9 suite, on AC power, median of 3 runs after a warm-up, 8 cores. Daily features (E1/E9):
 
 | Security-days | DuckDB | Polars | Spark | pandas |
 |---|---|---|---|---|
-| 103,400 | 0.17 s | **0.11 s** | 1.56 s | 0.25 s |
-| 1,946,130 | **1.52 s** | 2.19 s | 4.86 s | 5.23 s |
-| 7,736,155 | **9.85 s** | 12.98 s | 17.50 s | 29.48 s |
-| Peak memory at 7.7M | 5.1 GB | 6.1 GB | **2.7 GB** | 6.3 GB |
+| 103,400 | 0.16 s | **0.12 s** | 1.43 s | 0.18 s |
+| 1,946,130 | **1.85 s** | 2.29 s | 5.36 s | 5.53 s |
+| 3,910,829 | **5.32 s** | 5.45 s | 9.13 s | 11.58 s |
+| 7,736,155 | **11.22 s** | 12.90 s | 19.86 s | 27.86 s |
+| Peak memory at 7.7M | 5.1 GB | 6.1 GB | **2.7 GB** | 6.4 GB |
 
 <p align="center"><img src="reports/benchmarks/e1_runtime_vs_size.png" width="75%" alt="Daily-features runtime against data size for DuckDB, Polars, Spark and pandas"></p>
 
 - **DuckDB and Polars win at every size:** this data (0.55 GB of Parquet) fits on one machine. Spark also needs about 3.8 s to start a session, excluded above.
-- **Spark passes pandas between 0.8M and 1.9M rows**, narrowly at first. It is clearly ahead on the full panel, where pandas pushes a 16 GB machine into swap: 4.7 GB of swap traffic across its three measured runs.
-- **Scaling on a standalone cluster (E2):** at 8 cores, Monte Carlo runs 4.9× faster than on 1 core, intraday aggregation 4.1× and daily features 3.5×. Weak scaling (E3) stays flat from 2 to 8 cores.
-- **What mattered:** partitioned Parquet reads 120× fewer bytes than CSV and is 6.7× faster (E4); the shuffle-partition count moves runtime by up to 28% (E5); AQE saves 9% (E8).
-- **What didn't:** storage layout, caching (E6) and join strategy (E7) made no measurable difference at this size. Bucketing by stock was defeated by the query's first join on date, which reshuffles the rows (D-039).
+- **Spark and pandas are level at about 2M rows**; Spark is ahead from 3.9M rows, by 21% there and 29% on the full panel, where pandas also starts to swap.
+- **Scaling on a standalone cluster (E2):** at 8 cores, Monte Carlo runs 4.9× faster than on 1 core, intraday aggregation 4.1× and daily features 3.9×. Weak scaling (E3) stays flat from 2 to 8 cores.
+- **What mattered:** partitioned Parquet reads 120× fewer bytes than CSV and is 6.7× faster (E4); AQE saves 9% (E8).
+- **What didn't:** shuffle partitions and storage layout (E5), caching (E6) and join strategy (E7) made no difference this laptop can resolve: its thermal drift over a long sweep (±15–30%) is larger. Broadcasting the trading calendar lets the stock-bucketed layout skip every shuffle (0 MB, against about 310 MB), but the time saved is within that drift (D-041).
 
 All tables: [`reports/benchmarks/summary.md`](reports/benchmarks/summary.md).
 
