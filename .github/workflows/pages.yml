@@ -1,0 +1,36 @@
+# Publish the committed dashboard (reports/dashboard: index.html + plotly.min.js) to GitHub Pages (D-042).
+# The page is built locally with `make dashboard`, because it needs the data lake; this workflow only
+# deploys the folder as committed. Live at https://divishagera.github.io/nse-liquidity-fragility/
+name: Dashboard on GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["reports/dashboard/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: reports/dashboard
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: reports/dashboard
+      - id: deployment
+        uses: actions/deploy-pages@v5

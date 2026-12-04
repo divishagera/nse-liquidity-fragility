@@ -12,8 +12,9 @@ A PySpark pipeline over 21 years of the whole NSE cash market. It measures stock
 ![DuckDB](https://img.shields.io/badge/DuckDB-2.0-FFF000?logo=duckdb&logoColor=black)
 ![Polars](https://img.shields.io/badge/Polars-2.2-CD792C?logo=polars&logoColor=white)
 ![Data](https://img.shields.io/badge/data-NSE%202005%E2%80%932025-257de0)
+[![Live dashboard](https://img.shields.io/badge/dashboard-live-00b894)](https://divishagera.github.io/nse-liquidity-fragility/)
 
-[Results](reports/SUMMARY.md) · [Decision log](docs/DECISIONS.md) · [Build plan](PLAN.md) · [Dashboard](#the-dashboard) · [Quick start](#quick-start)
+[Results](reports/SUMMARY.md) · [Decision log](docs/DECISIONS.md) · [Build plan](PLAN.md) · [**Live dashboard**](https://divishagera.github.io/nse-liquidity-fragility/) · [Quick start](#quick-start)
 
 </div>
 
@@ -31,8 +32,8 @@ A PySpark pipeline over 21 years of the whole NSE cash market. It measures stock
 | **77 s** | daily liquidity features for the whole market in Spark (`local[8]`) |
 | **52.4M** rows in 16 s | deterministic stress grid: every eligible stock-day × 4 scenarios × 6 position sizes |
 | **3.59 billion** paths in 152 s | seeded Monte Carlo of a multi-day liquidation (P = 5,000), reproducible row for row |
-| **213** tests | hand-checkable values, a no-look-ahead leakage test, parity across four engines |
-| **41** logged decisions | every assumption, change and correction, in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+| **221** tests | hand-checkable values, a no-look-ahead leakage test, parity across four engines |
+| **42** logged decisions | every assumption, change and correction, in [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
 ## Two questions
 
@@ -149,19 +150,19 @@ $$\text{cost}(Q) = 0.5\,S + Y\,\sigma\,\sqrt{Q/\text{ADV}} \qquad \text{days} = 
 
 ## The dashboard
 
-`make dashboard` builds **`reports/dashboard/index.html`**, a single self-contained file that opens offline in any browser, with no server and no Spark. It has seven tabs:
+**Live at <https://divishagera.github.io/nse-liquidity-fragility/>.** `make dashboard` builds `reports/dashboard/` (`index.html` and `plotly.min.js`) from Gold and the reports, in about 2 s with no Spark. Pushing it to `main` republishes it through GitHub Pages (`.github/workflows/pages.yml`). The same folder opens offline from disk.
 
-- Overview
-- Market & regimes
-- Fragility score: split and method pickers, weights, most and least fragile stocks
-- Validation: ρ with CIs, deciles, per-stock scatter, OLS table
-- Stress test
-- Benchmarks
-- Stock lookup: type a symbol, or link straight to one with `index.html#stock=RELIANCE`
+Everything is computed in the browser from data embedded at build time, and every control is kept in the page address, so a view can be shared as a link:
 
-It has light and dark modes, every chart names its source file, and multi-series charts have a data table.
+- **What-if:** set the volatility multiplier k, the volume cut s, the position size, the participation rate and Y, or pick an event's own k and s. It prices every stock with the Appendix A formula and shows the distribution, the split by AMFI category, the 20 costliest stocks, and one stock's cost with its arithmetic.
+- **Screener:** filter and sort the scored stocks by category, industry and fragility percentile; tick up to four to compare them across the four splits.
+- **Validation explorer:** recompute the out-of-sample test for any split, score, target and group of stocks. With all stocks it reproduces the published ρ exactly.
+- **Market & events:** zoom through 2005–2025 with the three charts in step; open a card for each stress event and load it into What-if.
+- Also the overview, the score, the stress-test tables and figures, all nine benchmarks, and a stock lookup (`#stock?sym=RELIANCE`).
 
-<p align="center"><img src="docs/img/dashboard_stress.png" width="90%" alt="Dashboard, stress-test tab in light mode"></p>
+It has light and dark modes and works on a phone. Every chart names its source file, and multi-series charts have a data table. The in-browser maths is tested with node against the Python results (D-042).
+
+<p align="center"><a href="https://divishagera.github.io/nse-liquidity-fragility/#whatif?k=2.0819&s=0.2674&size=0.25"><img src="docs/img/dashboard_whatif.png" width="90%" alt="Dashboard, What-if tab in light mode: COVID 2020's volatility and volume shock applied to every stock"></a></p>
 
 ## Quick start
 
@@ -169,7 +170,7 @@ It has light and dark modes, every chart names its source file, and multi-series
 git clone https://github.com/divishagera/nse-liquidity-fragility.git
 cd nse-liquidity-fragility
 make setup                                    # project-local Java 17 + uv sync (no sudo)
-make test                                     # 213 tests; cluster tests skip without a cluster
+make test                                     # 221 tests; cluster tests skip without a cluster
 
 make ingest START=2005-01-01 END=2025-12-31   # throttled, resumable NSE/AMFI download (~6 h per 10 years)
 # plus the manual 1-minute dataset: see "Data" below
@@ -189,7 +190,7 @@ make figures                                  # every figure and the dashboard, 
    - `uv run python -m lf.ingest coverage` writes a coverage report.
 2. **1-minute bars (manual):** download the public Kaggle "stock-market-india" dataset (2017–2020) and extract it to `data/bronze/intraday_raw/extracted/`. See [`docs/FEASIBILITY.md`](docs/FEASIBILITY.md) §6.
 
-Raw data is not redistributed: `data/` is git-ignored, and Bronze is read-only once downloaded.
+Raw data is not redistributed: `data/` is git-ignored, and Bronze is read-only once downloaded. The public dashboard holds derived per-stock measures (scores, liquidity measures, stressed costs) and the daily NIFTY 50 and India VIX closes it plots, not the raw files.
 
 ### Pipeline steps
 
@@ -246,7 +247,7 @@ src/lf/stress/      cost model, scenario grid, sensitivity, MC       Phase 9
 src/lf/validate/    out-of-sample tests                              Phase 10
 src/lf/bench/       benchmark harness and analysis                   Phase 11
 src/lf/streaming/   minute-file replay + Structured Streaming        Phase 12
-src/lf/dashboard/   the offline dashboard                            Phase 13
+src/lf/dashboard/   the dashboard: data, page, in-browser maths      Phase 13
 tests/              pytest, with hand-checkable values
 reports/            SUMMARY.md, tables, figures, benchmarks, dashboard
 docs/               decision log, feasibility study, images
@@ -260,4 +261,4 @@ data/               bronze / silver / gold / meta (git-ignored)
 - [`docs/FEASIBILITY.md`](docs/FEASIBILITY.md): what data exists and how it was checked.
 - [`PLAN.md`](PLAN.md): the phase-by-phase build plan, with the reference formulas in Appendix A.
 
-<sub>Big Data Computing course project. Market data © NSE and AMFI, used for research and not redistributed. Intraday bars from the public Kaggle "stock-market-india" dataset.</sub>
+<sub>Big Data Computing course project. Market data © NSE and AMFI, used for research; the raw files are not redistributed, and the dashboard holds derived measures only. Intraday bars from the public Kaggle "stock-market-india" dataset.</sub>

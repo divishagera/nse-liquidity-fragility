@@ -26,7 +26,7 @@ make cluster-up N=2 # start Spark standalone with N workers
 make cluster-down
 make bench          # Phase 11 experiments (~2 h on AC; stops on battery)
 make bench-resume   # continue a stopped bench, keeping configurations finished on AC
-make dashboard      # reports/dashboard/index.html (offline, no Spark)
+make dashboard      # reports/dashboard/ (index.html + plotly.min.js; no Spark); push → GitHub Pages
 make all            # full pipeline
 make figures        # regenerate figures
 uv run python -m lf.ingest.probe all   # Phase 1 feasibility probe (see docs/FEASIBILITY.md)
@@ -71,4 +71,4 @@ uv run python -m lf.baseline.parity    # Phase 4: pandas vs Polars vs DuckDB on 
 | 10 | Validation | ✅ | ρ: S1 −0.15 (COVID reverses), S2–S4 0.19–0.25 ≈ ADV baseline; beyond size: equal nothing, PCA negative, supervised positive; rank target ≈ 0 in S2–S4 (D-030, D-036, D-037) |
 | 11 | Benchmarks | ✅ | Full E1–E9 on AC: 7.74M rows DuckDB 11.2 s, Polars 12.9, Spark 19.9, pandas 27.9; Spark level with pandas at ~2M rows, ahead from 3.9M; peaks at 2.7 GB vs 5–6 GB; E2 cluster 3.9–4.9x on 8 cores; E4 Parquet 6.7x CSV; E5 buckets now shuffle-free (broadcast calendar) but E5/E6/E7 times within thermal drift; E8 AQE −9% (D-031, D-036, D-039, D-041) |
 | 12 | Streaming replay (stretch) | ✅ | minute-file replayer + 5-min windows/watermark; stream = batch (256/256 windows on 2020-03-23) (D-034) |
-| 13 | Report assets | ✅ | make all (~11 min), make figures (figures + dashboard regenerated after deletion), make bench (~2 h, resumable), README, reports/SUMMARY.md, offline dashboard reports/dashboard/index.html (D-036, D-040) |
+| 13 | Report assets | ✅ | make all (~11 min), make figures (figures + dashboard regenerated after deletion), make bench (~2 h, resumable), README, reports/SUMMARY.md, dashboard live on GitHub Pages with What-if, Screener, Validation and Market explorers, maths tested against Python (D-036, D-040, D-042) |

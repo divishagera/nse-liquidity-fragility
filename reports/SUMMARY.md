@@ -1,6 +1,6 @@
 # Liquidity Fragility — summary of results
 
-Full plan scope: data **2005–2025**, all phases (0a–13), including intraday measures (Phase 6), streaming replay (Phase 12) and a standalone Spark cluster (Phase 0b). The D-026 cut-down was undone in D-035, and Phase 11's full E1–E9 scope in D-039; this summary reports the full 2005–2025 run (D-036–D-040). An offline dashboard of all of it is built by `make dashboard` ([`reports/dashboard/index.html`](dashboard/index.html)). Every number below comes from a committed table or log; decisions are in [`docs/DECISIONS.md`](../docs/DECISIONS.md).
+Full plan scope: data **2005–2025**, all phases (0a–13), including intraday measures (Phase 6), streaming replay (Phase 12) and a standalone Spark cluster (Phase 0b). The D-026 cut-down was undone in D-035, and Phase 11's full E1–E9 scope in D-039; this summary reports the full 2005–2025 run (D-036–D-040). An interactive dashboard of all of it is live at <https://divishagera.github.io/nse-liquidity-fragility/> (built by `make dashboard` into [`reports/dashboard/`](dashboard/index.html), which also opens offline; D-040, D-042). Every number below comes from a committed table or log; decisions are in [`docs/DECISIONS.md`](../docs/DECISIONS.md).
 
 ## Data (Phases 1–3)
 

@@ -1,4 +1,4 @@
-"""Build the dashboard: reports/dashboard/index.html (D-040).
+"""Build the dashboard: reports/dashboard/index.html and plotly.min.js (D-040, D-042).
 
     python -m lf.dashboard build [--out reports/dashboard/index.html]
 
@@ -27,8 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out or p["reports"] / "dashboard" / "index.html"
     t0 = time.perf_counter()
     data = collect.collect(p["silver"], p["gold"], p["reports"], repo_root() / "configs")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page.render(data))
+    page.write(out, data, git=page.git_version())
     built = [k for k, v in data.items() if v]
     print(
         f"{out} ({out.stat().st_size / 2**20:.1f} MB, {time.perf_counter() - t0:.1f} s); "

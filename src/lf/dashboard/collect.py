@@ -103,10 +103,18 @@ def market(gold: Path, events_cfg: dict) -> dict | None:
 # ------------------------------------------------------------------ fragility score
 
 
-def securities(gold: Path, silver: Path) -> pd.DataFrame:
-    """One row per scored security: security_id, symbol and AMFI category (latest list)."""
+def securities(gold: Path, silver: Path, extra=()) -> pd.DataFrame:
+    """One row per scored security and per id in `extra` (the What-if stocks): security_id,
+    symbol, AMFI category (latest list) and NSE industry (where silver/sector lists the stock)."""
     s = pd.read_parquet(gold / "fragility_score", columns=["security_id", "symbol"])
-    s = s.drop_duplicates("security_id").sort_values("symbol", na_position="last")
+    s = s.drop_duplicates("security_id")
+    add = pd.DataFrame({"security_id": sorted(set(extra) - set(s["security_id"]))})
+    if len(add) and (silver / "security_master").exists():
+        cols = ["security_id", "symbol", "last_date"]
+        m = pd.read_parquet(silver / "security_master", columns=cols)
+        m = m.sort_values("last_date").drop_duplicates("security_id", keep="last")
+        add = add.merge(m[["security_id", "symbol"]], on="security_id", how="left")
+    s = pd.concat([s, add], ignore_index=True).sort_values("symbol", na_position="last")
     if (silver / "amfi_mcap").exists():
         a = pd.read_parquet(silver / "amfi_mcap").dropna(subset=["security_id"])
         a = a.sort_values("period").drop_duplicates("security_id", keep="last")
@@ -114,6 +122,12 @@ def securities(gold: Path, silver: Path) -> pd.DataFrame:
         s["category"] = s["category"].str.strip()
     else:
         s["category"] = None
+    if (silver / "sector").exists():  # the same industry column as gold/validation_frame
+        sec = pd.read_parquet(silver / "sector").dropna(subset=["security_id"])
+        sec = sec.drop_duplicates("security_id")[["security_id", "industry"]]
+        s = s.merge(sec.rename(columns={"industry": "sector"}), on="security_id", how="left")
+    else:
+        s["sector"] = None
     s["symbol"] = s["symbol"].fillna(s["security_id"])
     return s.reset_index(drop=True)
 
@@ -139,6 +153,15 @@ def scores(gold: Path, tables: Path, sec: pd.DataFrame) -> dict | None:
 # ------------------------------------------------------------------ validation
 
 
+# Significant digits per validation-frame column. The page recomputes Spearman rho and deciles
+# from these, so rounding must not merge distinct values into ties: amihud_rank (differences of
+# percentiles, equal up to float noise) is kept whole, and the scores to 9 digits. With these the
+# page reproduces validation_summary.csv (tests/test_dashboard.py).
+FRAME_DIGITS = {"score_equal": 9, "score_pca": 9, "score_supervised": 9, "score_adv": 9,
+                "amihud": 9, "amihud_rank": 17, "cs": 9, "stressed_cost": 9,
+                "log_mcap": 4}  # fmt: skip
+
+
 def validation(gold: Path, tables: Path, sec: pd.DataFrame) -> dict | None:
     path = tables / "validation_summary.csv"
     if not path.exists():
@@ -149,11 +172,9 @@ def validation(gold: Path, tables: Path, sec: pd.DataFrame) -> dict | None:
     if (gold / "validation_frame").exists():
         idx = {sid: i for i, sid in enumerate(sec["security_id"])}
         f = pd.read_parquet(gold / "validation_frame")
-        cols = ["score_equal", "score_pca", "score_supervised", "score_adv", "amihud",
-                "amihud_rank", "cs", "stressed_cost", "log_mcap"]  # fmt: skip
         out["frame"] = {
             split: {"ids": [idx.get(s) for s in g["security_id"]],
-                    **{c: column(g[c], 4) for c in cols if c in g}}
+                    **{c: column(g[c], d) for c, d in FRAME_DIGITS.items() if c in g}}
             for split, g in f.groupby("split")
         }  # fmt: skip
     return out
@@ -209,7 +230,69 @@ def stress(gold: Path, tables: Path, cfg: dict, universe: Path) -> dict | None:
     return out
 
 
+GRID_FILTER = (
+    "eligible AND date BETWEEN DATE '{start}' AND DATE '{end}' "
+    "AND cs_20d IS NOT NULL AND sigma_20d IS NOT NULL AND adv_20d > 0"
+)
+
+
+def whatif_frame(gold: Path, cfg: dict) -> tuple[pd.DataFrame, dict] | None:
+    """Inputs of the What-if calculator, one row per stock the Phase 9 grid prices.
+
+    The stock-days are those of lf.stress.grid.stock_days (eligible, inside the grid window,
+    spread S = cs_20d and sigma0 = sigma_20d present, ADV0 = adv_20d > 0). Per stock: the number
+    of such days, the medians of S, sigma0 and ADV0 over them, and their values on the last day
+    of the window (missing for a stock not priced that day)."""
+    if not (gold / "features_daily").exists():
+        return None
+    con = duckdb.connect()
+    where = GRID_FILTER.format(**cfg["grid"])
+    con.execute(f"CREATE TEMP TABLE d AS SELECT security_id, date, cs_20d, sigma_20d, adv_20d "
+                f"FROM {_pq(gold / 'features_daily')} WHERE {where}")  # fmt: skip
+    n, last = con.execute("SELECT count(*), max(date) FROM d").fetchone()
+    if not n:
+        return None
+    df = con.execute(
+        """
+        SELECT security_id, count(*) AS days,
+               median(cs_20d) AS s_med, median(sigma_20d) AS sigma_med, median(adv_20d) AS adv_med,
+               any_value(cs_20d) FILTER (WHERE date = $last) AS s_last,
+               any_value(sigma_20d) FILTER (WHERE date = $last) AS sigma_last,
+               any_value(adv_20d) FILTER (WHERE date = $last) AS adv_last
+        FROM d GROUP BY security_id ORDER BY security_id""",
+        {"last": last},
+    ).df()
+    meta = {"start": str(cfg["grid"]["start"]), "end": str(cfg["grid"]["end"]),
+            "last_date": str(last)[:10], "stock_days": int(n)}  # fmt: skip
+    return df, meta
+
+
+def whatif(frame: pd.DataFrame, meta: dict, sec: pd.DataFrame) -> dict:
+    """The What-if inputs as compact columns, stocks referred to by their index in `sec`."""
+    idx = {sid: i for i, sid in enumerate(sec["security_id"])}
+    return {**meta, "ids": [idx[s] for s in frame["security_id"]],
+            "days": [int(x) for x in frame["days"]],
+            "med": {"S": column(frame["s_med"]), "sigma": column(frame["sigma_med"]),
+                    "adv": column(frame["adv_med"], 4)},
+            "last": {"S": column(frame["s_last"]), "sigma": column(frame["sigma_last"]),
+                     "adv": column(frame["adv_last"], 4)}}  # fmt: skip
+
+
 # ------------------------------------------------------------------ benchmarks
+
+
+COUNT_COLUMNS = ("rows", "input_rows", "P", "cores", "shuffle_partitions")
+
+
+def _counts(t: pd.DataFrame) -> pd.DataFrame:
+    """Whole-number configuration columns (rows, P, cores, ...) come back from the medians as
+    floats when some configurations lack them; make them integers again, so `records` does not
+    round 7,736,155 rows to 5 significant digits (7,736,200)."""
+    t = t.copy()
+    for c in COUNT_COLUMNS:
+        if c in t and t[c].notna().all():
+            t[c] = t[c].round().astype("int64")
+    return t
 
 
 def benchmarks(results: Path) -> dict | None:
@@ -228,7 +311,7 @@ def benchmarks(results: Path) -> dict | None:
         d = df[df.exp == exp]
         if workload:
             d = d[d.workload == workload]
-        return analyse.medians(d, keys) if len(d) else None
+        return _counts(analyse.medians(d, keys)) if len(d) else None
 
     e1 = med("E1", ["engine", "rows"], "features")
     if e1 is not None:
@@ -261,15 +344,17 @@ def collect(silver: Path, gold: Path, reports: Path, configs: Path) -> dict:
     tables = reports / "tables"
     events_cfg = load_yaml("stress_events.yaml")
     data = {"overview": overview(silver, gold), "market": market(gold, events_cfg)}
+    scen_cfg = load_yaml("scenarios.yaml")
+    wi = whatif_frame(gold, scen_cfg)
     if (gold / "fragility_score").exists():
-        sec = securities(gold, silver)
+        sec = securities(gold, silver, wi[0]["security_id"] if wi else ())
+        text = lambda col: [_clean(c) if isinstance(c, str) else None for c in sec[col]]  # noqa: E731
         data["securities"] = {"id": sec["security_id"].tolist(), "symbol": sec["symbol"].tolist(),
-                              "category": [_clean(c) if isinstance(c, str) else None
-                                           for c in sec["category"]]}  # fmt: skip
+                              "category": text("category"), "sector": text("sector")}  # fmt: skip
         data["scores"] = scores(gold, tables, sec)
         data["validation"] = validation(gold, tables, sec)
-    data["stress"] = stress(gold, tables, load_yaml("scenarios.yaml"),
-                            configs / "mc_universe.csv")  # fmt: skip
+        data["whatif"] = whatif(*wi, sec) if wi else None
+    data["stress"] = stress(gold, tables, scen_cfg, configs / "mc_universe.csv")
     data["benchmarks"] = benchmarks(reports / "benchmarks" / "results.jsonl")
     json.dumps(data)  # fail here, not in the browser, if anything is not JSON-safe
     return data
