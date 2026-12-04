@@ -1,16 +1,16 @@
 # Benchmarks (Phase 11)
 
-From `reports/benchmarks/results.jsonl` (git 41a07fb, dea1a4d); median of the measured runs after one warm-up, each configuration in a fresh process. One host; OS page cache warm (dropping it needs root). Power during the runs: ac.
+From `reports/benchmarks/results.jsonl` (git 2494c8d, 41a07fb, dea1a4d); median of the measured runs after one warm-up, each configuration in a fresh process. One host; OS page cache warm (dropping it needs root). Power during the runs: ac.
 
 ## E1/E9: daily features, seconds by engine and size
 
 | fraction | rows | duckdb | pandas | polars | spark |
 |---|---|---|---|---|---|
-| 0.01 | 103,400 | 0.17 | 0.25 | 0.11 | 1.56 |
-| 0.1 | 785,077 | 0.69 | 1.66 | 0.83 | 2.55 |
-| 0.25 | 1,946,130 | 1.52 | 5.23 | 2.19 | 4.86 |
-| 0.5 | 3,910,829 | 4.13 | 10.42 | 4.93 | 9.39 |
-| 1.0 | 7,736,155 | 9.85 | 29.48 | 12.98 | 17.5 |
+| 0.01 | 103,400 | 0.16 | 0.18 | 0.12 | 1.43 |
+| 0.1 | 785,077 | 0.7 | 1.44 | 0.88 | 2.75 |
+| 0.25 | 1,946,130 | 1.85 | 5.53 | 2.29 | 5.36 |
+| 0.5 | 3,910,829 | 5.32 | 11.58 | 5.45 | 9.13 |
+| 1.0 | 7,736,155 | 11.22 | 27.86 | 12.9 | 19.86 |
 
 - Spark is slower than duckdb at every size.
 - Spark overtakes pandas between 785,077 and 1,946,130 rows.
@@ -21,21 +21,21 @@ Peak resident memory, MB: the worker process for pandas, Polars and DuckDB; for 
 
 | fraction | rows | duckdb | pandas | polars | spark |
 |---|---|---|---|---|---|
-| 0.01 | 103,400 | 442.0 | 406.0 | 425.0 | 2202.0 |
-| 0.1 | 785,077 | 973.0 | 1139.0 | 1085.0 | 2600.0 |
-| 0.25 | 1,946,130 | 1659.0 | 2170.0 | 1969.0 | 2924.0 |
-| 0.5 | 3,910,829 | 2808.0 | 3691.0 | 3446.0 | 3196.0 |
-| 1.0 | 7,736,155 | 5139.0 | 6299.0 | 6059.0 | 2698.0 |
+| 0.01 | 103,400 | 444.0 | 448.0 | 406.0 | 2276.0 |
+| 0.1 | 785,077 | 980.0 | 1179.0 | 1089.0 | 2368.0 |
+| 0.25 | 1,946,130 | 1677.0 | 2144.0 | 2009.0 | 2972.0 |
+| 0.5 | 3,910,829 | 2778.0 | 3646.0 | 3220.0 | 2435.0 |
+| 1.0 | 7,736,155 | 5082.0 | 6375.0 | 6050.0 | 2731.0 |
 
 Swap traffic, summed over the measured runs (in + out, MB, system-wide):
 
 | fraction | rows | duckdb | pandas | polars | spark |
 |---|---|---|---|---|---|
-| 0.01 | 103,400 | 0.0 | 0.0 | 0.0 | 0.1 |
-| 0.1 | 785,077 | 0.0 | 11.2 | 0.0 | 17.1 |
-| 0.25 | 1,946,130 | 0.8 | 447.0 | 3.6 | 222.2 |
-| 0.5 | 3,910,829 | 10.4 | 32.4 | 0.8 | 11.4 |
-| 1.0 | 7,736,155 | 134.2 | 4745.2 | 458.4 | 53.2 |
+| 0.01 | 103,400 | 0.3 | 0.0 | 0.0 | 0.2 |
+| 0.1 | 785,077 | 0.0 | 5.2 | 0.0 | 0.1 |
+| 0.25 | 1,946,130 | 0.2 | 19.2 | 0.4 | 0.2 |
+| 0.5 | 3,910,829 | 0.0 | 60.4 | 0.6 | 0.0 |
+| 1.0 | 7,736,155 | 63.4 | 641.3 | 8.3 | 77.3 |
 
 ## E1: Monte Carlo (Spark, local[8])
 
@@ -50,10 +50,10 @@ Swap traffic, summed over the measured runs (in + out, MB, system-wide):
 
 | workload | workers | cores_per_worker | cores | seconds | runs | speedup | efficiency |
 |---|---|---|---|---|---|---|---|
-| features | 1 | 1 | 1 | 23.786 | 3 | 1.0 | 1.0 |
-| features | 1 | 2 | 2 | 15.019 | 3 | 1.584 | 0.792 |
-| features | 2 | 2 | 4 | 9.637 | 3 | 2.468 | 0.617 |
-| features | 4 | 2 | 8 | 6.739 | 3 | 3.53 | 0.441 |
+| features | 1 | 1 | 1 | 27.065 | 3 | 1.0 | 1.0 |
+| features | 1 | 2 | 2 | 13.767 | 3 | 1.966 | 0.983 |
+| features | 2 | 2 | 4 | 11.02 | 3 | 2.456 | 0.614 |
+| features | 4 | 2 | 8 | 6.871 | 3 | 3.939 | 0.492 |
 | intraday | 1 | 1 | 1 | 104.252 | 3 | 1.0 | 1.0 |
 | intraday | 1 | 2 | 2 | 60.503 | 3 | 1.723 | 0.862 |
 | intraday | 2 | 2 | 4 | 38.501 | 3 | 2.708 | 0.677 |
@@ -86,19 +86,21 @@ Efficiency is T(1) / T(n). Above 1 means the part of the job that does not grow 
 
 | shuffle_partitions | none | year | year_bucket |
 |---|---|---|---|
-| 8 | 20.19 | 22.56 | 20.05 |
-| 32 | 18.02 | 19.91 | 19.43 |
-| 64 | 19.27 | 20.79 | 19.73 |
-| 200 | 20.85 | 20.27 | 21.99 |
-| 400 | 23.02 | 23.8 | 22.94 |
+| 8 | 18.37 | 19.24 | 18.37 |
+| 32 | 19.17 | 18.64 | 19.29 |
+| 64 | 20.1 | 20.47 | 12.46 |
+| 200 | 21.11 | 18.37 | 12.05 |
+| 400 | 20.56 | 20.5 | 12.98 |
+
+Configurations run one after another in a fixed order; on this laptop, differences below about 30% are within thermal drift (D-041).
 
 Median shuffle write and stage count per layout (all partition settings):
 
 | layout | shuffle_write_mb | stages |
 |---|---|---|
-| none | 642.0 | 19.0 |
-| year | 664.0 | 19.0 |
-| year_bucket | 623.0 | 18.0 |
+| none | 290.0 | 14.0 |
+| year | 314.0 | 14.0 |
+| year_bucket | 0.0 | 9.0 |
 
 ## E6: caching (Phase 8 scoring of all four splits)
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -27,6 +28,10 @@ INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 CONFIG_KEYS = ["exp", "workload", "engine", "fraction", "rows", "P", "cores", "fmt", "size_mb",
                "input_rows", "mode", "workers", "cores_per_worker", "layout",
                "shuffle_partitions", "cache", "strategy", "aqe"]  # fmt: skip
+DRIFT_NOTE = (
+    "Configurations run one after another in a fixed order; on this laptop, differences "
+    "below about 30% are within thermal drift (D-041)."
+)
 RUN_KEYS = ["startup_s", "peak_rss_mb", "jvm_peak_rss_mb", "swap_in_mb", "swap_out_mb", "power"]
 
 
@@ -204,7 +209,8 @@ def fig_e5(e5: pd.DataFrame, out: Path) -> None:
     _style(ax, "E5: daily features by shuffle partitions and storage layout",
            "spark.sql.shuffle.partitions", "seconds (median of 3)")  # fmt: skip
     ax.legend(frameon=False, fontsize=8, loc="lower right")
-    fig.tight_layout()
+    fig.text(0.01, 0.01, textwrap.fill(DRIFT_NOTE, 105), fontsize=7, color=INK2)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(out / "e5_partitioning.png", dpi=150)
     plt.close(fig)
 
@@ -309,6 +315,7 @@ def analyse(df: pd.DataFrame, out: Path, failed: list[dict] | None = None) -> st
         lay = pd.DataFrame({"shuffle_write_mb": shuffle, "stages": stages}).reset_index()
         sections += ["## E5: shuffle partitions x storage layout (daily features, seconds)", "",
                      md_table(_int_cols(piv.round(2).reset_index(), ["shuffle_partitions"])), "",
+                     DRIFT_NOTE, "",
                      "Median shuffle write and stage count per layout (all partition settings):",
                      "", md_table(lay), ""]  # fmt: skip
 
